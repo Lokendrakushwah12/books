@@ -8,7 +8,7 @@ export default {
         { t: "About 24,000, because every typed character sends its own request", ok: true, why: "10 M x 10 x 20 spread over 86,400 seconds comes to about 24,000 per second." },
         { t: "About 1,200, because each finished search is one request", ok: false, why: "That counts searches, but suggestions are fetched per keystroke, so it is 20 times too low." },
         { t: "About 100, because the browser caches nearly every keystroke", ok: false, why: "Caching helps repeat prefixes, but you size the backend for the keystroke rate first." },
-        { t: "About 200,000, because every user may be typing at once", ok: false, why: "Daily users are spread across the day; averaging over 86,400 seconds gives far less." },
+        { t: "About 200,000, because every daily user may be typing at the same moment", ok: false, why: "Daily users are spread across the day; averaging over 86,400 seconds gives far less." },
       ],
       recall: [
         {
@@ -54,7 +54,7 @@ export default {
           a: "Aggregating query frequencies is heavy but can run offline, while answering a prefix must be very fast. Separating them lets the serving path just read a prebuilt structure.",
           points: ["Gathering aggregates frequencies, can be offline", "Query service must be fast", "Serving reads a precomputed result"],
           options: [
-            { t: "Counting query frequencies is heavy but can run offline, so the serving path only reads a prebuilt structure", ok: true },
+            { t: "Heavy counting can run offline, so serving only reads a prebuilt structure", ok: true },
             { t: "So the query service can update frequencies on each keystroke while gathering handles reads", ok: false, why: "That's reversed: the query path should only read, and writes happen offline." },
             { t: "Because the two services need different programming languages", ok: false, why: "Language is not the reason; the split is about offline heavy work versus fast reads." },
             { t: "To keep the query service strongly consistent with the latest searches", ok: false, why: "The design deliberately accepts stale results so serving can be fast." },
@@ -66,7 +66,7 @@ export default {
           a: "It scans and sorts many matching rows on every keystroke. That's fine on tiny data but far too slow at tens of thousands of requests per second.",
           points: ["Scans and sorts matches per keystroke", "OK only for tiny data", "Too slow at 24k+ QPS"],
           options: [
-            { t: "It scans and sorts many matching rows on every keystroke, which is fine for small data but too slow at tens of thousands of requests per second", ok: true },
+            { t: "It scans and sorts many matching rows on every keystroke", ok: true },
             { t: "SQL databases cannot index text columns at all", ok: false, why: "B-tree indexes do help prefix LIKE; the problem is scanning and sorting all matches each time." },
             { t: "LIKE with a trailing wildcard always returns wrong results", ok: false, why: "The results are correct; the issue is cost per request, not correctness." },
             { t: "The query is fast, but SQL connections can't handle more than about 100 QPS", ok: false, why: "Connection limits aren't the core issue; per-query scan and sort work is." },
@@ -116,7 +116,7 @@ export default {
     "data-gathering-done-offline": {
       attempt: "Updating the prefix tree on every search would cost too much. How should fresh search activity reach the servers?",
       attemptOptions: [
-        { t: "Log queries, roll them up per time window, rebuild the tree on a schedule and load it into memory", ok: true, why: "Batching the work offline keeps serving cheap and the tree reasonably fresh." },
+        { t: "Roll up logged queries per window and rebuild the tree on a schedule", ok: true, why: "Batching the work offline and loading the tree into memory keeps serving cheap and the tree reasonably fresh." },
         { t: "Have each search write its count straight into the live serving tree", ok: false, why: "Every count change ripples up through cached ancestor lists, which is too slow per search." },
         { t: "Have the query service count matching queries in the raw logs per request", ok: false, why: "Scanning logs at request time is far too slow for a 100 ms budget." },
         { t: "Let each server rebuild its own tree from the raw logs whenever it restarts", ok: false, why: "Rebuilding from raw logs is slow; a stored tree lets servers reload quickly and consistently." },
@@ -179,7 +179,7 @@ export default {
     "trie-operations": {
       attempt: "A suggestion turns out to be offensive and must disappear now, but the next prefix tree rebuild is days away. What should you do?",
       attemptOptions: [
-        { t: "Put a filter in front of the cache that drops it at once, then remove it in the next rebuild", ok: true, why: "The filter works immediately and the rebuild cleans up the data later." },
+        { t: "Filter it out at the cache now, then remove it in the next rebuild", ok: true, why: "The filter works immediately and the rebuild cleans up the data later." },
         { t: "Start an emergency full rebuild and wait for it to finish", ok: false, why: "A rebuild takes far too long to be the immediate fix." },
         { t: "Delete the query from the logs so its count falls to zero", ok: false, why: "That only changes future builds; the live tree keeps serving it." },
         { t: "Edit the node and every ancestor's cached list in place on all servers", ok: false, why: "In-place edits ripple up the tree on every server, which is slow and easy to get wrong." },
@@ -191,7 +191,7 @@ export default {
           a: "Changing one query's frequency means updating the top k lists of all its ancestors, which is slow. Replacing the trie on a schedule, such as weekly, is simpler and cheaper.",
           points: ["In-place updates ripple to ancestors", "Whole rebuild on a schedule", "Simpler and cheaper"],
           options: [
-            { t: "One frequency change means updating the top k lists of every ancestor, so a scheduled rebuild is simpler and cheaper", ok: true },
+            { t: "Each change touches every ancestor's top k list, so rebuilding is simpler", ok: true },
             { t: "In-place updates are impossible because tries are immutable data structures", ok: false, why: "Tries can be mutated; it's just expensive because of the cached lists." },
             { t: "Rebuilding gives fresher results than in-place updates", ok: false, why: "Rebuilds are less fresh, often weekly; the win is simplicity and cost." },
             { t: "In-place updates only touch the leaf, so they're cheap but lose accuracy", ok: false, why: "Updates touch all ancestors, which is exactly why they're slow." },
@@ -203,7 +203,7 @@ export default {
           a: "Put a filter layer in front of the cache that drops banned suggestions at once, then physically remove them in the next rebuild.",
           points: ["Filter layer in front of the cache", "Takes effect immediately", "Removed from the trie on next rebuild"],
           options: [
-            { t: "Add a filter layer in front of the cache that drops it immediately, then remove it in the next rebuild", ok: true },
+            { t: "Filter it out right away, then remove it in the next rebuild", ok: true },
             { t: "Trigger an emergency full trie rebuild and wait for it to finish", ok: false, why: "A rebuild takes too long to be the immediate fix; the filter works at once." },
             { t: "Delete it from the analytics logs so its count drops to zero", ok: false, why: "That only affects future builds; the live trie keeps serving it." },
             { t: "Tell browsers to clear their caches", ok: false, why: "You can't force that, and the server would still return the suggestion." },
@@ -214,7 +214,7 @@ export default {
     "scaling-storage": {
       attempt: "The prefix tree no longer fits on one machine. How should you choose where to split it?",
       attemptOptions: [
-        { t: "Look at the historical query distribution and assign ranges so each shard holds about the same data", ok: true, why: "Prefixes are very uneven, so balanced ranges come from real data, not the alphabet." },
+        { t: "Balance ranges by historical query counts", ok: true, why: "Prefixes are very uneven, so balanced ranges come from real data, not the alphabet." },
         { t: "Give each first letter its own shard, 26 in total", ok: false, why: "Far more queries start with some letters than others, so shards end up badly skewed." },
         { t: "Hash the full query string to pick a shard", ok: false, why: "A prefix lookup would then need to ask every shard, losing the locality the tree relies on." },
         { t: "Shard by the user who typed the query", ok: false, why: "Suggestions are global, so every lookup would fan out to all shards." },
@@ -226,7 +226,7 @@ export default {
           a: "Sharding by first letter is uneven because far more queries start with some letters than others. Analyse the historical distribution and have a shard map manager assign ranges so each shard holds about the same amount of data.",
           points: ["First-letter sharding is skewed", "Use historical distribution", "Shard map manager assigns balanced ranges"],
           options: [
-            { t: "Use the historical query distribution so a shard map manager assigns ranges that each hold about the same amount of data", ok: true },
+            { t: "Balance shard ranges using the historical query distribution", ok: true },
             { t: "Shard by first letter, giving 26 shards of roughly equal size", ok: false, why: "Far more queries start with some letters than others, so first-letter shards are badly skewed." },
             { t: "Hash the full query string to pick a shard", ok: false, why: "A prefix lookup would then have to ask every shard, losing locality." },
             { t: "Shard by the user who searched", ok: false, why: "Suggestions are global, so every lookup would fan out to all shards." },
@@ -298,7 +298,7 @@ export default {
       {
         q: "How should new searches feed into the suggestions users see?",
         options: [
-          { t: "Log queries, aggregate counts offline, rebuild the trie on a schedule, and serve it from memory", ok: true, why: "Keeps the read path tiny and fast; suggestions being hours or a week stale is acceptable." },
+          { t: "Log queries, aggregate offline, rebuild the trie on a schedule", ok: true, why: "Serving the rebuilt trie from memory keeps the read path tiny and fast; suggestions being hours or a week stale is acceptable." },
           { t: "Update the trie's counts on every search as it happens", ok: false, why: "At this write rate, and with top lists to fix up along each path, live updates would swamp the serving path." },
           { t: "Keep a (query, frequency) SQL table and run LIKE 'prefix%' ORDER BY frequency LIMIT 5", ok: false, why: "Works for tiny data, but scanning and sorting matches at 24k QPS won't fit 100 ms." },
           { t: "Scan the raw search logs per keystroke and count matches", ok: false, why: "Raw logs are huge; counting at query time is hopeless for a 100 ms budget." },
@@ -307,7 +307,7 @@ export default {
       {
         q: "In a trie, how do you return the top 5 for any prefix in constant time?",
         options: [
-          { t: "Cap prefix length (~50 chars) and store each node's top 5 list on the node itself", ok: true, why: "Finding the node is bounded and the answer is precomputed; the cost is much more memory and slower updates." },
+          { t: "Cap prefix length (~50 chars) and store each node's top 5 on the node", ok: true, why: "Finding the node is bounded and the answer is precomputed; the cost is much more memory and slower updates." },
           { t: "Walk to the prefix node, collect every completion below it, and sort by frequency", ok: false, why: "That's O(c log c); a one-letter prefix has millions of completions." },
           { t: "Keep a hash map from full query to frequency and pick the top 5 at query time", ok: false, why: "A hash map can't find all keys sharing a prefix without scanning everything." },
           { t: "Keep a heap at the root holding the globally most popular queries", ok: false, why: "The global top queries mostly won't match the typed prefix." },

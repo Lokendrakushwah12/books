@@ -17,7 +17,7 @@ export default {
           a: "The server must push messages to the receiver the moment they arrive, but HTTP is client-initiated. So the design hinges on keeping a channel open from server to client.",
           points: ["Server must push to the receiver", "HTTP is client-initiated", "Need a persistent server-to-client channel"],
           options: [
-            { t: "The server must push messages the moment they arrive, but HTTP requests are started by the client", ok: true },
+            { t: "The server must push, but HTTP requests start from the client", ok: true },
             { t: "Storing history forever needs more disk than one database can hold", ok: false, why: "That's a scaling concern, but the defining problem is server-to-client push." },
             { t: "End-to-end encryption is too slow for real-time chat", ok: false, why: "Encryption is cheap next to network latency; it isn't the core issue." },
             { t: "Clocks in different time zones make message order unreliable", ok: false, why: "Order comes from message IDs, not clocks; push is the hard part." },
@@ -79,7 +79,7 @@ export default {
     "architecture": {
       attempt: "Each user holds a live connection to one particular server. How do you keep the rest of the system easy to scale?",
       attemptOptions: [
-        { t: "Confine connections to a chat-server tier, keep everything else stateless, and let a discovery service assign servers", ok: true, why: "State lives in one tier, so the rest scales and fails over normally." },
+        { t: "Keep connections in one chat tier and let discovery assign servers", ok: true, why: "State lives in one tier, so the rest stays stateless and scales and fails over normally." },
         { t: "Let every service hold connections so any of them can deliver a message", ok: false, why: "State spread across every tier makes all of them hard to scale." },
         { t: "Pin each user to one server for every request using sticky sessions", ok: false, why: "That makes the whole app stateful instead of just the chat tier." },
         { t: "Put all users on a single very large chat server", ok: false, why: "50 million connections at about 10 KB each is around 500 GB of memory." },
@@ -105,7 +105,7 @@ export default {
           a: "At around 10 KB per connection that is roughly 500 GB of memory, so you run many chat servers. Service discovery such as ZooKeeper assigns each user a server based on region and load.",
           points: ["Too many connections for one machine", "Many chat servers", "Service discovery picks by region and load"],
           options: [
-            { t: "At about 10 KB each that's roughly 500 GB, so run many chat servers and let service discovery pick one by region and load", ok: true },
+            { t: "About 500 GB, so run many servers and let discovery pick one", ok: true },
             { t: "At about 10 KB each that's roughly 500 MB, so one large server can hold them all", ok: false, why: "50 million times 10 KB is about 500 GB, a thousand times more." },
             { t: "Hash the user ID to a fixed server so no coordination is needed", ok: false, why: "Fixed hashing ignores region and load, and breaks as servers come and go." },
             { t: "The load balancer round-robins each message to any chat server", ok: false, why: "Connections are long-lived and stateful, so a user stays on one assigned server." },
@@ -144,7 +144,7 @@ export default {
           a: "Two messages can share a millisecond, so timestamps are not unique. Use a global sortable ID generator like Snowflake, or a simpler local sequence per channel, since order only matters within one conversation.",
           points: ["Timestamps collide", "Global generator like Snowflake", "Per-channel local sequence is enough and easier"],
           options: [
-            { t: "Timestamps can collide; use a sortable ID from a generator like Snowflake, or a simpler sequence per channel", ok: true },
+            { t: "Timestamps collide; use a Snowflake-style sortable ID", ok: true },
             { t: "created_at works if you store it with microsecond precision", ok: false, why: "Collisions get rarer but still happen, and server clocks drift apart." },
             { t: "Use random UUIDs, which are unique and so define an order", ok: false, why: "Random UUIDs are unique but not sortable by time." },
             { t: "Use one global auto-increment counter in a single database", ok: false, why: "One counter is a bottleneck and single point of failure; order only matters per conversation." },
@@ -156,7 +156,7 @@ export default {
     "flows": {
       attempt: "Bob's laptop was off for a day. When it reconnects, how does it know which messages it missed?",
       attemptOptions: [
-        { t: "It remembers the highest message id it has seen and asks for anything newer", ok: true, why: "Sortable ids let each device catch up on its own." },
+        { t: "It asks for anything newer than the highest message id it has seen", ok: true, why: "Sortable ids let each device catch up on its own." },
         { t: "The server keeps one read position for Bob shared by all his devices", ok: false, why: "The phone's progress would make the laptop skip messages it never saw." },
         { t: "It asks for everything sent after its clock time when it went offline", ok: false, why: "Device clocks drift; message ids are the reliable ordering." },
         { t: "Bob's phone forwards everything it received to the laptop", ok: false, why: "That depends on the phone being online and adds a needless hop." },
@@ -168,7 +168,7 @@ export default {
           a: "Each device remembers the highest message ID it has seen. On reconnect it fetches messages for its user with IDs greater than that, so each device catches up independently.",
           points: ["Each device tracks cur_max_message_id", "Fetch messages with higher IDs", "Devices catch up independently"],
           options: [
-            { t: "Each device remembers the highest message ID it has seen and fetches newer ones when it reconnects", ok: true },
+            { t: "Each device fetches IDs above the highest one it has seen", ok: true },
             { t: "The server keeps one read position per user and sends everything after it", ok: false, why: "One position per user breaks when devices are at different points." },
             { t: "Each device re-downloads the full history on reconnect", ok: false, why: "History is kept forever, so full re-downloads are huge." },
             { t: "The server pushes to every device and discards the message for any that are offline", ok: false, why: "Offline devices would miss messages with no way to catch up." },
@@ -193,10 +193,10 @@ export default {
     "online-presence": {
       attempt: "A phone loses signal in a tunnel every few minutes. How do you keep the online indicator from flickering?",
       attemptOptions: [
-        { t: "The client sends a heartbeat every few seconds, and it goes offline only after a longer silence", ok: true, why: "Brief drops are absorbed; only a sustained gap flips the status." },
+        { t: "Heartbeat every few seconds; offline only after a longer silence", ok: true, why: "Brief drops are absorbed; only a sustained gap flips the status." },
         { t: "Mark the user offline the moment the connection drops", ok: false, why: "Every brief drop would flip the status, which is the flicker." },
         { t: "Change status only when the user logs in or logs out", ok: false, why: "A dead phone that never logs out would show online forever." },
-        { t: "Show online if the user sent a message in the last hour", ok: false, why: "Someone reading silently looks offline, and someone gone looks online." },
+        { t: "Show the user as online if they sent any message within the last hour", ok: false, why: "Someone reading silently looks offline, and someone gone looks online." },
       ],
       recall: [
         {
@@ -205,7 +205,7 @@ export default {
           a: "Networks flap, so flipping to offline on every drop makes status flicker. The client pings every few seconds and you only mark offline after no heartbeat for around 30 seconds.",
           points: ["Connections drop briefly all the time", "Client pings every ~5 s", "Offline only after ~30 s of silence"],
           options: [
-            { t: "Connections drop briefly all the time, so clients ping every few seconds and go offline only after about 30 s of silence", ok: true },
+            { t: "Ping every few seconds; go offline after about 30 s of silence", ok: true },
             { t: "Mark users offline on disconnect, since a closed socket means they left", ok: false, why: "Brief network drops would make status flicker constantly." },
             { t: "Ping every 5 minutes and mark offline after an hour of silence", ok: false, why: "Far too slow; status would be wrong for long stretches." },
             { t: "Mark offline after 1 second without a heartbeat to keep status fresh", ok: false, why: "That's shorter than the ping interval, so every bit of jitter flips status." },
@@ -255,7 +255,7 @@ export default {
           a: "For one-way server-to-client updates like job progress or a live log. SSE runs over plain HTTP with automatic reconnect and works through proxies; choose WebSockets when the client also sends often.",
           points: ["One-way server-to-client updates", "Plain HTTP, auto reconnect, proxy friendly", "WebSockets when the client sends often too"],
           options: [
-            { t: "For one-way server-to-client updates like job progress, since SSE runs over plain HTTP with automatic reconnect", ok: true },
+            { t: "For one-way server-to-client updates like job progress", ok: true },
             { t: "For chat, since SSE is bidirectional and lighter than WebSockets", ok: false, why: "SSE is one-way; clients that send often need WebSockets." },
             { t: "When you need to stream binary data in both directions", ok: false, why: "SSE is one-way and text-based." },
             { t: "For frequent client uploads such as typing indicators", ok: false, why: "That is client-to-server traffic, which SSE doesn't carry." },
@@ -300,7 +300,7 @@ export default {
       {
         q: "A user's laptop was offline for a day while their phone kept chatting. How does the laptop catch up, in the right order?",
         options: [
-          { t: "Each device remembers the highest message ID it has seen and fetches everything with a larger ID", ok: true, why: "IDs are unique and time-sortable within a conversation, so 'greater than my last ID' is exactly what's new." },
+          { t: "Fetch everything with an ID above the highest it has seen", ok: true, why: "IDs are unique and time-sortable within a conversation, so 'greater than my last ID' is exactly what's new." },
           { t: "Fetch messages whose created_at is later than the laptop's last online time", ok: false, why: "Two messages can share a millisecond and device clocks drift, so timestamps miss or reorder messages." },
           { t: "The phone forwards its copy of each message to the laptop", ok: false, why: "Devices aren't online together reliably; the server is the source of truth." },
           { t: "Re-download the whole chat history and dedupe on the client", ok: false, why: "History is kept forever; resending all of it on every reconnect is wasteful." },

@@ -91,7 +91,7 @@ export default {
       attemptOptions: [
         { t: "7, since 62 to the 7th is about 3.5 trillion", ok: true, why: "It is the smallest length whose count of codes passes 365 billion." },
         { t: "6, since 62 to the 6th is plenty", ok: false, why: "62 to the 6th is about 56.8 billion, well short of 365 billion." },
-        { t: "12, the number of digits in 365 billion", ok: false, why: "Each position has 62 choices, not 10, so far fewer positions are needed." },
+        { t: "12, the number of decimal digits in 365 billion", ok: false, why: "Each position has 62 choices, not 10, so far fewer positions are needed." },
         { t: "32, to match the length of an MD5 hash", ok: false, why: "Length is set by how many codes you need, not by any hash." },
       ],
       recall: [
@@ -101,7 +101,7 @@ export default {
           a: "Find the smallest n where 62 to the power n is at least 365 billion. 62^6 is about 56.8 billion, too small; 62^7 is about 3.5 trillion, so 7 characters.",
           points: ["Solve 62^n >= number of records", "6 chars is about 56.8 billion, not enough", "7 chars is about 3.5 trillion, enough"],
           options: [
-            { t: "7, since 62^7 is about 3.5 trillion while 62^6 is only about 56.8 billion", ok: true },
+            { t: "7, since 62^7 is about 3.5 trillion but 62^6 only 56.8 billion", ok: true },
             { t: "6, since 62^6 is about 56.8 billion", ok: false, why: "56.8 billion is less than 365 billion." },
             { t: "8, since 62^7 is only about 365 billion and leaves no headroom", ok: false, why: "62^7 is about 3.5 trillion, roughly ten times what's needed." },
             { t: "10, since you need about 39 bits and each character holds about 4", ok: false, why: "A base-62 character holds about 6 bits, so 39 bits fit in 7 characters." },
@@ -185,7 +185,7 @@ export default {
           a: "The load balancer passes the request on; check a cache mapping code to long URL and redirect on a hit. On a miss, read the database, fill the cache, then redirect. If the code doesn't exist, return 404.",
           points: ["Cache lookup first", "Miss: read DB and populate cache", "Unknown code: 404"],
           options: [
-            { t: "Read the database, fill the cache and redirect, or return 404 if the code doesn't exist", ok: true },
+            { t: "Read the database, cache it and redirect, or 404 if unknown", ok: true },
             { t: "Return 404 at once, since the cache holds every valid code", ok: false, why: "The cache only holds hot links; most codes live only in the database." },
             { t: "Redirect to the home page and load the cache in the background", ok: false, why: "The user wants their link; a valid code should still redirect correctly." },
             { t: "Read the database and redirect, but skip caching to save memory", ok: false, why: "The next click on that link would hit the database again." },
@@ -221,7 +221,7 @@ export default {
           a: "Keep the web tier stateless so you can add servers freely. Use read replicas for the read load and shard by short code to spread the billions of records.",
           points: ["Stateless web tier scales horizontally", "Read replicas for read traffic", "Shard by short code for size"],
           options: [
-            { t: "Stateless web servers added freely, read replicas for reads, and sharding by short code", ok: true },
+            { t: "Stateless web servers, read replicas, and sharding by short code", ok: true },
             { t: "Sticky sessions on the web tier and one large primary for all reads and writes", ok: false, why: "There's no session state, and one node can't hold hundreds of billions of rows." },
             { t: "Stateless web servers and sharding by a hash of the long URL", ok: false, why: "Redirects look up by code, so every redirect would have to ask all shards." },
             { t: "Stateless web servers and sharding by creation date", ok: false, why: "New links get the most clicks, so date sharding piles hot traffic onto one shard." },

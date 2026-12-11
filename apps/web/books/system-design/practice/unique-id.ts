@@ -79,8 +79,8 @@ export default {
     "option-3-ticket-server": {
       attempt: "You stand up one database whose only job is to hand out the next number to anyone who asks. What happens when it goes down?",
       attemptOptions: [
-        { t: "Anything that needs a new ID stops, since it is a single point of failure", ok: true, why: "Every insert depends on that one database answering." },
-        { t: "Services fall back to their own counters with no risk of duplicates", ok: false, why: "Independent counters collide unless they are coordinated." },
+        { t: "Anything that needs a new ID stops; it is a single point of failure", ok: true, why: "Every insert depends on that one database answering." },
+        { t: "Services fall back to their own local counters with no risk of duplicate IDs", ok: false, why: "Independent counters collide unless they are coordinated." },
         { t: "Only reads slow down; writes carry on", ok: false, why: "Writes are what need new IDs, so they are what stop." },
         { t: "Adding a second ticket server fixes it with no further work", ok: false, why: "Two servers must be kept from issuing the same numbers, which brings back sync problems." },
       ],
@@ -91,7 +91,7 @@ export default {
           a: "It's simple and gives numeric, increasing IDs that work fine at small to medium scale. But it's a single point of failure, and running several ticket servers brings back the problem of keeping them in sync without overlapping.",
           points: ["Simple, numeric, ordered", "Single point of failure", "Multiple servers reintroduce synchronization problems"],
           options: [
-            { t: "It's a single point of failure, and several servers bring back the problem of keeping them in sync", ok: true },
+            { t: "It's a single point of failure, and several servers must be kept in sync", ok: true },
             { t: "Its IDs aren't numeric, and more servers make them longer", ok: false, why: "A ticket server hands out plain increasing integers." },
             { t: "It can't cope at small to medium scale, and more servers only add latency", ok: false, why: "It works fine at that scale; its weakness is availability." },
             { t: "Its IDs collide under load, and more servers make collisions more frequent", ok: false, why: "One counter can't collide with itself; the trouble is coordinating several." },
@@ -102,7 +102,7 @@ export default {
     "option-4-twitter-snowflake": {
       attempt: "Design a 64-bit ID that any machine can generate alone, that never collides and sorts by creation time. Which bit layout works?",
       attemptOptions: [
-        { t: "Timestamp in the high bits, then a machine ID, then a counter within the millisecond", ok: true, why: "Time first gives ordering; machine ID plus counter rule out clashes." },
+        { t: "Timestamp in the high bits, then a machine ID, then a counter", ok: true, why: "Time first gives ordering; machine ID plus a counter within the millisecond rule out clashes." },
         { t: "Machine ID in the high bits, then the timestamp, then a counter", ok: false, why: "IDs would sort by machine first, not by time." },
         { t: "Timestamp in the high bits, then random bits for the rest", ok: false, why: "Two IDs in the same millisecond can draw the same random bits." },
         { t: "A per-machine counter across all 64 bits, starting from a random offset", ok: false, why: "Ranges can overlap, and nothing ties the order to time." },
@@ -128,7 +128,7 @@ export default {
           a: "41 bits of milliseconds covers about 69 years from the chosen epoch. 12 sequence bits allow 4,096 IDs per millisecond per machine, roughly 4 million per second.",
           points: ["41 bits of ms is about 69 years", "4,096 per ms per machine", "About 4 million per second per machine"],
           options: [
-            { t: "About 69 years, and about 4 million per second (4,096 per millisecond)", ok: true },
+            { t: "About 69 years, and about 4 million per second", ok: true },
             { t: "About 69 years, and about 4,096 per second", ok: false, why: "4,096 is per millisecond; per second it is about 1,000 times more." },
             { t: "About 7 years, and about 4 million per second", ok: false, why: "2^41 milliseconds is about 69 years, ten times longer." },
             { t: "About 690 years, and about 40 million per second", ok: false, why: "Both are ten times too high." },
@@ -177,7 +177,7 @@ export default {
           a: "Inside each service, as a library, rather than as a remote call. Every write needs an ID, so a remote generator adds latency and becomes something whose outage stops all writes.",
           points: ["On the critical path of every write", "Run it in-process", "Avoid a remote dependency that can fail"],
           options: [
-            { t: "In-process as a library, since every write needs an ID and a remote call adds latency and a failure point", ok: true },
+            { t: "In-process as a library, so no remote call sits on every write", ok: true },
             { t: "As one central service, so all IDs stay globally ordered", ok: false, why: "Snowflake gives rough time order without one; centralizing makes every write depend on it." },
             { t: "In the database as a stored procedure, so IDs commit with the row", ok: false, why: "That ties ID generation to a single database again, the problem sharding created." },
             { t: "As a separate service behind a load balancer, so it scales on its own", ok: false, why: "It is still a network hop on every write, and its outage stops all writes." },

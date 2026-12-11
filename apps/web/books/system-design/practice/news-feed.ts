@@ -5,7 +5,7 @@ export default {
     "requirements": {
       attempt: "You open an app and see recent posts from people you follow. What is the central design question?",
       attemptOptions: [
-        { t: "When to do the work of joining posts with who follows whom", ok: true, why: "Doing it at post time or at read time is the decision the whole design turns on." },
+        { t: "When to join posts with who follows whom", ok: true, why: "Doing it at post time or at read time is the decision the whole design turns on." },
         { t: "Which database can hold the largest number of posts", ok: false, why: "Storage matters, but it isn't what shapes the feed design." },
         { t: "How to rank posts by relevance with a learned model", ok: false, why: "Reverse chronological order is enough; the hard part is assembling the feed." },
         { t: "How to compress images and video so posts load fast", ok: false, why: "A CDN handles media; the core question is the join." },
@@ -17,7 +17,7 @@ export default {
           a: "When to do the work of joining posts with who follows whom: at publish time or at read time. Everything else follows from that choice.",
           points: ["Two operations: publish and read", "Join of posts with the follow graph", "The question is when to do that join"],
           options: [
-            { t: "When to join posts with the follow graph: at publish time or at read time", ok: true },
+            { t: "When to join posts with the follow graph", ok: true },
             { t: "Whether to store posts in a SQL or NoSQL database", ok: false, why: "Storage choice matters, but it follows from when you do the join." },
             { t: "How to rank posts with machine learning", ok: false, why: "Ranking sits on top; the structural decision is when feeds are assembled." },
             { t: "Whether to serve images and video from a CDN", ok: false, why: "Using a CDN is standard, not the decision the design pivots on." },
@@ -42,7 +42,7 @@ export default {
     "apis": {
       attempt: "What is the smallest API that lets a signed-in user publish a post and read their feed?",
       attemptOptions: [
-        { t: "A POST to publish content and a GET to read the feed, both carrying an auth token", ok: true, why: "Two calls cover both operations, and the token says who \"me\" is." },
+        { t: "A POST to publish and a GET to read, both with an auth token", ok: true, why: "Two calls cover both operations, and the token says who \"me\" is." },
         { t: "One GET per friend, with the client merging the results itself", ok: false, why: "That pushes the join onto the client and costs hundreds of calls." },
         { t: "A single POST that publishes and also returns the updated feed", ok: false, why: "Reading the feed shouldn't require posting something." },
         { t: "A GET that takes a user id in the URL, so any client can fetch any feed", ok: false, why: "The auth token identifies the reader; a raw id lets anyone read anyone's feed." },
@@ -54,7 +54,7 @@ export default {
           a: "A POST to publish with the content, and a GET to read the feed. Both carry an auth token because the server works out who the user is from it, so the URL can just say me.",
           points: ["POST to publish with content", "GET to read the feed", "Auth token identifies the user"],
           options: [
-            { t: "A POST to publish and a GET to read; the token tells the server who the user is, so the URL can just say me", ok: true },
+            { t: "A POST to publish and a GET to read; the token identifies the user", ok: true },
             { t: "A POST to publish and a GET to read; the token exists only to rate limit clients", ok: false, why: "Its main job is identifying the user, which is why the URL needs no user ID." },
             { t: "One GET that both reads the feed and publishes through query parameters", ok: false, why: "Publishing changes state and carries content, so it belongs in a POST body." },
             { t: "A POST to publish and a GET with the user ID in the URL; reads don't need a token", ok: false, why: "Feeds are personal; without a token anyone could read anyone's feed." },
@@ -117,7 +117,7 @@ export default {
           a: "Most users have few followers, so push their posts for fast reads cheaply. Celebrity posts are not pushed; they are pulled at read time and merged in, avoiding millions of writes per post.",
           points: ["Push for normal users", "Pull for celebrities, merged at read time", "Gets fast reads without the hot-key write storm"],
           options: [
-            { t: "Push posts from normal users, but pull celebrity posts at read time and merge them in", ok: true },
+            { t: "Push normal users' posts; pull celebrity posts at read time", ok: true },
             { t: "Push celebrity posts and pull normal users' posts at read time", ok: false, why: "Reversed: pushing celebrity posts is what causes millions of writes." },
             { t: "Push everything, but rate limit how often celebrities can post", ok: false, why: "Fewer posts doesn't change the cost of each post's fan-out." },
             { t: "Pull everything, but cache each user's built feed for a few minutes", ok: false, why: "Every cache miss still triggers a slow many-source read." },
@@ -129,7 +129,7 @@ export default {
     "fan-out-service-step-by-step": {
       attempt: "A post was just published. What do the fan-out workers write into each friend's feed cache?",
       attemptOptions: [
-        { t: "Just the post id and user id, keeping only the latest entries per user", ok: true, why: "IDs keep the cache small, and most users only scroll recent posts." },
+        { t: "Just post and user ids, only the latest entries per user", ok: true, why: "IDs keep the cache small, and most users only scroll recent posts." },
         { t: "The full post with its images, so reads need nothing else", ok: false, why: "Copying full posts per friend would blow up memory." },
         { t: "Every post that friend has ever been shown, kept forever", ok: false, why: "Old entries are rarely read and can come from the database." },
         { t: "Nothing; each friend reads straight from the poster's timeline", ok: false, why: "That is fan-out on read, not the fan-out workers' job." },
@@ -180,7 +180,7 @@ export default {
           a: "The service hydrates the IDs by fetching post contents, author names and avatars from the post and user caches, then returns the built feed as JSON with media URLs pointing at a CDN.",
           points: ["Read IDs from the feed cache", "Hydrate from post and user caches", "Media served via CDN URLs"],
           options: [
-            { t: "Fetch post contents, author names and avatars from caches, then return JSON with CDN URLs for media", ok: true },
+            { t: "Fill in posts and authors from caches; media via CDN URLs", ok: true },
             { t: "Load each post from the database one at a time and embed the media in the response", ok: false, why: "That's N slow queries and a bloated response; caches and CDN URLs avoid both." },
             { t: "Return the IDs and let the client fetch each post itself", ok: false, why: "That pushes many round trips onto the client; the server hydrates." },
             { t: "Re-run fan-out to rebuild the feed with full content", ok: false, why: "Fan-out happens at publish time; reads only hydrate stored IDs." },
@@ -192,7 +192,7 @@ export default {
     "cache-layers": {
       attempt: "You need to cache like counts, post bodies and follow relationships. How should you lay out the caches?",
       attemptOptions: [
-        { t: "Split them by access pattern, since tiny hot counters and large unchanging posts need different handling", ok: true, why: "Different update rates and sizes call for different eviction and invalidation." },
+        { t: "Split them by access pattern, like hot counters versus large posts", ok: true, why: "Different update rates and sizes call for different eviction and invalidation." },
         { t: "One big shared cache, since a single eviction policy is simplest to run", ok: false, why: "Constant counter churn would evict large posts that rarely change." },
         { t: "One cache per database table, mirroring the schema exactly", ok: false, why: "Tables don't reflect how data is read or how often it changes." },
         { t: "Skip caching counters entirely because they change too often", ok: false, why: "Counters are read constantly and are tiny, so they are ideal to cache." },
@@ -204,7 +204,7 @@ export default {
           a: "Different data behaves differently: counters are tiny and change constantly, while posts are large and never change. Separating them lets each get its own eviction and invalidation policy.",
           points: ["Counters: small, constantly changing", "Posts: large, immutable", "Different eviction and invalidation per layer"],
           options: [
-            { t: "Data with different access patterns, like hot counters and large immutable posts, needs its own eviction and invalidation", ok: true },
+            { t: "Different access patterns need their own eviction and invalidation", ok: true },
             { t: "Splitting by table keeps cache keys aligned with the schema, which is simpler to reason about", ok: false, why: "Schema layout ignores how data is read and changed, which is what drives cache policy." },
             { t: "Posts change constantly while counters rarely change, so they need separate TTLs", ok: false, why: "Reversed: counters change constantly and posts never change." },
             { t: "It lets every layer share one eviction policy more efficiently", ok: false, why: "The point is giving each layer its own policy." },
@@ -242,7 +242,7 @@ export default {
           a: "Precompute when reads vastly outnumber writes and the fan-out is bounded; compute on read when it isn't. It is the same call as materialized views versus live queries, or stored counters versus COUNT(*).",
           points: ["Precompute when reads dominate", "Only if fan-out is bounded", "Same as materialized views or counters vs live queries"],
           options: [
-            { t: "Precompute when reads far outnumber writes and the fan-out is bounded; otherwise compute on read", ok: true },
+            { t: "Precompute when reads dominate and fan-out is bounded", ok: true },
             { t: "Precompute when writes outnumber reads, since writes are cheaper", ok: false, why: "Reversed: precomputing pays off when the result is read many times." },
             { t: "Always precompute, because computing on read never scales", ok: false, why: "Unbounded fan-out, like celebrity posts, makes precomputing too expensive." },
             { t: "Compute on read whenever data must be fresh, whatever the volume", ok: false, why: "Freshness matters, but read:write ratio and fan-out bound decide it." },
@@ -282,7 +282,7 @@ export default {
       {
         q: "API: which pair of endpoints fits?",
         options: [
-          { t: "POST /v1/me/feed with the content and an auth token; GET /v1/me/feed with an auth token", ok: true, why: "The token says who you are, so the server knows whose feed to write or read." },
+          { t: "POST and GET /v1/me/feed, each with an auth token", ok: true, why: "The token says who you are, so the server knows whose feed to write or read." },
           { t: "POST /v1/me/feed with the content; GET /v1/users/{id}/feed with no token", ok: false, why: "Anyone could read anyone's feed." },
           { t: "POST /v1/feed with the content and the list of friends to deliver it to", ok: false, why: "The server owns the friend graph and privacy rules; the client shouldn't decide delivery." },
           { t: "One POST that publishes and returns the refreshed feed", ok: false, why: "Publishing and reading have very different load; keep them separate to scale each." },
@@ -301,7 +301,7 @@ export default {
       {
         q: "A user with 10 M followers posts. How do you get it into feeds?",
         options: [
-          { t: "Push to followers' feeds for normal users; for celebrities skip the fan-out and merge their recent posts in at read time", ok: true, why: "Push keeps most reads instant; pull avoids 10 M writes per celebrity post." },
+          { t: "Push for normal users; merge celebrity posts in at read time", ok: true, why: "Push keeps most reads instant; pull avoids 10 M writes per celebrity post." },
           { t: "Push to all 10 M feeds; the workers will catch up", ok: false, why: "10 M writes per post, mostly to inactive users, and hot keys on every celebrity post." },
           { t: "Pull for everyone: build every feed at read time", ok: false, why: "Fixes celebrities but makes every feed load many queries, for everyone." },
           { t: "Push only to followers who were active in the last few minutes", ok: false, why: "Everyone else never sees the post, unless you also pull, which is the hybrid anyway." },

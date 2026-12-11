@@ -5,7 +5,7 @@ export default {
     "requirements-and-numbers": {
       attempt: "You must send 10 million pushes, 1 million texts and 5 million emails a day. What is the hard part?",
       attemptOptions: [
-        { t: "Delivering reliably through vendors you don't control, without duplicates or spam", ok: true, why: "Sending one message is easy; reliability, dedupe and not annoying users are not." },
+        { t: "Reliable, duplicate-free delivery through vendors you don't control", ok: true, why: "Sending one message is easy; reliability, dedupe and not spamming users are not." },
         { t: "Raw throughput, since about 200 sends a second overwhelms any server", ok: false, why: "Around 185 sends a second is modest volume for a handful of workers." },
         { t: "Writing the code that formats each message for each channel", ok: false, why: "Templates make formatting quick and routine." },
         { t: "Guaranteeing that every message arrives within milliseconds", ok: false, why: "Soft real time is fine; a small delay under load is acceptable." },
@@ -30,7 +30,7 @@ export default {
           a: "A small delay under load is acceptable, so you can put a queue between accepting a request and sending it. That lets spikes buffer instead of failing and lets you retry later.",
           points: ["Small delays are acceptable", "Permits async queues between intake and send", "Spikes buffer, failures can retry"],
           options: [
-            { t: "You can put a queue between accepting and sending, so spikes buffer and failures retry later", ok: true },
+            { t: "You can queue sends, so spikes buffer and failed sends retry later", ok: true },
             { t: "You can drop notifications under heavy load, since delivery isn't guaranteed", ok: false, why: "Soft real-time relaxes timing, not reliability; messages still must not be lost." },
             { t: "You can skip deduplication, since a late duplicate is acceptable", ok: false, why: "Duplicates still annoy users; timing slack doesn't change that." },
             { t: "You can send everything in a nightly batch", ok: false, why: "Soft real-time means small delays, not hours." },
@@ -79,7 +79,7 @@ export default {
           a: "Capture device tokens, phone and email when the user installs or signs up, and keep device tokens in a separate device table keyed by user, since one user can have many devices.",
           points: ["Collect at install or signup", "Device tokens, phone, email", "Separate device table: one user, many devices"],
           options: [
-            { t: "Collect tokens, phone and email at install or signup, and keep device tokens in a separate table keyed by user", ok: true },
+            { t: "Collect contacts at signup; keep device tokens in a table keyed by user", ok: true },
             { t: "Store one device token column on the user row, replaced on each new login", ok: false, why: "That keeps only the latest device, so other devices miss notifications." },
             { t: "Ask APNs or FCM for the user's devices at send time instead of storing tokens", ok: false, why: "Vendors don't look up devices by user; you have to store the tokens yourself." },
             { t: "Copy the phone and email into the device table, once per device", ok: false, why: "Phone and email belong to the user; duplicating them per device invites drift." },
@@ -167,8 +167,8 @@ export default {
           a: "Write each notification to a durable notification log before sending. Workers retry from that log on failure, so the intent survives any crash.",
           points: ["Persist before sending", "Notification log database", "Workers retry from the log"],
           options: [
-            { t: "Write each notification to a durable log before sending, and have workers retry from it", ok: true },
-            { t: "Hold notifications in worker memory until the vendor confirms delivery", ok: false, why: "A worker crash wipes memory and the message with it." },
+            { t: "Write each notification to a durable log first; workers retry from it", ok: true },
+            { t: "Hold each notification in worker memory until the vendor confirms delivery", ok: false, why: "A worker crash wipes memory and the message with it." },
             { t: "Log each notification after the vendor accepts it, for auditing", ok: false, why: "Writing after sending means a crash before the write loses the intent." },
             { t: "Rely on the vendor's own retries, since APNs and FCM queue messages", ok: false, why: "If your call never reaches the vendor, nothing retries it." },
             { t: "Send each notification through two vendors at once", ok: false, why: "That creates duplicates and still loses the message if both calls fail." },
@@ -180,7 +180,7 @@ export default {
           a: "Networks and vendors can deliver twice, so messaging is at-least-once. Give each event an ID and have the consumer drop any ID it has already sent; at-least-once plus an idempotent consumer is the practical exactly-once.",
           points: ["Networks and vendors cause duplicates", "Delivery is at-least-once", "Event ID plus dedupe makes the consumer idempotent"],
           options: [
-            { t: "Networks and vendors can duplicate, so accept at-least-once and have the consumer drop event IDs it already sent", ok: true },
+            { t: "Accept at-least-once and drop event IDs already sent", ok: true },
             { t: "Pick a vendor that guarantees exactly-once, so no dedupe is needed", ok: false, why: "Retries between you and the vendor can still duplicate; dedupe has to be yours." },
             { t: "Switch to at-most-once delivery so duplicates can't happen", ok: false, why: "At-most-once avoids duplicates by losing messages, which breaks the never-lose rule." },
             { t: "Use two-phase commit with the vendor to make each send atomic", ok: false, why: "Vendors like APNs don't take part in distributed transactions." },
@@ -192,7 +192,7 @@ export default {
     "other-pieces": {
       attempt: "Your system sends everything it is asked to, and users are now switching notifications off entirely. What should you add first?",
       attemptOptions: [
-        { t: "A cap on how many notifications each user gets in a period", ok: true, why: "Too many notifications drive users to turn them all off." },
+        { t: "A per-user cap on notifications over a period", ok: true, why: "Too many notifications drive users to turn them all off." },
         { t: "More workers so notifications arrive faster", ok: false, why: "Speed isn't the complaint; volume is." },
         { t: "Moving everything to email, which users mind less", ok: false, why: "Users can be flooded by email too, and urgent pushes lose their point." },
         { t: "More aggressive retries for failed sends", ok: false, why: "That sends even more, not fewer." },
@@ -260,7 +260,7 @@ export default {
       {
         q: "Numbers: what's the average send rate, and how fast must a notification go out?",
         options: [
-          { t: "~185/s in total (push ~116, email ~58, SMS ~12); peaks run several times higher; a short delay is fine", ok: true, why: "16 M a day / 86,400 s is ~185; notifications are soft real-time." },
+          { t: "~185/s in total, peaks several times higher; a short delay is fine", ok: true, why: "16 M a day / 86,400 s is ~185 (push ~116, email ~58, SMS ~12); notifications are soft real-time." },
           { t: "~1,850/s in total; a short delay is fine", ok: false, why: "Off by 10x: 16 M a day is about 185 a second." },
           { t: "~11,000/s in total; a short delay is fine", ok: false, why: "That divides by the 1,440 minutes in a day, not seconds." },
           { t: "~185/s in total, each delivered within milliseconds", ok: false, why: "Vendors like APNs and SMS gateways add their own delay; soft real-time is the realistic target." },
@@ -299,7 +299,7 @@ export default {
       {
         q: "The SMS vendor is down for an hour. What should happen?",
         options: [
-          { t: "SMS messages build up in the SMS queue and retry with backoff; push and email keep flowing; queue-depth alerts fire", ok: true, why: "Per-channel queues contain the outage, and the backlog drains when the vendor returns." },
+          { t: "SMS queues up and retries with backoff; other channels keep flowing", ok: true, why: "Per-channel queues contain the outage, queue-depth alerts fire, and the backlog drains when the vendor returns." },
           { t: "Drop SMS messages during the outage to protect the system", ok: false, why: "That loses notifications; the queue exists to absorb exactly this." },
           { t: "Retry each failed SMS immediately in a tight loop", ok: false, why: "Hammers a vendor that's already down and burns workers for nothing." },
           { t: "Pause every channel until SMS recovers, so messages stay in order", ok: false, why: "Turns one vendor's outage into a full outage." },

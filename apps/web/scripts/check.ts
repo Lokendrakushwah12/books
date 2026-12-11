@@ -26,31 +26,8 @@ assert.equal(gradeChoice(multi, new Set([0, 3, 4])), 0)
 assert.equal(gradeChoice(multi, new Set([3])), 0)
 console.log("srs ok")
 
-// Every section of every chapter that has practice must have an entry, and card ids must be unique.
+// Every book: every section has practice, card ids unique, every choice well-formed, every predict gate has choices.
 const { readdirSync, readFileSync } = await import("node:fs")
-const dir = new URL("../books/system-design/practice/", import.meta.url)
-const practice: Record<string, { sections: Record<string, { attempt: string; attemptOptions?: { ok: boolean; why?: string }[]; recall: { id: string; q: string; options?: { ok: boolean; why?: string }[] }[] }> }> = {}
-for (const f of readdirSync(dir).filter((f) => f.endsWith(".ts") && !["index.ts", "scenarios.ts"].includes(f)))
-  practice[f.slice(0, -3)] = (await import(new URL(f, dir).href)).default
-const ids = new Set<string>()
-for (const [chapter, p] of Object.entries(practice)) {
-  const slugs = readdirSync(new URL(`../content/system-design/${chapter}`, import.meta.url)).map((f) => f.replace(/^\d+-/, "").replace(/\.mdx$/, ""))
-  for (const s of slugs) assert.ok(p.sections[s], `${chapter}/${s} has no practice`)
-  for (const [slug, sec] of Object.entries(p.sections)) {
-    const o = sec.attemptOptions ?? [], right = o.filter((x) => x.ok).length
-    assert.ok(o.length >= 4 && o.length <= 5 && right >= 1 && right < o.length, `${chapter}/${slug}: guess needs 4-5 options, some right, some wrong`)
-    assert.ok(o.every((x) => x.why), `${chapter}/${slug}: every guess option needs a why`)
-  }
-  for (const sec of Object.values(p.sections)) for (const r of sec.recall) {
-    assert.ok(!ids.has(r.id), `duplicate card id ${r.id}`); ids.add(r.id)
-    const o = r.options ?? [], right = o.filter((x) => x.ok).length
-    assert.ok(o.length >= 4 && o.length <= 6, `${r.id}: needs 4-6 options`)
-    assert.ok(right >= 1 && right < o.length, `${r.id}: needs at least one right and one wrong option`)
-    assert.ok(o.every((x) => x.ok || x.why), `${r.id}: every wrong option needs a why`)
-  }
-}
-const { scenarios } = await import("../books/system-design/practice/scenarios.ts")
-for (const s of scenarios) assert.ok(s.options.includes(s.answer), `${s.id} answer not in options`)
 type Ch = { q: string; options: { t: string; ok: boolean; why?: string }[] }
 const checkChoice = (where: string, c: Ch) => {
   const right = c.options.filter((x) => x.ok).length
@@ -58,15 +35,57 @@ const checkChoice = (where: string, c: Ch) => {
   assert.ok(c.options.every((x) => x.why), `${where}: every option needs a why`)
   assert.equal(/\(select all that apply\)$/.test(c.q), right > 1, `${where}: "(select all that apply)" iff several are right`)
 }
-let drills = 0
-for (const [chapter, p] of Object.entries(practice) as [string, { drill?: { steps: Ch[] } }][])
-  if (p.drill) { drills++; p.drill.steps.forEach((st, i) => checkChoice(`${chapter} drill step ${i + 1}`, st)) }
-const { predicts } = await import(new URL("../books/system-design/predicts.ts", import.meta.url).href) as { predicts: Record<string, Ch> }
-for (const [id, c] of Object.entries(predicts)) checkChoice(id, c)
-const figs = readdirSync(new URL("../components", import.meta.url)).filter((f) => f.endsWith(".tsx")).flatMap((f) => [...readFileSync(new URL(`../components/${f}`, import.meta.url), "utf8").matchAll(/predict=\{[^}]*\} n="?\{?([\d.]+|n)/g)].map((m) => m[1]))
-const trades = readdirSync(new URL("../content/system-design", import.meta.url), { recursive: true }).filter((f) => String(f).endsWith(".mdx"))
-  .flatMap((f) => [...readFileSync(new URL(`../content/system-design/${f}`, import.meta.url), "utf8").matchAll(/<Tradeoff title="([^"]+)"/g)].map((m) => `tradeoff:${m[1]}`))
-for (const t of trades) assert.ok(predicts[t], `${t} has no predict choices`)
-assert.ok(figs.length >= 11 && Object.keys(predicts).filter((k) => k.startsWith("fig:")).length === figs.length, `every predict figure needs choices (${figs.length} figures)`)
-console.log(`predict ok: ${drills} drills, ${Object.keys(predicts).length} predicts`)
-console.log(`practice ok: ${Object.keys(practice).length} chapters, ${ids.size} cards, ${scenarios.length} scenarios`)
+const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8")
+const bookSlugs = readdirSync(new URL("../books/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+const registry = read("../books/index.ts") + read("../books/predicts.ts")
+for (const book of bookSlugs) {
+  assert.ok(registry.includes(`/${book}"`), `${book}: add it to books/index.ts and books/predicts.ts`)
+  const dir = new URL(`../books/${book}/practice/`, import.meta.url)
+  const practice: Record<string, { drill?: { steps: Ch[] }; sections: Record<string, { attempt: string; attemptOptions?: { t: string; ok: boolean; why?: string }[]; recall: { id: string; q: string; options?: { t: string; ok: boolean; why?: string }[] }[] }> }> = {}
+  for (const f of readdirSync(dir).filter((f) => f.endsWith(".ts") && !["index.ts", "scenarios.ts"].includes(f)))
+    practice[f.slice(0, -3)] = (await import(new URL(f, dir).href)).default
+  const indexed = read(`../books/${book}/practice/index.ts`)
+  const ids = new Set<string>()
+  let drills = 0
+  // the right option must not give itself away by being the longest
+  const singles: { t: string; ok: boolean }[][] = []
+  const tally = (o: { t?: string; ok: boolean }[]) => { if (o.filter((x) => x.ok).length === 1) singles.push(o as { t: string; ok: boolean }[]) }
+  for (const [chapter, p] of Object.entries(practice)) {
+    assert.ok(indexed.includes(`./${chapter}"`), `${book}/${chapter}: not listed in practice/index.ts`)
+    const slugs = readdirSync(new URL(`../content/${book}/${chapter}`, import.meta.url)).map((f) => f.replace(/^\d+-/, "").replace(/\.mdx$/, ""))
+    for (const s of slugs) assert.ok(p.sections[s], `${book}/${chapter}/${s} has no practice`)
+    for (const [slug, sec] of Object.entries(p.sections)) {
+      const o = sec.attemptOptions ?? [], right = o.filter((x) => x.ok).length
+      assert.ok(o.length >= 4 && o.length <= 5 && right >= 1 && right < o.length, `${book}/${chapter}/${slug}: guess needs 4-5 options, some right, some wrong`)
+      assert.ok(o.every((x) => x.why), `${book}/${chapter}/${slug}: every guess option needs a why`)
+      tally(o as { t: string; ok: boolean }[])
+      for (const r of sec.recall) {
+        tally((r.options ?? []) as { t: string; ok: boolean }[])
+        assert.ok(!ids.has(r.id), `duplicate card id ${r.id}`); ids.add(r.id)
+        const ro = r.options ?? [], rr = ro.filter((x) => x.ok).length
+        assert.ok(ro.length >= 4 && ro.length <= 6, `${r.id}: needs 4-6 options`)
+        assert.ok(rr >= 1 && rr < ro.length, `${r.id}: needs at least one right and one wrong option`)
+        assert.ok(ro.every((x) => x.ok || x.why), `${r.id}: every wrong option needs a why`)
+      }
+    }
+    if (p.drill) { drills++; p.drill.steps.forEach((st, i) => { checkChoice(`${book}/${chapter} drill step ${i + 1}`, st); tally(st.options) }) }
+  }
+  for (const [word, pick] of [["longest", Math.max], ["shortest", Math.min]] as const) {
+    const n = singles.filter((o) => o.find((x) => x.ok)!.t.length === pick(...o.map((x) => x.t.length))).length
+    assert.ok(n <= singles.length * 0.35, `${book}: the right option is the ${word} in ${n}/${singles.length} single-answer questions (max 35%)`)
+  }
+  const { scenarios } = await import(new URL("scenarios.ts", dir).href) as { scenarios: { id: string; answer: string; options: string[] }[] }
+  for (const s of scenarios) assert.ok(s.options.includes(s.answer), `${s.id} answer not in options`)
+  const { predicts } = await import(new URL(`../books/${book}/predicts.ts`, import.meta.url).href) as { predicts: Record<string, Ch> }
+  for (const [id, c] of Object.entries(predicts)) checkChoice(`${book} ${id}`, c)
+  const mdx = readdirSync(new URL(`../content/${book}`, import.meta.url), { recursive: true }).filter((f) => String(f).endsWith(".mdx")).map((f) => read(`../content/${book}/${f}`)).join("\n")
+  const gates = [...mdx.matchAll(/<Tradeoff title="([^"]+)"/g)].map((m) => `tradeoff:${m[1]}`)
+  for (const f of readdirSync(new URL("../components", import.meta.url)).filter((f) => f.endsWith(".tsx"))) {
+    const src = read(`../components/${f}`), name = f.slice(0, -4)
+    const n = src.match(/<Figure predict=\{[^}]*\} n=(?:"([\d.]+)"|\{n\})/)
+    if (!n || !new RegExp(`<${name}[\\s/>]`).test(mdx)) continue
+    gates.push(`fig:${n[1] ?? src.match(/\bn = "([\d.]+)"/)![1]}`)
+  }
+  for (const g of gates) assert.ok(predicts[g], `${book}: ${g} has no predict choices`)
+  console.log(`${book} ok: ${Object.keys(practice).length} chapters, ${ids.size} cards, ${drills} drills, ${gates.length} predict gates, ${scenarios.length} scenarios`)
+}

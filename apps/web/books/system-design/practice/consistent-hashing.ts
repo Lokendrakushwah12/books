@@ -5,7 +5,7 @@ export default {
     "the-hash-ring": {
       attempt: "You spread cache keys over 4 servers using hash(key) % 4. A fifth server is added. What happens right after?",
       attemptOptions: [
-        { t: "Most keys now map to a different server, so the cache misses in bulk and the database takes the load", ok: true, why: "Changing the divisor changes the remainder for nearly every key." },
+        { t: "Most keys now map to a different server, so the cache misses in bulk", ok: true, why: "Changing the divisor changes the remainder for nearly every key, and the misses all land on the database." },
         { t: "About a fifth of the keys move to the new server and the rest stay put", ok: false, why: "That is what a good scheme achieves; modulo reshuffles almost everything." },
         { t: "Nothing moves until the old cache entries expire on their own", ok: false, why: "Lookups use the new formula at once, so they miss immediately." },
         { t: "Only keys whose hash is above some cutoff move, so load shifts gradually", ok: false, why: "There is no cutoff; the remainder changes for almost every hash value." },
@@ -65,7 +65,7 @@ export default {
     "virtual-nodes": {
       attempt: "Your hash ring gives one server half the keys. Without changing the hash function, how would you even out the load and give a bigger server a larger share?",
       attemptOptions: [
-        { t: "Place each server at many points on the ring, and give bigger servers more points", ok: true, why: "Many small arcs average out, and the point count sets each server's share." },
+        { t: "Give each server many points on the ring, and bigger servers more of them", ok: true, why: "Many small arcs average out, and the point count sets each server's share." },
         { t: "Move the overloaded server's single point into the middle of the largest gap", ok: false, why: "Hand-placing one point breaks again as soon as servers or keys change." },
         { t: "Use hash(key) % N just for the busiest server's keys", ok: false, why: "That brings back mass remapping whenever N changes." },
         { t: "Let the bigger server also take the keys of both its neighbours", ok: false, why: "That piles load onto one spot instead of spreading it by capacity." },
@@ -91,7 +91,7 @@ export default {
           a: "A leaving server's load spreads across many other servers instead of all landing on one neighbour. The cost is more ring metadata to store and a binary search over more points per lookup, which is still cheap.",
           points: ["Departing load spreads across many nodes", "More metadata", "Lookup over more points, still cheap"],
           options: [
-            { t: "Its load spreads over many servers; the cost is more ring metadata and a lookup over more points", ok: true },
+            { t: "Its load spreads over many servers; the cost is more ring metadata to search", ok: true },
             { t: "Its load all goes to the next server; the cost is extra hashing on every write", ok: false, why: "That is the basic ring; with vnodes each slice goes to a different neighbour." },
             { t: "Its load spreads over many servers; the cost is that every key must move", ok: false, why: "Only the departing server's keys move, same as on the basic ring." },
             { t: "Its load waits for a replacement to join; the cost is a short outage", ok: false, why: "Keys are reassigned to the next owners immediately, with no waiting." },
@@ -104,7 +104,7 @@ export default {
       attempt: "A new server S is placed on the ring. Which keys need to move, and to where?",
       attemptOptions: [
         { t: "Keys between S and the previous server counter-clockwise; they move to S", ok: true, why: "Those keys used to walk past S's spot; now S is the first server they meet." },
-        { t: "Keys between S and the next server clockwise; they move to S", ok: false, why: "Those keys walk clockwise and still reach the next server, not S." },
+        { t: "Keys between S and the next server clockwise; that server hands them over to S", ok: false, why: "Those keys walk clockwise and still reach the next server, not S." },
         { t: "An equal slice of keys from every existing server", ok: false, why: "Only S's clockwise neighbour gives up keys; the others are untouched." },
         { t: "Every key is rehashed, though most land where they were before", ok: false, why: "Ownership depends only on positions, so other keys need no rehashing." },
       ],
@@ -116,7 +116,7 @@ export default {
           points: ["Range is from S back to the previous server", "Add: those keys move to S", "Remove: they go to the next server clockwise"],
           options: [
             { t: "Keys from S counter-clockwise back to the previous server, which move onto S", ok: true },
-            { t: "Keys from S clockwise up to the next server, which move onto S", ok: false, why: "Those still belong to the next server; S takes the range behind it." },
+            { t: "Keys from S clockwise up to the next server, which that server hands over to S", ok: false, why: "Those still belong to the next server; S takes the range behind it." },
             { t: "About 1/N of keys, picked from all over the ring", ok: false, why: "The moved keys form one contiguous range per ring point, not a random sample." },
             { t: "Keys on both sides of S, split with its two neighbours", ok: false, why: "Only the counter-clockwise range moves; the clockwise neighbour is untouched." },
           ],

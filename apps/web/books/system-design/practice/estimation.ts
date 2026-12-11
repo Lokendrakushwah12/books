@@ -5,9 +5,9 @@ export default {
     "powers-of-two-data-sizes": {
       attempt: "A service stores 500 million user records of about 1 KB each. Roughly how much storage is that?",
       attemptOptions: [
-        { t: "About 500 GB, which fits on one machine's disk", ok: true, why: "500 million times 1 KB is 500 billion bytes, half a terabyte." },
+        { t: "About 500 GB, which fits on one disk", ok: true, why: "500 million times 1 KB is 500 billion bytes, half a terabyte, which one machine's disk holds." },
         { t: "About 500 MB", ok: false, why: "That is off by a factor of 1,000; a million KB is already a GB." },
-        { t: "About 500 TB, so it needs a cluster", ok: false, why: "That is 1,000 times too big; it is half a terabyte." },
+        { t: "About 500 TB, so it needs a storage cluster", ok: false, why: "That is 1,000 times too big; it is half a terabyte." },
         { t: "About 50 GB", ok: false, why: "Ten times too small; 500 million KB is 500 GB." },
       ],
       recall: [
@@ -17,7 +17,7 @@ export default {
           a: "Designs change at each power of ten, not at small differences, so knowing whether something is gigabytes or terabytes, or 10 or 10,000 requests a second, is what settles the debate. Precision costs time and buys nothing for the decision.",
           points: ["Design choices change per power of ten", "Requests per second, bytes stored, bytes moved", "Precision doesn't change the decision"],
           options: [
-            { t: "Design choices flip at each power of ten, so knowing GB versus TB settles the decision and extra precision doesn't", ok: true },
+            { t: "Design choices flip at each power of ten, so the order of magnitude is what decides", ok: true },
             { t: "Precise numbers are impossible to get before launch, so any rough figure is as good as another", ok: false, why: "Rough is fine, but being off by an order of magnitude leads to the wrong design." },
             { t: "Interviewers and reviewers penalise exact arithmetic as a waste of time", ok: false, why: "The reason is about decisions, not etiquette: small differences don't change the design." },
             { t: "Hardware is so cheap that capacity planning no longer matters", ok: false, why: "Estimates still decide whether you need one box or a fleet, which matters a lot." },
@@ -91,7 +91,7 @@ export default {
           a: "99.9% allows about 8.8 hours a year and 99.99% about 53 minutes. Every additional nine cuts allowed downtime by a factor of ten.",
           points: ["99.9% ≈ 8.8 hours/year", "99.99% ≈ 53 minutes/year", "Each nine is 10× less downtime"],
           options: [
-            { t: "About 8.8 hours and about 53 minutes; each extra nine is ten times less downtime", ok: true },
+            { t: "About 8.8 hours and 53 minutes; each extra nine is ten times less downtime", ok: true },
             { t: "About 88 hours and about 8.8 hours; each extra nine is ten times less downtime", ok: false, why: "88 hours is 99% (two nines); 99.9% is about 8.8 hours." },
             { t: "About 53 minutes and about 5 minutes; each extra nine is ten times less downtime", ok: false, why: "Those are the figures for 99.99% and 99.999%, one nine further along." },
             { t: "About 8.8 hours and about 4.4 hours; each extra nine halves the downtime", ok: false, why: "Each nine divides downtime by ten, not by two." },
@@ -142,7 +142,7 @@ export default {
           a: "Put the numbers on the table first: 20 writes a second and 5 GB are tiny for a single relational database. A well-indexed Postgres handles that easily, so sharding, queues or extra caches add cost without solving a real problem.",
           points: ["Estimate before choosing components", "Those numbers fit one database easily", "Complexity must be justified by a real limit"],
           options: [
-            { t: "Point out that 20 writes a second and 5 GB fit one indexed Postgres easily, so sharding adds cost for no gain", ok: true },
+            { t: "Point out that one indexed Postgres handles this easily", ok: true },
             { t: "Agree, since sharding early avoids a painful migration later", ok: false, why: "Sharding is a near one-way door; doing it for load you don't have just adds complexity." },
             { t: "Suggest a write queue in front of the table instead of sharding", ok: false, why: "20 writes a second needs no buffering; a queue is still complexity without a real limit." },
             { t: "Suggest moving the table to a NoSQL store that shards automatically", ok: false, why: "The numbers show no limit to escape, so switching stores trades away relational features for nothing." },

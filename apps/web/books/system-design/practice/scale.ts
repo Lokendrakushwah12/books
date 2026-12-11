@@ -31,7 +31,7 @@ export default {
           a: "Default to a relational database; it gives transactions, joins, ad-hoc queries and decades of tooling. Move to a non-relational store only when you can name the concrete limit you hit, such as write throughput, data size or a sub-millisecond latency need. A vague worry about scale is not a limit.",
           points: ["Relational is the default", "Switch only for a named limit: writes, size, latency", "NoSQL fits huge scale, no joins, unstructured data"],
           options: [
-            { t: "Start relational and switch only when you can name a concrete limit like write throughput, data size or latency", ok: true, why: "Relational gives transactions, joins, ad-hoc queries and mature tooling for free." },
+            { t: "Start relational, and switch only for a concrete limit you can name", ok: true, why: "Relational gives transactions, joins, ad-hoc queries and mature tooling for free; switch for a named limit like write throughput, data size or latency." },
             { t: "Agree, since NoSQL scales horizontally and migrating later is painful", ok: false, why: "A vague worry isn't a limit; you give up joins and transactions for scale you may never need." },
             { t: "Use both from day one, writing every record to Postgres and to NoSQL", ok: false, why: "Dual writes add consistency bugs and operational cost with no named need behind them." },
             { t: "Pick NoSQL because schemaless data is always faster to develop against", ok: false, why: "Skipping a schema moves validation into app code and makes ad-hoc queries harder." },
@@ -55,7 +55,7 @@ export default {
           a: "Scale up while it is cheap and still has headroom, because it needs no code change and brings no distributed bugs. You give up redundancy (one machine is still a single point of failure) and you will eventually hit a hard ceiling where the top tier is expensive or nonexistent.",
           points: ["Up: simple, no code change", "Up: hard ceiling and single point of failure", "Out: no ceiling and redundancy, but needs load balancing and stateless design"],
           options: [
-            { t: "While a bigger box is cheap and has headroom; you give up redundancy and eventually hit a hard ceiling", ok: true, why: "Scaling out removes the ceiling and adds redundancy, at the price of load balancing and stateless design." },
+            { t: "While a bigger box is cheap; you give up redundancy and eventually hit a ceiling", ok: true, why: "Scaling out removes the ceiling and adds redundancy, at the price of load balancing and stateless design." },
             { t: "When you need redundancy; you give up simplicity because the code must change", ok: false, why: "That is reversed: scaling up needs no code change and gives no redundancy." },
             { t: "When traffic is unpredictable; you give up the ability to scale back down", ok: false, why: "Unpredictable traffic favours scaling out with autoscaling, which a single big box can't do." },
             { t: "Only for stateless services; you give up nothing because hardware keeps getting bigger", ok: false, why: "There is always a top tier, and one machine stays a single point of failure." },
@@ -66,7 +66,7 @@ export default {
     "load-balancer": {
       attempt: "You now have two web servers. How should users reach them so one can crash without an outage?",
       attemptOptions: [
-        { t: "Through one public address on a load balancer that forwards to servers on private addresses", ok: true, why: "It stops sending traffic to a dead server, and users never see the change." },
+        { t: "Through a load balancer with one public address", ok: true, why: "It forwards to servers on private addresses and stops sending traffic to a dead one, and users never see the change." },
         { t: "List both server addresses in DNS and let clients pick one", ok: false, why: "Clients cache addresses and keep hitting the dead server." },
         { t: "Send everything to server A, which forwards overflow to server B", ok: false, why: "A is still the single way in; if it dies, so does the site." },
         { t: "Assign each user to a fixed server when they sign up", ok: false, why: "A crash takes all of that server's users down with it." },
@@ -78,7 +78,7 @@ export default {
           a: "Users hit one public address and the servers sit privately behind it. A dead server is simply skipped, more servers can be added to the pool as traffic grows, and since nobody talks to a server directly you can swap servers freely.",
           points: ["One public IP, servers on private IPs", "Failover when a server dies", "Add capacity by adding servers to the pool"],
           options: [
-            { t: "One public address, failover past dead servers, and capacity added by growing the pool", ok: true, why: "Servers sit on private addresses, so they can be swapped freely." },
+            { t: "One public address, failover, and more capacity by growing the pool", ok: true, why: "Servers sit on private addresses, so they can be swapped freely." },
             { t: "Faster individual requests, because the balancer caches responses", ok: false, why: "Caching is a separate layer; the balancer's job is distribution and failover." },
             { t: "Shared session state across servers, so the web tier becomes stateless", ok: false, why: "Statelessness comes from moving sessions to a shared store; a balancer alone doesn't do it." },
             { t: "Protection against database overload, since it limits queries per server", ok: false, why: "A web-tier balancer doesn't control database load; replicas, caching or limits do." },
@@ -115,7 +115,7 @@ export default {
           a: "Replication lag: the read went to a replica that had not yet received the write. Use read-your-own-writes, sending that user's reads to the primary for a short time after they write, or reading that one query from the primary.",
           points: ["Cause is replication lag", "Route the writer's reads to the primary briefly", "Writes still bottleneck on one primary"],
           options: [
-            { t: "Replication lag; send that user's reads to the primary for a short time after they write", ok: true, why: "Writes still bottleneck on the one primary, so this only fixes the read side." },
+            { t: "Replication lag; read from the primary for a while after that user writes", ok: true, why: "Writes still bottleneck on the one primary, so this only fixes the read side." },
             { t: "A stale browser cache; add cache-busting headers to the profile page", ok: false, why: "The server read the old value from a lagging replica; the browser isn't the source." },
             { t: "A lost write; make the save synchronous to every replica before responding", ok: false, why: "The write wasn't lost, just not replicated yet; fully synchronous replication slows every write." },
             { t: "Replication lag; add more replicas so each one has less to copy", ok: false, why: "More replicas don't shrink lag for a given replica and can add load on the primary." },
@@ -139,7 +139,7 @@ export default {
           a: "Check the cache; on a hit return it. On a miss read the database, store the result in the cache with a TTL, and return it. On a write, update the database and delete the cache key, accepting a short window of staleness because the two updates are not atomic.",
           points: ["Hit returns from cache", "Miss reads DB then fills the cache", "Set a TTL", "Invalidate the key on write; brief staleness is accepted"],
           options: [
-            { t: "Miss: read the database, store the result with a TTL, return it. Write: update the database, then delete the cache key", ok: true, why: "The two steps aren't atomic, so a short window of staleness is accepted." },
+            { t: "Miss: read the database, cache with a TTL. Write: update the database, then drop the key", ok: true, why: "The two steps aren't atomic, so a short window of staleness is accepted." },
             { t: "Miss: return empty and let a background job fill the cache. Write: update the cache only", ok: false, why: "Writing only to the cache makes it the source of truth, and it is volatile." },
             { t: "Miss: read the database and return it without caching. Write: update both atomically", ok: false, why: "Not filling on a miss means the cache never warms, and the two stores can't be updated atomically." },
             { t: "Miss: read the database, cache with no TTL. Write: rely on LRU eviction to drop old values", ok: false, why: "Eviction is driven by memory pressure, not changes, so stale values can live indefinitely." },
@@ -164,7 +164,7 @@ export default {
     "cdn": {
       attempt: "Your images and JavaScript now sit on a CDN near users. What is the most reliable way to ship a new version of a JS file so nobody gets the old one?",
       attemptOptions: [
-        { t: "Put a version in the file name, like app.v42.js, and point pages at the new name", ok: true, why: "A new name is a new cache entry, so no edge can serve the old file for it." },
+        { t: "Put a version in the file name, like app.v42.js", ok: true, why: "Pages point at the new name, a new cache entry, so no edge can serve the old file for it." },
         { t: "Ask the CDN to purge the file after each deploy", ok: false, why: "Purges take time to reach every edge and are easy to forget." },
         { t: "Set a very long expiry so the CDN fetches less often", ok: false, why: "That makes the old file stick around even longer." },
         { t: "Overwrite the file on your server and let the CDN notice", ok: false, why: "Edges keep serving their cached copy until it expires." },
@@ -189,7 +189,7 @@ export default {
           a: "Put a version in the filename (like app.v42.js) so a new release is a new URL and no invalidation is needed; otherwise use short TTLs or the vendor's purge API. If the CDN is down, clients should fall back to fetching from the origin.",
           points: ["Versioned filenames avoid invalidation", "Short TTL or vendor purge as alternatives", "Fallback to origin on CDN failure"],
           options: [
-            { t: "Put a version in the filename, like app.v42.js, so each release is a new URL", ok: true, why: "Short TTLs or a purge API also work; and if the CDN fails, clients should fall back to the origin." },
+            { t: "Version the filename, like app.v42.js, so each release is a new URL", ok: true, why: "Short TTLs or a purge API also work; and if the CDN fails, clients should fall back to the origin." },
             { t: "Keep the same filename and set a very long TTL so edges rarely refetch", ok: false, why: "A long TTL on an unchanged URL is exactly what keeps users on the old file." },
             { t: "Ask users to clear their browser cache after each release", ok: false, why: "Most users never will, and the edge copy would still be stale anyway." },
             { t: "Serve JS from the origin only, and use the CDN for images", ok: false, why: "That throws away the latency win for JS; versioned filenames solve freshness without it." },
@@ -200,7 +200,7 @@ export default {
     "stateless-web-tier": {
       attempt: "Each web server keeps logged-in users' sessions in its own memory. What goes wrong when you autoscale from 3 servers to 10 and back to 3?",
       attemptOptions: [
-        { t: "Users get bounced or logged out, because their session lives only on one server", ok: true, why: "New servers don't have it, and removed servers take it with them." },
+        { t: "Users lose their sessions and get logged out", ok: true, why: "Each session lives on one server: new servers don't have it, and removed servers take it with them." },
         { t: "Sessions get copied to every server and waste memory", ok: false, why: "In-memory sessions aren't shared at all; that is the problem." },
         { t: "Nothing, as long as the load balancer uses round robin", ok: false, why: "Round robin sends users to servers that don't hold their session." },
         { t: "The database gets overloaded with session writes", ok: false, why: "The sessions never reach the database in this setup." },
@@ -212,7 +212,7 @@ export default {
           a: "If a session lives in one server's memory, that user is tied to that server (sticky sessions), so adding or removing servers loses or strands sessions. Move session state into a shared store such as Redis, a database or a signed token, and then any server can handle any request.",
           points: ["Local sessions force sticky routing", "Scaling in or out breaks sessions", "Shared store or signed token for state", "Any server serves any request; autoscaling becomes easy"],
           options: [
-            { t: "Move sessions to a shared store or a signed token, so any server can handle any request", ok: true, why: "Local sessions force sticky routing, and scaling in or out strands or loses them." },
+            { t: "Move sessions to a shared store or a signed token any server can read", ok: true, why: "Local sessions force sticky routing, and scaling in or out strands or loses them." },
             { t: "Turn on sticky sessions at the load balancer so each user stays on one server", ok: false, why: "Sticky routing is the problem; scaling in still drops sessions on removed servers." },
             { t: "Replicate each server's session memory to every other server", ok: false, why: "All-to-all copying grows with server count and is a fragile shared store in disguise." },
             { t: "Never scale in, only out, so no server holding sessions is ever removed", ok: false, why: "That gives up cost savings and still loses sessions when a server crashes." },
@@ -248,7 +248,7 @@ export default {
     "message-queue": {
       attempt: "Users upload photos that take a few seconds each to resize, and traffic spikes at lunch. How do you keep uploads fast?",
       attemptOptions: [
-        { t: "Put a resize job on a queue, reply right away, and let workers process jobs", ok: true, why: "The upload returns at once, and the queue grows during spikes instead of requests failing." },
+        { t: "Queue a resize job and reply at once; workers pick it up", ok: true, why: "The upload returns at once, and the queue grows during spikes instead of requests failing." },
         { t: "Resize inside the request, and add web servers before lunch", ok: false, why: "Each upload still waits seconds, and you must guess the spike." },
         { t: "Start a background thread on the web server for each upload", ok: false, why: "Work is lost if the server dies, and a spike still swamps that box." },
         { t: "Raise the request timeout so slow uploads don't fail", ok: false, why: "Users still wait, and held connections make the spike worse." },
@@ -297,7 +297,7 @@ export default {
           a: "Logs collected in one central place, metrics at three levels (host such as CPU and disk, tier such as DB and cache performance, and business such as DAU and revenue), and automation: CI on every commit, automated tests and automated deploys.",
           points: ["Centralised logs", "Host, tier and business metrics", "CI, automated tests and deploys"],
           options: [
-            { t: "Central logs, metrics at host, tier and business level, and CI with automated tests and deploys", ok: true },
+            { t: "Central logs, host, tier and business metrics, and automated tests and deploys", ok: true },
             { t: "Detailed logs on each server's disk, plus SSH access for every engineer", ok: false, why: "Searching 40 machines one by one doesn't scale; logs need to be in one place." },
             { t: "Host metrics like CPU and disk only, since business numbers belong to analytics", ok: false, why: "Business metrics like DAU often show a problem that host metrics miss." },
             { t: "Central logs and dashboards, with deploys kept manual so a human checks each one", ok: false, why: "Manual deploys across many servers drift and break; automation keeps them consistent." },
@@ -310,7 +310,7 @@ export default {
       attemptOptions: [
         { t: "A key that spreads data evenly and keeps most queries on one database", ok: true, why: "Even spread avoids hot spots, and single-shard queries stay cheap." },
         { t: "Putting each table on its own database", ok: false, why: "The busiest table still lands on one machine." },
-        { t: "Splitting by creation date so new rows go together", ok: false, why: "All new writes hit the newest shard, so it becomes the bottleneck." },
+        { t: "Splitting by creation date so rows written around the same time sit together", ok: false, why: "All new writes hit the newest shard, so it becomes the bottleneck." },
         { t: "Placing rows randomly", ok: false, why: "Data spreads evenly, but every lookup has to ask every shard." },
       ],
       recall: [
@@ -320,7 +320,7 @@ export default {
           a: "It spreads data and load evenly across shards, and it lets most queries be answered by a single shard. A key that clusters traffic creates hotspots; a key that scatters related data forces expensive cross-shard queries.",
           points: ["Even spread of data and traffic", "Most queries hit one shard", "Bad keys cause hotspots or cross-shard queries"],
           options: [
-            { t: "It spreads data and traffic evenly, and lets most queries be answered from one shard", ok: true, why: "Keys that cluster traffic make hotspots; keys that scatter related data force cross-shard queries." },
+            { t: "It spreads data and traffic evenly and keeps most queries on one shard", ok: true, why: "Keys that cluster traffic make hotspots; keys that scatter related data force cross-shard queries." },
             { t: "It is a timestamp, so new data always lands on the newest shard", ok: false, why: "All current writes then hit one shard, which is a hotspot." },
             { t: "It is random per row, so data is perfectly even regardless of queries", ok: false, why: "Random keys scatter related rows, so most queries have to touch every shard." },
             { t: "It is the column with the fewest distinct values, so shards stay few and large", ok: false, why: "Low-cardinality keys can't spread load and leave some shards far bigger than others." },
@@ -345,7 +345,7 @@ export default {
           a: "It is effectively irreversible and touches every query. First try indexes, read replicas, caching, archiving cold rows, a bigger machine, and partitioning inside one database.",
           points: ["One-way door that touches every query", "Indexes, replicas, caching first", "Archive cold data, scale up, in-DB partitioning"],
           options: [
-            { t: "It is close to irreversible and touches every query, so cheaper fixes like indexes, replicas and caching come first", ok: true, why: "Archiving cold rows, a bigger machine and in-database partitioning are also worth trying first." },
+            { t: "It's hard to undo and touches every query, so cheaper fixes come first", ok: true, why: "Indexes, replicas and caching come first; archiving cold rows, a bigger machine and in-database partitioning are also worth trying." },
             { t: "It only helps reads, so it is wasted until reads become the bottleneck", ok: false, why: "Sharding is the move that spreads writes; replicas are the read-scaling tool." },
             { t: "It needs a NoSQL store, so it means migrating off your relational database", ok: false, why: "Relational databases can be sharded too; the cost is complexity, not a forced migration." },
             { t: "It always lowers availability, because one shard failing takes down all data", ok: false, why: "A shard failure affects only its slice of data; the issue is complexity and irreversibility." },

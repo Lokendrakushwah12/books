@@ -5,7 +5,7 @@ export default {
     "requirements-and-numbers": {
       attempt: "5 million people each watch 5 videos a day, and 10% of them upload a 300 MB video daily. Which estimate is closest?",
       attemptOptions: [
-        { t: "About 150 TB of new storage a day, with CDN delivery near $150,000 a day as the biggest cost", ok: true, why: "500,000 uploads x 300 MB is 150 TB, and 25 M views x 0.3 GB x $0.02 is about $150,000." },
+        { t: "About 150 TB a day, with CDN delivery as the biggest cost", ok: true, why: "500,000 uploads x 300 MB is 150 TB, and 25 M views x 0.3 GB x $0.02 is about $150,000." },
         { t: "About 150 TB a day, with storage as the biggest cost", ok: false, why: "The storage figure is right, but serving those views through a CDN costs far more." },
         { t: "About 1.5 PB a day, with transcoding compute as the biggest cost", ok: false, why: "That is ten times too much storage, and delivery, not encoding, dominates the bill." },
         { t: "About 15 TB a day, with API servers as the biggest cost", ok: false, why: "That undercounts storage tenfold, and API servers never touch the heavy video bytes." },
@@ -29,7 +29,7 @@ export default {
           a: "Every view pays per byte delivered: 25 M views a day at 0.3 GB and about $0.02/GB is roughly $150 K a day. That recurring egress bill dwarfs servers, so most later choices aim to cut bytes served from the CDN.",
           points: ["CDN charges per byte delivered", "Views × size × price ≈ $150 K/day", "Drives later cost optimizations"],
           options: [
-            { t: "Every view pays per byte delivered, about $150 K a day here, which dwarfs server costs and drives later optimizations", ok: true },
+            { t: "Every view pays per byte, about $150 K a day, far above server costs", ok: true },
             { t: "CDNs charge per stored video, so the catalog size sets the bill", ok: false, why: "CDN pricing is mainly per byte served, so views drive the cost, not catalog size." },
             { t: "Transcoding compute is free on cloud providers, so only the CDN is left", ok: false, why: "Compute isn't free; it's just much smaller than the recurring egress bill." },
             { t: "The CDN bill is about $1.5 K a day, which is still bigger than compute", ok: false, why: "25 M views at 0.3 GB and $0.02/GB is about $150 K a day, a hundred times more." },
@@ -64,7 +64,7 @@ export default {
     "upload-flow": {
       attempt: "A user uploads a 1 GB video. How should those bytes reach storage?",
       attemptOptions: [
-        { t: "The client asks the API for a short-lived signed URL and uploads straight to blob storage", ok: true, why: "Your servers never carry the bytes, and access stays scoped and time-limited." },
+        { t: "The client uploads straight to blob storage with a short-lived signed URL", ok: true, why: "The API hands out the URL, your servers never carry the bytes, and access stays scoped and time-limited." },
         { t: "Stream it through the API servers so they can check it on the way in", ok: false, why: "Proxying gigabytes ties up your app servers; checks can happen after it lands." },
         { t: "Send it to the transcoding servers first and store only the encoded copies", ok: false, why: "You want the original kept, and coupling upload to encoding makes both fragile." },
         { t: "Store it as a blob in the metadata database", ok: false, why: "Databases are a poor and costly home for huge files; they belong in object storage." },
@@ -128,7 +128,7 @@ export default {
     "transcoding": {
       attempt: "Some creators want watermarks, others thumbnails, others custom resolutions. How should you structure processing so each upload runs only what it needs, as fast as possible?",
       attemptOptions: [
-        { t: "Build a graph of tasks per upload from its settings and run independent tasks in parallel", ok: true, why: "A task graph adapts to each request and lets video, audio and thumbnails run side by side." },
+        { t: "Run a per-upload task graph, independent tasks in parallel", ok: true, why: "A task graph adapts to each request and lets video, audio and thumbnails run side by side." },
         { t: "Run one fixed pipeline with every step for every video", ok: false, why: "Every upload pays for steps it does not need, and the steps run one after another." },
         { t: "Process each video as one big job on a single powerful machine", ok: false, why: "One machine cannot spread the work, so long videos take far longer." },
         { t: "Write a separate hand-coded pipeline for each kind of creator", ok: false, why: "Pipelines multiply with every new combination and become hard to maintain." },
@@ -166,7 +166,7 @@ export default {
           a: "GOPs are self-contained chunks of a few seconds, so they can be encoded independently and retried alone from cached segments. The DAG scheduler breaks the graph into stages and enqueues tasks; the resource manager matches queued tasks to free workers.",
           points: ["GOP chunks encode independently", "Cached segments make retries cheap", "Scheduler stages the DAG onto a task queue", "Resource manager pairs tasks with workers"],
           options: [
-            { t: "GOPs are self-contained chunks that encode independently and can be retried alone from cached segments", ok: true },
+            { t: "GOPs encode independently and can be retried alone", ok: true },
             { t: "GOPs group all frames of the same resolution together", ok: false, why: "A GOP is a time slice of a few seconds, not a resolution grouping." },
             { t: "Splitting into GOPs removes the need for a task scheduler", ok: false, why: "The DAG scheduler and resource manager still stage tasks and assign workers." },
             { t: "GOPs let you skip encoding scenes that look similar", ok: false, why: "Every GOP is still encoded; the gain is parallelism and cheap retries." },
@@ -229,9 +229,9 @@ export default {
     "error-handling": {
       attempt: "A transcode step fails on one upload, and another upload turns out to be a corrupt file. How should each be handled?",
       attemptOptions: [
-        { t: "Retry the failed step a few times, but stop right away on the corrupt file and report it", ok: true, why: "A failed step may succeed on retry, but a broken file will fail every time." },
+        { t: "Retry the failed step a few times; reject the corrupt file", ok: true, why: "A failed step may succeed on retry, but a broken file will fail every time, so stop and report it." },
         { t: "Retry both until they succeed", ok: false, why: "The corrupt file can never succeed, so retrying it wastes work forever." },
-        { t: "Treat both as fatal and ask the user to upload again", ok: false, why: "Many step failures are temporary, so giving up at once throws away good uploads." },
+        { t: "Treat both as fatal and ask the user to upload the video again", ok: false, why: "Many step failures are temporary, so giving up at once throws away good uploads." },
         { t: "Skip the failed step and publish both videos as they are", ok: false, why: "Users would get missing or broken outputs with no error to explain it." },
       ],
       recall: [
@@ -241,8 +241,8 @@ export default {
           a: "Recoverable ones, like a failed transcode step, get a few retries and then an error. Non-recoverable ones, like a malformed file, stop immediately and return an error, because retrying cannot fix them.",
           points: ["Recoverable: retry a few times", "Non-recoverable: fail fast", "Retrying bad input wastes work"],
           options: [
-            { t: "Retry the transcode step a few times before erroring, but fail the malformed file immediately since retrying can't fix it", ok: true },
-            { t: "Retry both a few times, since any error might be transient", ok: false, why: "Retrying bad input wastes work; it will fail the same way every time." },
+            { t: "Retry the transcode a few times; fail the malformed file at once", ok: true },
+            { t: "Retry both a few times before erroring, since any error might be transient", ok: false, why: "Retrying bad input wastes work; it will fail the same way every time." },
             { t: "Fail both immediately to keep the pipeline simple", ok: false, why: "Transient failures often succeed on retry, so failing fast loses good uploads." },
             { t: "Retry the malformed file but fail the transcode step fast", ok: false, why: "That's reversed: the transcode step is the recoverable one." },
           ],
@@ -302,7 +302,7 @@ export default {
       {
         q: "How should the client upload a video of up to 1 GB?",
         options: [
-          { t: "Ask the API for a short-lived pre-signed URL and upload straight to blob storage", ok: true, why: "The bytes never pass through your servers, and the URL limits who can upload what, and for how long." },
+          { t: "Upload to blob storage with a short-lived pre-signed URL", ok: true, why: "The API hands out the URL, the bytes never pass through your servers, and it limits who can upload what, and for how long." },
           { t: "POST the file to the API servers, which forward it to storage", ok: false, why: "Huge uploads tie up app servers and double the bandwidth for nothing." },
           { t: "Send the video base64-encoded inside a JSON request", ok: false, why: "Base64 inflates size by about a third and the whole body sits in memory." },
           { t: "Upload directly to a transcoding server", ok: false, why: "Couples upload to transcode capacity and loses the original if that server dies." },

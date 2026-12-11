@@ -17,7 +17,7 @@ export default {
           a: "Networks between nodes do break, so any distributed store has to survive partitions. The real decision is what to do during one: refuse some requests to stay consistent (CP) or keep answering with possibly stale data and reconcile later (AP).",
           points: ["Partitions happen, so P is a given", "CP: return errors rather than stale or conflicting data", "AP: keep serving, reconcile afterwards"],
           options: [
-            { t: "Networks do break, so you must survive partitions; the choice is consistency or availability during one", ok: true },
+            { t: "Partitions happen; you choose consistency or availability during one", ok: true },
             { t: "Partitions are rare, so you can pick CA and skip partition handling", ok: false, why: "Any multi-node system sees partitions; claiming CA just leaves behaviour during one undefined." },
             { t: "You give up partition tolerance to keep both consistency and availability", ok: false, why: "You can't opt out of the network failing, so dropping P isn't a real option." },
             { t: "The choice is consistency or latency, made once when the cluster is built", ok: false, why: "Latency vs consistency is the no-partition tradeoff, and it's tuned per request, not once." },
@@ -42,7 +42,7 @@ export default {
           a: "Latency versus consistency. Waiting for more replicas to confirm a read or write gives stronger consistency but adds milliseconds to every call, which is the PACELC view of the problem.",
           points: ["CAP only applies during a partition", "Normal operation trades latency for consistency", "More replicas to wait on means slower requests"],
           options: [
-            { t: "Latency versus consistency: waiting on more replicas is stronger but slower", ok: true },
+            { t: "Latency versus consistency: more replicas, stronger but slower", ok: true },
             { t: "Availability versus consistency, exactly as during a partition", ok: false, why: "With every node reachable, the price of consistency shows up as latency instead." },
             { t: "Throughput versus durability: fsync every write or batch them", ok: false, why: "A real storage tradeoff, but not the replica coordination one PACELC describes." },
             { t: "None, since CAP tradeoffs only exist while the network is split", ok: false, why: "Coordinating replicas still costs round trips on every call." },
@@ -53,7 +53,7 @@ export default {
     "building-blocks": {
       attempt: "You keep three copies of every key. Which write and read counts guarantee that a read sees the latest write?",
       attemptOptions: [
-        { t: "Wait for 2 replicas to confirm each write and ask 2 replicas on each read", ok: true, why: "2 + 2 is more than 3, so every read set overlaps the latest write set." },
+        { t: "Wait for 2 write confirmations and 2 read replies", ok: true, why: "2 + 2 is more than 3, so every read set overlaps the latest write set." },
         { t: "1 write confirmation and 1 read reply, as long as replication is fast", ok: false, why: "1 + 1 doesn't exceed 3, so a read can hit a replica the write hasn't reached yet." },
         { t: "2 write confirmations and 1 read reply", ok: false, why: "2 + 1 equals 3, so the read may hit the one replica that missed the write." },
         { t: "All 3 must confirm every write; no read count can make up for fewer", ok: false, why: "1 write with 3 reads also overlaps; any pair adding to more than 3 works." },
@@ -92,7 +92,7 @@ export default {
           a: "Compare counters server by server. If every counter in one version is at least the matching counter in the other, it descends from it and wins with no conflict. If each version is ahead somewhere, the writes were concurrent and the client must merge them.",
           points: ["All counters greater or equal means it descends", "Neither dominates means concurrent writes", "Client resolves conflicts, e.g. merging carts", "Cost: client complexity and growing clocks"],
           options: [
-            { t: "When each version is ahead on some counter, so neither descends from the other", ok: true },
+            { t: "When each is ahead on some counter, so neither descends from the other", ok: true },
             { t: "Whenever any counter differs between the two clocks", ok: false, why: "If one is greater or equal on every counter it simply descends from the other." },
             { t: "When one version's counters add up to less than the other's", ok: false, why: "Sums hide which server advanced; you compare counter by counter." },
             { t: "When their wall-clock timestamps are more than a few seconds apart", ok: false, why: "Vector clocks track causality, not physical time; that's last-write-wins." },
@@ -129,7 +129,7 @@ export default {
           a: "Use a sloppy quorum: accept the write on the first W healthy nodes on the ring, even if they aren't the key's usual replicas. A stand-in keeps a hint and hands the data back to the original node once it recovers.",
           points: ["Sloppy quorum uses the next healthy nodes", "Stand-in stores a hint", "Hinted handoff returns data on recovery"],
           options: [
-            { t: "A sloppy quorum writes to the next healthy nodes, which keep a hint and hand the data back later", ok: true },
+            { t: "A sloppy quorum: healthy nodes keep a hint and hand data back later", ok: true },
             { t: "Writes are rejected until the replicas return, keeping the quorum strict", ok: false, why: "A valid CP choice, but then writes don't keep succeeding." },
             { t: "The one live replica takes the write and W is lowered to 1 for good", ok: false, why: "Permanently lowering W weakens consistency for every key; the stand-in is temporary." },
             { t: "Clients buffer the writes until all replicas are back", ok: false, why: "A client can crash and lose the buffer; the cluster should hold the data." },
@@ -155,7 +155,7 @@ export default {
     "write-and-read-paths-cassandra-style": {
       attempt: "You need a storage engine that absorbs a huge stream of writes. Which layout makes writes fast, and what does it cost on reads?",
       attemptOptions: [
-        { t: "Append to a log, buffer in memory, flush sorted files; a read may have to check several files", ok: true, why: "Sequential appends are fast, and the price is looking in more than one place." },
+        { t: "Append to a log, buffer in memory, flush sorted files; reads may check several", ok: true, why: "Sequential appends are fast, and the price is looking in more than one place." },
         { t: "Update each key in place in a sorted on-disk tree; reads and writes both stay cheap", ok: false, why: "In-place updates mean random writes, which slow down under heavy write load." },
         { t: "Keep everything in memory and skip the disk; reads cost nothing extra", ok: false, why: "A crash would lose writes you already acknowledged." },
         { t: "Store each key in its own file; a read is one file open", ok: false, why: "Billions of tiny files mean random I/O and heavy filesystem overhead." },
@@ -181,7 +181,7 @@ export default {
           a: "Each SSTable has a Bloom filter that answers either definitely not here or maybe here. The read only opens the SSTables whose filter says maybe, merges what it finds, and returns. Background compaction keeps the number of files down.",
           points: ["Bloom filter per SSTable", "No false negatives, only false positives", "Read only the maybe files and merge", "Compaction limits file count"],
           options: [
-            { t: "A Bloom filter per SSTable rules out the files that definitely don't hold the key", ok: true },
+            { t: "Per-SSTable Bloom filters rule out files that lack the key", ok: true },
             { t: "A Bloom filter per SSTable points to the one file that holds the key", ok: false, why: "Bloom filters only say no or maybe, and several files can say maybe." },
             { t: "It reads only the newest SSTable, which always has the latest value", ok: false, why: "If the key wasn't written recently, only older files hold it." },
             { t: "A global B-tree index maps every key to its SSTable", ok: false, why: "Keeping that index current would bring back the random writes LSM avoids." },

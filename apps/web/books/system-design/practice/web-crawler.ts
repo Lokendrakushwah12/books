@@ -43,7 +43,7 @@ export default {
     "the-components": {
       attempt: "Seed URLs feed a loop that fetches pages, parses them and queues their links. Where is the cheapest place to stop the crawler from fetching the same URL twice?",
       attemptOptions: [
-        { t: "Check each extracted link against a set of seen URLs before it is queued", ok: true, why: "A Bloom filter or hash set catches repeats before any download happens." },
+        { t: "Check each new link against a seen-URL set before queueing it", ok: true, why: "A Bloom filter or hash set catches repeats before any download happens." },
         { t: "Compare each downloaded page's full text with every stored page", ok: false, why: "That only works after paying for the download, and comparing full text is far too slow." },
         { t: "Let the downloader skip any URL it fetched within the last hour", ok: false, why: "Older repeats still get fetched again, so loops and repeated work remain." },
         { t: "Run a nightly batch job that removes duplicates from the queue", ok: false, why: "Repeats are downloaded all day before the batch ever runs." },
@@ -82,7 +82,7 @@ export default {
           a: "DNS lookups are slow and often a bottleneck, so caching them keeps downloads moving. Parsing is CPU work that would hold up fetching, so running it separately keeps the downloader busy downloading.",
           points: ["DNS is often the bottleneck", "Cache resolutions", "Separate parsing so it doesn't slow downloads"],
           options: [
-            { t: "Both DNS lookups and parsing are slow steps that would leave download threads waiting instead of fetching", ok: true },
+            { t: "Both are slow steps that would leave download threads waiting", ok: true },
             { t: "DNS caching is needed to honor robots.txt, and parsing is split off for security", ok: false, why: "robots.txt has nothing to do with DNS; both changes are about keeping downloads flowing." },
             { t: "Parsing needs more network bandwidth than downloading, so it gets its own machines", ok: false, why: "Parsing is CPU work; downloading is the network-bound step." },
             { t: "DNS answers never change, so caching them forever removes lookups entirely", ok: false, why: "DNS records do change, so the cache needs periodic refresh." },
@@ -118,9 +118,9 @@ export default {
     "url-frontier": {
       attempt: "You want important pages fetched first, but no single website hit more than once every few seconds. Which structure fits best?",
       attemptOptions: [
-        { t: "Priority queues feeding per-host queues, each drained by one worker with a pause", ok: true, why: "Front queues handle priority and back queues, one per host, enforce politeness." },
+        { t: "Priority queues feeding per-host queues with one paced worker each", ok: true, why: "Front queues handle priority and back queues, one per host, enforce politeness." },
         { t: "One global priority queue sorted by page importance across the web", ok: false, why: "Important pages cluster on a few hosts, so those hosts still get hammered." },
-        { t: "One shared queue with a fixed sleep between every single download", ok: false, why: "That is polite but slows the whole crawl to one page at a time." },
+        { t: "One shared queue for all hosts, with a fixed sleep between every single download", ok: false, why: "That is polite but slows the whole crawl to one page at a time." },
         { t: "Shuffle the entire queue at random before each round of fetches", ok: false, why: "It spreads hosts somewhat but ignores priority and guarantees no delay per host." },
       ],
       recall: [
@@ -130,7 +130,7 @@ export default {
           a: "Each hostname maps to its own FIFO back queue, and each worker thread is bound to one queue, downloading from it sequentially with a pause between requests.",
           points: ["One back queue per host", "One worker per queue", "Sequential downloads with a delay"],
           options: [
-            { t: "Each host gets its own FIFO back queue, served by one worker that downloads sequentially with a pause", ok: true },
+            { t: "Each host gets its own FIFO queue and one worker that pauses between downloads", ok: true },
             { t: "A global rate limiter caps total crawl requests per second across all hosts", ok: false, why: "A global cap doesn't stop traffic piling onto one host; politeness is per host." },
             { t: "Workers pick URLs at random so load spreads across hosts naturally", ok: false, why: "Random picks still allow bursts to one host, with no guarantee of one request at a time." },
             { t: "Several workers share each host's queue, each waiting a few seconds between requests", ok: false, why: "Multiple workers on one host's queue send concurrent requests, which defeats the point." },
@@ -196,7 +196,7 @@ export default {
           a: "Fetch each host's robots.txt, cache it per host rather than fetching it before every page, and obey its rules about what may be crawled.",
           points: ["Fetch per host", "Cache it", "Respect its rules"],
           options: [
-            { t: "Fetch it per host, cache it instead of refetching for every page, and obey its rules", ok: true },
+            { t: "Fetch it once per host, cache it, and obey its rules", ok: true },
             { t: "Fetch robots.txt before every page so the rules are always current", ok: false, why: "That doubles the requests to each host; a per-host cache is enough." },
             { t: "Treat it as a hint only, since it isn't legally binding", ok: false, why: "Ignoring it is impolite and gets crawlers blocked; it should be obeyed." },
             { t: "Fetch it once at the start of the crawl and never refresh it", ok: false, why: "Rules change over weeks of crawling, so the cache should expire." },
@@ -208,7 +208,7 @@ export default {
     "robustness": {
       attempt: "A crawler three weeks into its run crashes. What lets it continue instead of starting over?",
       attemptOptions: [
-        { t: "Periodically saving crawl state, like the queue and seen URLs, to durable storage", ok: true, why: "On restart it loads the saved state and resumes where it stopped." },
+        { t: "Saving the queue and seen URLs to durable storage periodically", ok: true, why: "On restart it loads the saved state and resumes where it stopped." },
         { t: "Keeping everything in memory for speed and replaying from the seed URLs", ok: false, why: "Memory is lost in the crash, so three weeks of work is redone." },
         { t: "Running a second crawler that fetches the same URLs in parallel", ok: false, why: "It doubles load on every site, and both still lose progress when they crash." },
         { t: "Wrapping the process in a script that restarts it automatically", ok: false, why: "Without saved state the restarted crawler begins from zero." },
@@ -270,7 +270,7 @@ export default {
           a: "Links created by JavaScript don't exist in the raw HTML, so the URL extractor never sees them. Rendering pages server-side before extraction exposes those links.",
           points: ["Links generated by JavaScript are absent from raw HTML", "Render pages before extracting links"],
           options: [
-            { t: "Links built by JavaScript aren't in the raw HTML; render pages server-side before extracting links", ok: true },
+            { t: "JavaScript builds the links, so render pages server-side before extracting them", ok: true },
             { t: "Those sites block crawlers by user agent; rotating user agents returns the full HTML", ok: false, why: "The HTML is served fine; the links simply don't exist until scripts run." },
             { t: "The parser is too strict; a more lenient HTML parser will find the links", ok: false, why: "No parser can find links that only appear after JavaScript runs." },
             { t: "Pull URLs out of the site's JavaScript files with regular expressions", ok: false, why: "Links are often computed at runtime, so static pattern matching misses most of them." },
@@ -299,7 +299,7 @@ export default {
       {
         q: "Numbers: assuming an average page of about 500 KB, what are the fetch rate and storage over 5 years?",
         options: [
-          { t: "~400 pages/s (peak ~800), ~30 PB", ok: true, why: "1 B / 30 days / 86,400 s is ~400; 1 B x 500 KB is 500 TB a month, x 60 months is 30 PB." },
+          { t: "~400 pages/s, ~30 PB", ok: true, why: "1 B / 30 days / 86,400 s is ~400 (peak ~800); 1 B x 500 KB is 500 TB a month, x 60 months is 30 PB." },
           { t: "~4,000 pages/s, ~30 PB", ok: false, why: "Off by 10x: 1 B a month is about 400 a second." },
           { t: "~23,000 pages/s, ~30 PB", ok: false, why: "That divides by minutes in a month, not seconds." },
           { t: "~400 pages/s, ~6 PB", ok: false, why: "6 PB is one year of pages; the brief keeps them 5 years." },
@@ -309,7 +309,7 @@ export default {
       {
         q: "Inputs: what should the crawler be given to start?",
         options: [
-          { t: "Seed URLs spread across topics or countries, plus filter rules such as blocked sites and unwanted file types", ok: true, why: "Varied seeds reach more of the web; filters keep junk out of the frontier." },
+          { t: "Seed URLs spread across topics or countries, plus filter rules", ok: true, why: "Varied seeds reach more of the web; filters such as blocked sites and unwanted file types keep junk out of the frontier." },
           { t: "One big portal URL; following its links eventually reaches the whole web", ok: false, why: "The web isn't fully connected from any one page; many regions would never be found." },
           { t: "A complete list of every URL to fetch, supplied up front", ok: false, why: "Finding URLs is the crawler's job; no such list exists and the web keeps changing." },
           { t: "Seed URLs only; each site's robots.txt does all the filtering", ok: false, why: "robots.txt states what a site allows, not what you consider spam or out of scope." },

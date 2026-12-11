@@ -31,7 +31,7 @@ export default {
           a: "Usually allowed (fail open). The limiter is a protection layer; if its failure rejects everything, a limiter outage becomes a full site outage. Fail closed only where letting traffic through is worse than an outage, such as login brute-force protection.",
           points: ["Fail open by default", "Otherwise a limiter outage takes the whole service down", "Exception: security-critical limits may fail closed"],
           options: [
-            { t: "Let requests through (fail open), so a limiter outage doesn't become a full outage", ok: true, why: "Security-critical limits such as login attempts are the usual exception and may fail closed." },
+            { t: "Let requests through (fail open), so a limiter outage isn't a full outage", ok: true, why: "Security-critical limits such as login attempts are the usual exception and may fail closed." },
             { t: "Reject every request until the store is back, since limits can't be enforced", ok: false, why: "That turns a failure in a protection layer into downtime for everyone." },
             { t: "Keep retrying the store on each request until it answers, then decide", ok: false, why: "Retrying a dead dependency on every request adds latency and load exactly when things are broken." },
             { t: "Queue all requests until the counters can be read again", ok: false, why: "Unbounded queueing hides the outage and exhausts memory; it is still an outage for users." },
@@ -42,8 +42,8 @@ export default {
     "where-to-put-it": {
       attempt: "You have 20 API servers behind a load balancer and want a per-user limit of 100 requests a minute. Where does the check usually go?",
       attemptOptions: [
-        { t: "In middleware or an API gateway that every request passes through", ok: true, why: "One shared choke point sees all traffic, and gateways often do this already." },
-        { t: "Inside each API server, each keeping its own count", ok: false, why: "Each server sees only its slice, so a user could get far more than 100 through." },
+        { t: "In middleware or an API gateway every request passes through", ok: true, why: "One shared choke point sees all traffic, and gateways often do this already." },
+        { t: "Inside each API server, with each server keeping its own count", ok: false, why: "Each server sees only its slice, so a user could get far more than 100 through." },
         { t: "In the client library your customers use", ok: false, why: "Clients can be modified or forged, so the limit is easy to skip." },
         { t: "In the database, checked on every query", ok: false, why: "That spends the resource you are protecting, and many requests never touch the database." },
       ],
@@ -91,7 +91,7 @@ export default {
           a: "Counts reset at window boundaries, so a full quota at the end of one window plus a full quota at the start of the next lets 2× the limit through within a few seconds. A sliding-window counter weights the previous window's count by how much it overlaps the rolling window, smoothing the spike with almost no extra memory.",
           points: ["Boundary reset allows up to 2× in a short span", "Sliding window counter blends previous window by overlap", "Cheap: two counters, approximate but close"],
           options: [
-            { t: "Up to twice the limit can pass around a window boundary; a sliding-window counter blends the previous window's count to fix it", ok: true },
+            { t: "Up to twice the limit can pass around a window boundary; a sliding-window counter fixes it", ok: true },
             { t: "Counts can drift over many windows; a sliding-window log storing every timestamp fixes it cheaply", ok: false, why: "Fixed windows reset cleanly, and a timestamp log is exact but costs memory per request, so it is not the cheap fix." },
             { t: "Up to twice the limit can pass at a boundary; switching to a leaky bucket is the cheap fix", ok: false, why: "A leaky bucket changes the behaviour to a constant drain rate and adds a queue, which is more than the boundary fix needs." },
             { t: "Requests early in a window are unfairly rejected; making the window longer fixes it", ok: false, why: "A longer window keeps the same boundary spike, just with a bigger quota on either side." },
@@ -103,8 +103,8 @@ export default {
           a: "When the downstream needs a steady, constant rate (for example a fragile legacy system or a fixed-throughput worker). A leaky bucket queues and drains at a fixed rate; a token bucket lets bursts through.",
           points: ["Downstream needs a constant rate", "Leaky bucket smooths, token bucket allows bursts", "Cost: bursts queue up and recent requests may drop"],
           options: [
-            { t: "When the downstream must see a steady, constant rate, such as a fragile legacy system", ok: true, why: "The cost is that bursts queue up and newer requests may be dropped when the queue fills." },
-            { t: "When clients send short bursts that you want to let through quickly", ok: false, why: "Letting bursts through is what a token bucket does; a leaky bucket smooths them out." },
+            { t: "When the downstream must see a steady rate, like a fragile legacy system", ok: true, why: "The cost is that bursts queue up and newer requests may be dropped when the queue fills." },
+            { t: "When clients send short bursts and you want each burst let through quickly", ok: false, why: "Letting bursts through is what a token bucket does; a leaky bucket smooths them out." },
             { t: "When you need the lowest memory use per user", ok: false, why: "A leaky bucket keeps a queue, so it usually needs more state than a token bucket's two numbers." },
             { t: "When limits must be exact across many servers without a shared store", ok: false, why: "Neither algorithm removes the need for shared state in a distributed setup." },
           ],
@@ -153,10 +153,10 @@ export default {
     "distributed-problems": {
       attempt: "Two limiter instances both read a counter of 3 at the same instant and both write 4. What is the usual fix?",
       attemptOptions: [
-        { t: "Make the read and update a single atomic step in the store, such as an atomic increment or a script", ok: true, why: "Nothing can slip in between the read and the write, and no lock is needed." },
+        { t: "Make the read and update one atomic step in the store, like an atomic increment", ok: true, why: "Nothing can slip in between the read and the write, and no lock is needed; a script works too." },
         { t: "Take a distributed lock around every check", ok: false, why: "It works but adds slow round trips to every request." },
         { t: "Use sticky sessions so each user always hits the same limiter instance", ok: false, why: "Fragile when instances come and go, and counts still aren't shared." },
-        { t: "Let each instance keep its own count and add them up every few minutes", ok: false, why: "The total is only known after the fact, so the limit is enforced late." },
+        { t: "Let each instance keep its own local count and add the counts up every few minutes", ok: false, why: "The total is only known after the fact, so the limit is enforced late." },
       ],
       recall: [
         {
@@ -165,7 +165,7 @@ export default {
           a: "Two instances read the same value and each write value + 1, losing an increment. Make the update atomic on the store: INCR, or a Lua script / transaction that reads, checks and updates in one step.",
           points: ["Lost update from concurrent read-modify-write", "Atomic operation on the store (INCR / Lua)", "Locks work but add latency"],
           options: [
-            { t: "Do the update atomically on the store, with INCR or a Lua script that reads, checks and writes in one step", ok: true, why: "The bug is a lost update when two instances read the same value; atomic ops remove the gap." },
+            { t: "Do the update atomically on the store, with INCR or a Lua script", ok: true, why: "The bug is a lost update when two instances read the same value; atomic ops remove the gap." },
             { t: "Add a short random delay before each write so instances rarely collide", ok: false, why: "Jitter makes collisions rarer, not impossible, and adds latency to every request." },
             { t: "Cache the counter locally in each instance and sync it to the store every second", ok: false, why: "Local copies drift apart between syncs, so instances still overcount allowed requests." },
             { t: "Use a read replica for the read and the primary for the write", ok: false, why: "Replica lag makes the read even staler, so more increments are lost." },

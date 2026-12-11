@@ -5,7 +5,7 @@ export default {
     "requirements-and-numbers": {
       attempt: "Compared with a social feed, what should a file sync service put first?",
       attemptOptions: [
-        { t: "Never losing or corrupting a file, so reliability and consistency come first", ok: true, why: "A lost or broken file is unacceptable in a way a stale feed post is not." },
+        { t: "Reliability and consistency, so no file is lost or corrupted", ok: true, why: "A lost or broken file is unacceptable in a way a stale feed post is not." },
         { t: "The lowest possible latency on every request", ok: false, why: "Speed matters, but a fast service that loses files has failed." },
         { t: "The cheapest possible storage per gigabyte", ok: false, why: "Cost matters at this scale, but not at the price of losing data." },
         { t: "Staying available even if devices disagree on a file's version", ok: false, why: "Devices seeing different versions is the kind of inconsistency this service must avoid." },
@@ -17,7 +17,7 @@ export default {
           a: "Users trust it with files they may have nowhere else, so losing or corrupting one is unacceptable, unlike a feed where a stale post is harmless. Speed and bandwidth still matter, but never at the cost of data.",
           points: ["Data loss or corruption is unacceptable", "Unlike feeds, staleness or loss is not tolerable", "Speed is secondary to correctness"],
           options: [
-            { t: "Users may have no other copy, so losing or corrupting a file is unacceptable, unlike a stale post in a feed", ok: true },
+            { t: "Losing or corrupting a file is unacceptable", ok: true },
             { t: "Sync traffic is light, so speed is never a concern", ok: false, why: "Speed and bandwidth still matter; they just never outrank data safety." },
             { t: "Strong consistency is what makes sync fast", ok: false, why: "Consistency usually costs some speed; it's chosen for correctness, not performance." },
             { t: "Regulations require it for any cloud storage product", ok: false, why: "The driver is user trust in their only copy of a file, not a specific regulation." },
@@ -53,7 +53,7 @@ export default {
           a: "Sharding spreads the space but a single disk failure still loses that user's data. Moving files to object storage with cross-region replication gives durability and effectively unlimited capacity.",
           points: ["Sharding fixes space, not durability", "Disk failure loses data", "Object storage with cross-region replication"],
           options: [
-            { t: "Sharding spreads space but a disk failure still loses data, so move files to object storage with cross-region replication", ok: true },
+            { t: "Disks still fail, so use replicated object storage", ok: true },
             { t: "Sharding is fine as long as you add RAID to each server", ok: false, why: "RAID survives a disk, not a server or site failure; cross-region replication does." },
             { t: "Sharding fails because files can't be split across machines", ok: false, why: "Sharding by user works for capacity; the gap is durability." },
             { t: "Replace sharding with one very large disk to avoid coordination", ok: false, why: "One disk is a single point of failure and has a capacity ceiling." },
@@ -77,7 +77,7 @@ export default {
     "sync-conflicts": {
       attempt: "Two people edit the same file offline and both reconnect at once. What should the system do?",
       attemptOptions: [
-        { t: "Accept the first version processed and flag the other as a conflict, keeping both copies", ok: true, why: "Nobody silently loses work, and the user decides how to merge." },
+        { t: "First processed wins; the other is kept and flagged", ok: true, why: "Nobody silently loses work, and the user decides how to merge." },
         { t: "Let the last write win and overwrite the earlier one", ok: false, why: "The first person's changes would disappear without warning." },
         { t: "Merge the two versions byte by byte automatically", ok: false, why: "Blind merges of arbitrary files can produce a corrupt result." },
         { t: "Lock the file for everyone while anyone has it open", ok: false, why: "Locks cannot work when both people are editing offline." },
@@ -89,7 +89,7 @@ export default {
           a: "The first version processed wins; the later one is flagged as a conflict and the user gets both copies to merge or choose. Nothing is silently overwritten, which matters more than automatic merging.",
           points: ["First processed version wins", "Later edit becomes a conflict", "User sees both copies, no silent loss"],
           options: [
-            { t: "The first processed version wins and the later one is flagged, so the user sees both copies and nothing is silently lost", ok: true },
+            { t: "The first processed wins; the later one is kept and flagged", ok: true },
             { t: "The last write wins, since it reflects the most recent intent", ok: false, why: "Last write wins silently discards the other person's work." },
             { t: "Merge the two versions automatically line by line", ok: false, why: "Automatic merging fails for binary files and can produce silent corruption." },
             { t: "Reject both edits and keep the original", ok: false, why: "That throws away both users' work." },
@@ -126,7 +126,7 @@ export default {
           a: "Change info for offline clients is held in an offline backup queue. When the client reconnects it picks up what changed and fetches the new metadata.",
           points: ["Offline backup queue holds changes", "Drained on reconnect", "Online clients learn via the notification service"],
           options: [
-            { t: "Changes wait in an offline backup queue, and the client drains it and fetches new metadata on reconnect", ok: true },
+            { t: "Changes wait in an offline queue that drains on reconnect", ok: true },
             { t: "The notification service keeps the long-poll open while the client is offline", ok: false, why: "An offline client has no open connection to hold." },
             { t: "The client re-downloads every file to be safe", ok: false, why: "That wastes bandwidth; only changed metadata and blocks are needed." },
             { t: "Other clients push the changes to it peer to peer", ok: false, why: "Sync goes through the server; peers may be offline too." },
@@ -137,7 +137,7 @@ export default {
     "save-bandwidth-blocks-delta-sync": {
       attempt: "A user edits one line of a 1 GB file. How do you avoid re-uploading the whole gigabyte?",
       attemptOptions: [
-        { t: "Split the file into blocks and upload only the blocks that changed", ok: true, why: "A one-line edit touches one block, so a few MB go up instead of 1 GB." },
+        { t: "Upload only the changed blocks of the file", ok: true, why: "A one-line edit touches one block, so a few MB go up instead of 1 GB." },
         { t: "Compress the whole file before uploading it", ok: false, why: "Compression shrinks the upload but still sends the entire file each time." },
         { t: "Upload the whole file in parallel chunks", ok: false, why: "Parallelism makes it faster, yet every byte still crosses the network." },
         { t: "Send a text diff of the changed line", ok: false, why: "Line diffs only suit text files; blocks work for any file type." },
@@ -187,7 +187,7 @@ export default {
           a: "Keep cache replicas consistent with the primary and invalidate the cache entry on every DB write, so the next read goes to the database and gets the current version.",
           points: ["Invalidate on every write", "Cache replicas consistent with primary", "Stale metadata breaks sync"],
           options: [
-            { t: "Invalidate the cache entry on every DB write and keep cache replicas consistent with the primary", ok: true },
+            { t: "Invalidate the cache on every DB write and keep replicas consistent", ok: true },
             { t: "Give cache entries a long TTL so they rarely change", ok: false, why: "Long TTLs guarantee stale reads after edits." },
             { t: "Update the cache first and write the DB later in the background", ok: false, why: "If the DB write fails, the cache shows a version that doesn't exist." },
             { t: "Skip the cache for writes but let reads tolerate a few minutes of staleness", ok: false, why: "Stale metadata breaks sync, so that tolerance isn't acceptable here." },
@@ -199,7 +199,7 @@ export default {
           a: "ACID transactions give strong consistency across the user, file, version and block rows out of the box. A NoSQL store would push that consistency logic into the application.",
           points: ["ACID transactions", "Strong consistency built in", "NoSQL moves it into app code"],
           options: [
-            { t: "ACID transactions give strong consistency across user, file, version and block rows without app-level logic", ok: true },
+            { t: "ACID transactions keep related rows strongly consistent", ok: true },
             { t: "Relational databases scale writes better than any NoSQL store", ok: false, why: "NoSQL often scales writes more easily; the choice is about consistency." },
             { t: "NoSQL stores can't hold file metadata", ok: false, why: "They can; they'd just push consistency logic into the application." },
             { t: "SQL is needed to store the file blocks themselves", ok: false, why: "Blocks live in object storage; the DB holds metadata only." },
@@ -223,10 +223,10 @@ export default {
     "upload-flow": {
       attempt: "A client uploads a file. When should the system mark the upload as done?",
       attemptOptions: [
-        { t: "When cloud storage calls back to confirm the blocks are stored", ok: true, why: "Only the storage side can confirm the bytes actually landed." },
+        { t: "When cloud storage confirms the blocks are stored", ok: true, why: "Only the storage side can confirm the bytes actually landed." },
         { t: "When the client says it has finished sending", ok: false, why: "Clients can crash or lie, so their word is not proof the data is safe." },
         { t: "As soon as the metadata row is created", ok: false, why: "That row is written as pending before any content has arrived." },
-        { t: "When the block server receives the first block", ok: false, why: "The rest of the file may still fail to arrive." },
+        { t: "When the block server receives the first block of the file", ok: false, why: "The rest of the file may still fail to arrive." },
       ],
       recall: [
         {
@@ -272,7 +272,7 @@ export default {
     "notification-service": {
       attempt: "Clients need to hear when a file changes elsewhere, but changes are rare and the server does almost all the talking. Which mechanism fits best?",
       attemptOptions: [
-        { t: "Long polling: each client holds a request open and asks again after a change or timeout", ok: true, why: "It suits rare, one-way updates without keeping a two-way channel alive." },
+        { t: "Long polling, re-asking after each change or timeout", ok: true, why: "It suits rare, one-way updates without keeping a two-way channel alive." },
         { t: "WebSockets, so the server can push over a two-way connection", ok: false, why: "Two-way streaming is more than needed when messages are rare and mostly one way." },
         { t: "Short polling every second from every client", ok: false, why: "Millions of clients asking constantly wastes requests when almost nothing changes." },
         { t: "Check for changes only when the user opens the app", ok: false, why: "Other devices would stay out of date until someone happens to open them." },
@@ -284,7 +284,7 @@ export default {
           a: "Traffic is mostly server to client and infrequent, so a bidirectional always-on channel isn't needed. Long polling is plain HTTP: the client holds a request open and re-requests after a change or timeout.",
           points: ["Mostly one-way, server to client", "Infrequent changes", "No need for bidirectional streams", "Re-request on change or timeout"],
           options: [
-            { t: "Traffic is infrequent and mostly server to client, so plain HTTP requests held open are enough", ok: true },
+            { t: "Updates are rare and mostly server to client", ok: true },
             { t: "WebSockets can't carry notifications over HTTPS", ok: false, why: "WebSockets work fine over TLS; they're just more than this needs." },
             { t: "Long polling has lower latency than WebSockets", ok: false, why: "WebSockets are usually as fast or faster; long polling wins on simplicity." },
             { t: "Clients send frequent updates, which long polling handles better", ok: false, why: "That's reversed: traffic is mostly server to client and rare." },
@@ -320,7 +320,7 @@ export default {
     "failure-handling": {
       attempt: "A notification server crashes while a million clients are connected to it. What is the main risk during recovery?",
       attemptOptions: [
-        { t: "All those clients reconnect to other servers at once, a slow reconnect storm", ok: true, why: "A million clients rushing back at once can overload the remaining servers." },
+        { t: "A slow reconnect storm onto the other servers", ok: true, why: "A million clients rushing back at once can overload the remaining servers." },
         { t: "Users lose the files they were syncing", ok: false, why: "Notification servers only send alerts; files live in storage." },
         { t: "The metadata database becomes corrupted", ok: false, why: "The notification tier does not write metadata, so a crash there cannot corrupt it." },
         { t: "Clients cannot sync until that exact server is repaired", ok: false, why: "Clients simply reconnect to another notification server." },
@@ -429,7 +429,7 @@ export default {
       {
         q: "A user edits one line in a 1 GB file. Roughly how much should the client upload?",
         options: [
-          { t: "About 4 MB: the one block that changed", ok: true, why: "Delta sync compares block hashes and sends only blocks whose hash changed." },
+          { t: "About 4 MB: the changed block", ok: true, why: "Delta sync compares block hashes and sends only blocks whose hash changed." },
           { t: "The whole 1 GB file", ok: false, why: "Wastes bandwidth and time; most of the file is identical." },
           { t: "A few bytes: just the edited line", ok: false, why: "Storage and sync work in fixed-size blocks; the smallest unit you can replace is one block." },
           { t: "About 400 MB", ok: false, why: "No reason a one-line edit touches 40% of the file." },
