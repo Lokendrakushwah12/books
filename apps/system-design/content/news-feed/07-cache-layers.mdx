@@ -1,0 +1,11 @@
+| Layer | Holds |
+|---|---|
+| News feed | Post IDs per user's feed |
+| Content | Post data; hot posts in a separate hot cache |
+| Social graph | Follower / following relationships |
+| Action | Whether a user liked, replied to, or shared a post |
+| Counters | Like, reply, follower counts |
+
+<Note>
+Split caches by **access pattern**, not by table. Counters change constantly and are tiny; posts are large and immutable. They deserve different eviction and different invalidation.
+</Note>

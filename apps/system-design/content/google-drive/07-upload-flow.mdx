@@ -1,0 +1,4 @@
+Two requests in parallel:
+
+1. **Add metadata:** client → API → metadata DB, status = "pending". Notify other clients a file is coming.
+2. **Upload content:** client → block servers → chunk, compress, encrypt → cloud storage. When done, storage triggers a callback; API marks status "uploaded" and notifies other clients.

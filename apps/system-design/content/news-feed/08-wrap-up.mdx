@@ -1,0 +1,7 @@
+- Scaling the DB: vertical vs horizontal, SQL vs NoSQL, primary–replica, read replicas, consistency models, sharding.
+- Keep the web tier **stateless**, cache as much as possible, multiple data centers.
+- **Decouple with queues**, monitor QPS and feed-refresh latency.
+
+<Work>
+"Precompute on write vs compute on read" is the same decision as materialized views vs live queries, or denormalized counters vs `COUNT(*)`. Precompute when reads vastly outnumber writes and the fan-out is bounded; compute on read when it isn't.
+</Work>

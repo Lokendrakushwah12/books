@@ -1,0 +1,5 @@
+Services → one notification server → APNs / FCM / SMS / email.
+
+- **Single point of failure.**
+- **Hard to scale:** one box does DB lookups, rendering, and every vendor call.
+- **Performance:** slow vendor calls block everything.

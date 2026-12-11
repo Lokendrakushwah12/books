@@ -1,0 +1,9 @@
+Turn `https://example.com/a/very/long/path?with=params` into `https://short.ly/zn9edcu`, and send anyone who opens the short link to the long one.
+
+- 100 M new URLs per day. Short code as short as possible, using `[0-9a-zA-Z]`.
+- Codes can't be updated or deleted (simplifies everything).
+- **Write QPS:** 100 M ÷ 86,400 ≈ **1,160/s**.
+- **Read QPS** at 10:1 read/write ≈ **11,600/s**.
+- **10 years:** 100 M × 365 × 10 = **365 B records**. At ~100 bytes each ≈ **36.5 TB**.
+
+Read-heavy, tiny records, enormous count. That shapes everything.

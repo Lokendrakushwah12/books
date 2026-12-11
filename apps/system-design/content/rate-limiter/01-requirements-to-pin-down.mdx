@@ -1,0 +1,9 @@
+A rate limiter caps how many requests a client may send in a time window. Over the limit, the request is rejected (HTTP **429 Too Many Requests**). It exists for three reasons:
+
+- **Prevent abuse and DoS**, intentional or accidental (a buggy retry loop).
+- **Cut cost**, especially when each request calls a paid third-party API.
+- **Protect capacity** so one noisy client can't starve the others.
+
+Client-side or server-side? Limit by IP, user ID, API key? How many rules? Distributed across many servers? Is it its own service or embedded? Should users be told they were throttled?
+
+A typical answer: server-side, accurate, low latency (it's on every request), low memory, distributed, clear errors, and **fail open**: if the limiter itself breaks, let traffic through rather than take the whole site down.

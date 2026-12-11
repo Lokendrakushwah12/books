@@ -1,0 +1,5 @@
+- **In the client:** never trust it, clients can be forged.
+- **In each server:** simple, but counts aren't shared between servers.
+- **As middleware / API gateway:** the usual answer. Gateways already do auth, TLS, IP allow-lists and rate limiting.
+
+Use what you have. If your stack already has a gateway, put it there. Build your own only when you need custom algorithms or rules.

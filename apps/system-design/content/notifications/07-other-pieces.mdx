@@ -1,0 +1,7 @@
+- **Templates:** pre-formatted messages with parameters. Consistent and fast to build.
+- **Settings:** per user, per channel opt-in/out. Always check before sending.
+- **Rate limiting per user:** too many notifications and users turn them all off.
+- **Retry:** failed sends go back into the queue, with backoff. Persistent failure → alert.
+- **Security:** only authenticated clients (appKey/appSecret) may call the API.
+- **Monitor queue depth:** growing queues mean add workers.
+- **Event tracking:** open, click and engagement rates, fed to analytics.

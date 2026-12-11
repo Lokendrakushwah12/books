@@ -1,0 +1,22 @@
+Split a 64-bit integer into fields so each machine generates IDs independently:
+
+| Bits | Field | Meaning |
+|---|---|---|
+| 1 | Sign | Always 0 |
+| 41 | Timestamp | Milliseconds since a custom epoch |
+| 5 | Datacenter ID | Up to 32 data centers |
+| 5 | Machine ID | Up to 32 machines per data center |
+| 12 | Sequence | Counter within the same millisecond, resets every ms |
+
+- **41 bits of ms ≈ 69 years** from your chosen epoch.
+- **12 bits = 4,096 IDs per millisecond per machine** (4 M/s per machine).
+- Datacenter and machine IDs are set at startup. The timestamp is first, so IDs sort by time.
+
+<Snowflake />
+
+| | Multi-master | UUID | Ticket server | Snowflake |
+|---|---|---|---|---|
+| 64-bit | Yes | No (128) | Yes | Yes |
+| Time-sortable | No | No (v4) | Yes | Yes |
+| No coordination | Partly | Yes | No | Yes |
+| No single point of failure | Yes | Yes | No | Yes |

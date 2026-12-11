@@ -1,0 +1,6 @@
+1. Get friend IDs from the **graph database** (good for friend relationships and recommendations).
+2. Fetch friend settings from cache; filter out muted friends, privacy rules.
+3. Put (friend list, new post ID) on a **message queue**.
+4. **Fan-out workers** append `<post_id, user_id>` to each friend's feed in the **news feed cache**.
+
+The cache stores **IDs only**, not full posts, and keeps only the most recent N per user. Most users only scroll the latest content; old entries miss the cache and are loaded from the DB.

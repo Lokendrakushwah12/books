@@ -1,0 +1,9 @@
+The sender can use plain HTTP to send (keep-alive helps). Receiving is the hard part.
+
+| Technique | How | Cost |
+|---|---|---|
+| Polling | Client asks "anything new?" every few seconds | Wasteful; mostly empty answers |
+| Long polling | Client asks; server holds the request open until a message or timeout | Sender and receiver may hit different servers; server can't tell if client disconnected; still wasteful for idle users |
+| **WebSocket** | One persistent, **bidirectional** connection, started as HTTP then upgraded | Stateful servers; but efficient and real-time |
+
+WebSocket is the answer: it uses ports 80/443 (gets through firewalls), and both sides can send at any time. Use it for sending **and** receiving.

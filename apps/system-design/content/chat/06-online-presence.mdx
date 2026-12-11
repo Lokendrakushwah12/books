@@ -1,0 +1,4 @@
+- **Login:** set status = online, `last_active_at` in a KV store.
+- **Logout:** status = offline.
+- **Disconnection:** networks flap. Don't flip to offline on every drop. Use a **heartbeat**: client pings every ~5 s; if no heartbeat for ~30 s, mark offline.
+- **Fan-out of status:** publish/subscribe, one channel per friend pair. Fine for small groups; for large groups, fetch presence on demand (when the user opens the group).

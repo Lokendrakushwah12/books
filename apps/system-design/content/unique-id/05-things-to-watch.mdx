@@ -1,0 +1,7 @@
+- **Clock sync.** Snowflake trusts each machine's clock. If a clock jumps backward, you can produce duplicates. Use NTP and refuse to generate IDs while the clock is behind the last timestamp issued.
+- **Tune the bits.** Low-concurrency, long-lived systems can trade sequence bits for timestamp bits.
+- **High availability.** The generator is on the critical path of every write; run it inside each service, not as a remote call.
+
+<Work>
+Exposing sequential IDs in URLs leaks your volume ("order 10,452"). Time-sortable IDs leak creation time. If either matters, keep an internal bigint and expose a separate random public ID.
+</Work>

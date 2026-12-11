@@ -1,0 +1,8 @@
+1. Request → load balancer → API server.
+2. Read from the trie cache. Miss → load from trie DB, fill cache.
+
+Further speed-ups:
+
+- **AJAX** requests from the browser: no page reload.
+- **Browser caching:** results for a prefix rarely change; cache for an hour (`Cache-Control: max-age=3600`, as Google does).
+- **Data sampling:** log 1 in N queries to save processing.

@@ -1,0 +1,8 @@
+1. **Delta sync:** when a file changes, only **changed blocks** are uploaded, not the whole file.
+2. **Compression** per block (gzip/bzip2 for text; specialised codecs for images and video).
+
+A 1 GB file with a one-line edit uploads ~4 MB, not 1 GB.
+
+<Note>
+Content-addressed blocks (ID = hash of the bytes) give you dedupe for free: identical blocks across files or accounts are stored once, and "did this change?" is a hash comparison.
+</Note>

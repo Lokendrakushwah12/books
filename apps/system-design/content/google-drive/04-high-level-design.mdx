@@ -1,0 +1,8 @@
+- **Block servers:** split files into **blocks** (~4 MB, as Dropbox does), compress and encrypt each, and upload to cloud storage. Each block has a hash ID.
+- **Cloud storage:** S3 holds blocks.
+- **Cold storage:** blocks not accessed for a long time move to cheaper tiers (Glacier).
+- **API servers:** auth, profiles, file metadata.
+- **Metadata DB:** users, files, blocks, versions.
+- **Metadata cache:** hot metadata.
+- **Notification service:** tells clients when a file changed elsewhere (long polling).
+- **Offline backup queue:** holds change info for offline clients until they reconnect.

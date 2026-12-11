@@ -1,0 +1,5 @@
+Service → notification API (auth + rate limit) → notification server (settings, template, cache) → persist to log → channel queue → worker → vendor → track result → retry on failure.
+
+<Work>
+Any job that triggers side effects (emails, DMs, webhooks, payments) should follow this shape: write the intent to a durable table first, process from a queue, make the send idempotent with a key, retry with backoff, and alert on what's stuck.
+</Work>

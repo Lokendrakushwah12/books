@@ -1,0 +1,11 @@
+**Race condition.** Two servers read counter = 3, both write 4; it should be 5. Fixes: atomic increments, a Lua script in Redis that reads-and-updates in one step, or sorted-set operations. Avoid locks: they're slow.
+
+**Synchronization.** With several limiter instances, each must see the same counters. Sticky sessions are fragile; use a **central store** (Redis) shared by all.
+
+**Performance.** Run limiters close to users (edge locations), and accept **eventual consistency** for counters across regions.
+
+**Monitoring.** Watch rejection rates. Too many 429s means rules are too strict; a flash sale may need a temporary raise.
+
+<Tradeoff title="Central Redis counter"
+  gain={["All servers share one accurate view", "Atomic ops prevent double-counting", "TTL cleans up keys for free"]}
+  cost={["Extra network hop on every request", "Redis becomes a critical dependency: fail open if it's down", "Cross-region accuracy needs replication or local limits"]} />

@@ -1,0 +1,7 @@
+As the user types, show the top 5 most popular queries that start with what they've typed so far. It must feel instant, which means a budget of roughly **100 ms** per keystroke end to end.
+
+- Prefix matching only (start of the query). Top 5 by **historical query frequency**.
+- English, lowercase, no spell check.
+- 10 M DAU, 10 searches/user/day, ~20 characters each, one request per character.
+- **QPS:** 10 M × 10 × 20 ÷ 86,400 ≈ **24,000/s**, peak ~48,000.
+- New data: ~20% of daily queries are new → ~0.4 GB/day.

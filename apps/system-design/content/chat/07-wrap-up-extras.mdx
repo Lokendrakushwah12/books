@@ -1,0 +1,9 @@
+- Media (photos, video): compression, cloud storage, thumbnails.
+- **End-to-end encryption.**
+- **Client-side caching** of messages.
+- **Load time:** geographically distributed caches (Slack's Flannel).
+- **Error handling:** if a chat server dies, service discovery assigns clients a new one; reconnect logic in clients. Message **resend** with retry and queue.
+
+<Work>
+For one-way server→client updates (progress of a long job, a live log), Server-Sent Events over plain HTTP are simpler than WebSockets: automatic reconnect, works through proxies, no special server. Reach for WebSockets when the client needs to send often too.
+</Work>

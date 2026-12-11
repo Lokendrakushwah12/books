@@ -1,0 +1,7 @@
+- Rate limiting can happen at other layers: IP level (iptables, layer 3), connection limits.
+- **Client hygiene:** cache responses, don't send bursts, catch 429 and **retry with exponential backoff and jitter**.
+- **Hard vs soft limits:** hard never exceeds; soft allows brief overruns.
+
+<Work>
+Any job that calls a third-party API (an LLM, an email provider, a CRM) needs a client-side limiter plus backoff on 429. A token bucket per API key in Redis is usually 20 lines and saves you from cascading retries during an outage.
+</Work>

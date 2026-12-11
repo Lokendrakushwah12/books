@@ -1,0 +1,13 @@
+Eventually the primary's write rate or disk fills up. **Sharding** splits rows across many databases by a **shard key**: e.g. `user_id % 4` picks one of four databases. Every shard has the same schema, different rows.
+
+Choosing the key is the whole game: it must spread data **evenly**, and most queries should touch only **one shard**.
+
+Problems sharding brings:
+
+- **Resharding:** a shard fills up or data is uneven. Moving data is painful; [consistent hashing](/ch/consistent-hashing) reduces it.
+- **Hotspot (celebrity) problem:** one key gets huge traffic (a celebrity's posts). Give hot keys their own shard, or split them further.
+- **Joins:** cross-shard joins are expensive. Denormalize so a query reads one table on one shard.
+
+<Work>
+Before sharding, exhaust the cheap options: indexes, read replicas, caching, archiving cold rows, a bigger box, partitioning within one database. Sharding is a one-way door that touches every query.
+</Work>

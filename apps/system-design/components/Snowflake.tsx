@@ -1,48 +1,84 @@
-"use client";
-import { useState } from "react";
-import { Hint } from "./Slider";
-import { Button } from "@/components/ui/button";
+"use client"
+import { useEffect, useRef, useState } from "react"
+import { Adjust, Body, C, Figure, Knob, Panel, RunButton, Stage, StatCard, Stats } from "./fig"
 
-const EPOCH = 1288834974657n;
-const parts = [
-  { name: "sign", bits: 1, color: "var(--muted)" },
-  { name: "timestamp (ms since epoch)", bits: 41, color: "var(--fluid-accent)" },
-  { name: "datacenter", bits: 5, color: "var(--success)" },
-  { name: "machine", bits: 5, color: "var(--warning)" },
-  { name: "sequence", bits: 12, color: "var(--destructive)" },
-];
+const EPOCH = 1288834974657n
+const FIELDS = [
+  { name: "Sign", bits: 1, color: C.muted },
+  { name: "Timestamp", bits: 41, color: C.violet },
+  { name: "Datacenter", bits: 5, color: C.green },
+  { name: "Machine", bits: 5, color: C.amber },
+  { name: "Sequence", bits: 12, color: C.sky },
+]
 
 export function Snowflake() {
-  const [seq, setSeq] = useState(0);
-  const [id, setId] = useState<bigint | null>(null);
+  const [rate, setRate] = useState(4)
+  const [ids, setIds] = useState<bigint[]>([])
+  const [running, setRunning] = useState(false)
+  const seq = useRef({ ms: 0n, n: 0n })
   const make = () => {
-    const ts = BigInt(Date.now()) - EPOCH;
-    const next = (seq + 1) % 4096;
-    setSeq(next);
-    setId((ts << 22n) | (3n << 17n) | (17n << 12n) | BigInt(next));
-  };
-  const bits = id === null ? "" : id.toString(2).padStart(64, "0");
-  let at = 0;
+    const now = BigInt(Date.now()) - EPOCH
+    if (now === seq.current.ms) seq.current.n = (seq.current.n + 1n) & 4095n
+    else seq.current = { ms: now, n: 0n }
+    return (now << 22n) | (3n << 17n) | (17n << 12n) | seq.current.n
+  }
+  const burst = () => setIds((prev) => [...Array.from({ length: rate }, make), ...prev].slice(0, 8))
+  useEffect(() => {
+    if (!running) return
+    const id = setInterval(burst, 400)
+    const stop = setTimeout(() => setRunning(false), 4000)
+    return () => { clearInterval(id); clearTimeout(stop) }
+  })
+  const latest = ids[0]
+  const bits = latest === undefined ? "0".repeat(64) : latest.toString(2).padStart(64, "0")
+  const starts = FIELDS.map((_, i) => FIELDS.slice(0, i).reduce((a, f) => a + f.bits, 0))
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 14 }}>
-        <Button variant="primary" onClick={make}>Generate an ID</Button>
-        {id !== null && <code style={{ fontSize: 15 }}>{id.toString()}</code>}
-      </div>
-      {id !== null && (
-        <div style={{ display: "grid", gap: 6 }}>
-          {parts.map((p) => {
-            const slice = bits.slice(at, (at += p.bits));
-            return (
-              <div key={p.name} style={{ display: "grid", gridTemplateColumns: "170px 1fr", gap: 10, fontSize: 13 }}>
-                <span style={{ color: p.color }}>{p.name} · {p.bits}b</span>
-                <code style={{ wordBreak: "break-all", color: p.color, background: "none", padding: 0 }}>{slice} = {parseInt(slice, 2)}</code>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      <Hint>Click fast: the timestamp barely moves, the sequence climbs. Sorting IDs sorts by time. 41 bits of ms lasts ~69 years; 12 bits allows 4,096 IDs per ms per machine.</Hint>
-    </div>
-  );
+    <Figure n="7.1" title="Snowflake IDs." caption="64 bits: time first, so sorting by ID sorts by creation; machine fields make every generator unique; the sequence separates IDs made in the same millisecond.">
+      <Body>
+        <Stage>
+          <Panel title="Latest ID" status={running ? { label: "Generating", color: C.green } : undefined} meta={latest?.toString() ?? "press Run"}>
+            <div className="flex h-9 overflow-hidden rounded-lg border border-border">
+              {FIELDS.map((f) => (
+                <div key={f.name} className="flex items-center justify-center border-r border-border text-[10px] last:border-0" style={{ flexGrow: f.bits, background: `color-mix(in oklab, ${f.color} 22%, transparent)`, color: f.color }}>
+                  {f.bits > 4 ? f.name : ""}
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid gap-1.5">
+              {FIELDS.map((f, i) => {
+                if (i === 0) return null
+                const slice = bits.slice(starts[i], starts[i] + f.bits)
+                return (
+                  <div key={f.name} className="grid grid-cols-[88px_1fr_auto] items-center gap-3 font-mono text-[12px]">
+                    <span style={{ color: f.color }}>{f.name}</span>
+                    <span className="truncate text-muted-foreground">{slice}</span>
+                    <span className="text-foreground">{parseInt(slice, 2).toLocaleString()}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </Panel>
+          <Panel title="Generated, newest first" meta={`${ids.length} shown`}>
+            <ol className="grid gap-1 font-mono text-[12px]">
+              {ids.length === 0 && <li className="text-muted-foreground">Nothing yet</li>}
+              {ids.map((id, i) => (
+                <li key={`${id}-${i}`} className="flex justify-between text-muted-foreground first:text-foreground">
+                  <span>{id.toString()}</span>
+                  <span style={{ color: C.sky }}>seq {(id & 4095n).toString()}</span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+        </Stage>
+        <Stats>
+          <StatCard color={C.violet} label="Lifetime" value="69" unit="years" caption="2⁴¹ milliseconds from the epoch" />
+          <StatCard color={C.sky} label="Per machine" value="4,096" unit="/ms" caption="12-bit sequence, ~4M IDs/s" />
+          <StatCard color={C.amber} label="Generators" value="1,024" caption="32 datacenters × 32 machines" />
+        </Stats>
+      </Body>
+      <Adjust actions={<RunButton running={running} onClick={() => { setIds([]); setRunning(true) }} />}>
+        <Knob label="IDs per tick" value={rate} min={1} max={20} onChange={setRate} hint="Same millisecond → sequence climbs" />
+      </Adjust>
+    </Figure>
+  )
 }

@@ -1,0 +1,7 @@
+**Never lose a notification.** Persist each one in a **notification log** database before sending. Workers retry from there on failure.
+
+**Exactly-once is impossible in general.** Vendors and networks can cause duplicates. Reduce them with **dedupe**: give each event an ID; on arrival, if that ID was already sent, drop it.
+
+<Note>
+Distributed messaging gives you at-least-once delivery. "Exactly once" is at-least-once delivery plus an **idempotent** consumer that recognises repeats. This pattern shows up everywhere.
+</Note>

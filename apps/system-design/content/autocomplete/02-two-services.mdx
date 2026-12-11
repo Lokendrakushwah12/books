@@ -1,0 +1,4 @@
+- **Data gathering:** collects queries and aggregates frequencies. Can be offline.
+- **Query service:** given a prefix, returns the top 5. Must be fast.
+
+A naive version is a SQL table `(query, frequency)` with `WHERE query LIKE 'prefix%' ORDER BY frequency DESC LIMIT 5`. Fine for tiny data, far too slow at scale.

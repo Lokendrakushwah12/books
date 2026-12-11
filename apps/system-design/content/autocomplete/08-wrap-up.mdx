@@ -1,0 +1,7 @@
+- **Multiple languages:** store Unicode characters in nodes.
+- **Per-country tries**, served from country-local CDNs.
+- **Trending / real-time queries:** a weekly rebuild can't catch breaking news. Shard by time windows, weight recent queries more, use stream processing (Kafka, Flink, Spark Streaming).
+
+<Work>
+The same pattern (log events → aggregate offline → build a read-optimized structure → serve from memory) underlies search indexes, recommendation lists and leaderboards. If the answer can be minutes stale, build it offline.
+</Work>

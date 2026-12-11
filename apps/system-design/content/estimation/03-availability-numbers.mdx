@@ -1,0 +1,13 @@
+Availability is uptime as a percentage. Each extra nine cuts allowed downtime by 10×.
+
+<Availability />
+
+| Availability | Downtime / day | Downtime / year |
+|---|---|---|
+| 99% | 14.4 min | 3.65 days |
+| 99.9% | 1.44 min | 8.77 hours |
+| 99.99% | 8.6 s | 52.6 min |
+| 99.999% | 864 ms | 5.26 min |
+| 99.9999% | 86.4 ms | 31.6 s |
+
+An **SLA** is the promise you make to customers (cloud providers sell 99.9%+). Availability **multiplies** across hard dependencies: three services at 99.9% in a chain give about 99.7%.

@@ -1,0 +1,10 @@
+1. **Services** call the notification API (authenticated, rate-limited).
+2. **Notification servers** validate input, fetch user settings and contact info (cached), render the template, and put the event on a **queue per channel**.
+3. **Workers** per channel pull from their queue and call the vendor.
+4. Results are logged; failures are retried.
+
+Separate queues mean an SMS vendor outage doesn't delay push notifications.
+
+<Tradeoff title="Queue per channel"
+  gain={["One vendor outage doesn't block the others", "Scale workers per channel independently", "Spikes buffer in the queue instead of failing"]}
+  cost={["Delivery is asynchronous", "Need retries, dedupe, and monitoring of queue depth"]} />

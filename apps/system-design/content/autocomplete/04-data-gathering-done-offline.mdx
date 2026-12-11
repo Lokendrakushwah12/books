@@ -1,0 +1,8 @@
+Updating the trie on every search would be far too slow. Instead:
+
+1. **Analytics logs** record every query (append-only, raw).
+2. **Aggregators** roll them up per time window (weekly is often fine; real-time apps like Twitter need shorter windows).
+3. **Workers** build a fresh trie from aggregated data on a schedule.
+4. Store the trie in a **trie DB** and load it into a **trie cache** (in memory) for serving.
+
+Trie DB options: a **document store** (serialize the trie as a snapshot) or a **key-value store** (each prefix is a key, node data is the value).

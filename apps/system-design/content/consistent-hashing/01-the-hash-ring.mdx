@@ -1,0 +1,23 @@
+You have N cache or database servers and want to spread keys across them. The obvious way:
+
+```
+server = hash(key) % N
+```
+
+It spreads keys evenly, and it works perfectly **until N changes**. Add or lose one server and `% N` becomes `% (N±1)`: almost every key now maps to a different server. For a cache, that's a sudden storm of misses that lands on the database. For a datastore, it's moving nearly all your data.
+
+<Note>
+The real requirement is not "spread keys evenly". It is "spread keys evenly **and** move as few as possible when the server set changes". Modulo meets only the first.
+</Note>
+
+1. Take the output range of a hash function (e.g. 0 to 2¹⁶⁰ − 1 for SHA-1) and bend it into a circle.
+2. Hash each **server** (by name or IP) onto a point on the ring.
+3. Hash each **key** onto the ring.
+4. A key belongs to the **first server found walking clockwise** from it.
+
+Now:
+
+- **Add a server:** it takes over only the keys between itself and the previous server counter-clockwise. Everyone else is untouched.
+- **Remove a server:** its keys move to the next server clockwise. Nothing else moves.
+
+On average only **k/N** keys move (k keys, N servers).

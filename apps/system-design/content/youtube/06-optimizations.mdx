@@ -1,0 +1,21 @@
+**Speed:**
+
+- **Parallel chunked upload:** split by GOP on the client; upload in parallel; resume on failure.
+- **Upload centers close to users** (use the CDN's edge as upload point).
+- **Parallelism everywhere:** put **message queues between every stage** so download, encode, and upload run concurrently instead of in a fixed chain.
+
+**Safety:**
+
+- **Pre-signed URLs** so only authorized clients upload.
+- **Protect content:** DRM (FairPlay, Widevine, PlayReady), AES encryption, visible watermarks.
+
+**Cost:** video popularity is a long tail; a few videos get most views.
+
+- Serve **popular** videos from the CDN; serve the long tail from your own high-capacity storage.
+- Encode unpopular or short videos **on demand**, and fewer resolutions.
+- Some videos are only popular in some regions: don't push them worldwide.
+- Build your own CDN and partner with ISPs at huge scale (Netflix Open Connect).
+
+<Tradeoff title="CDN for everything vs popularity-tiered serving"
+  gain={["Tiered: big cost savings on the long tail", "Tiered: fewer encodes for videos nobody watches"]}
+  cost={["Tiered: slower start for rare videos", "Tiered: more moving parts to route traffic"]} />

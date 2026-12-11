@@ -1,0 +1,20 @@
+1. **Write down assumptions.** DAU, actions per user, size per action, read/write ratio, retention.
+2. **QPS = daily requests ÷ 86,400** (seconds in a day, ≈ 10⁵).
+3. **Peak QPS ≈ 2× average** (more for spiky products).
+4. **Storage = writes/day × size × 365 × years × replicas.**
+5. **Round aggressively.** 99,987 ÷ 9.1 becomes 100,000 ÷ 10.
+6. **Label units.** "5" is useless; "5 MB" isn't.
+
+### Worked example: a Twitter-like service
+
+- 300 M monthly users, 50% daily → 150 M DAU.
+- 2 posts/user/day → 300 M posts/day → **~3,500 write QPS**, peak ~7,000.
+- 10% of posts have 1 MB media → 30 TB/day → **~55 PB over 5 years**.
+
+That last number tells you: media goes to blob storage + CDN, never the database.
+
+<Estimator />
+
+<Work>
+Reach for this before any "should we add a cache / queue / shard?" discussion. If writes are 20 per second and the table is 5 GB, the answer is almost always "Postgres with an index, done."
+</Work>

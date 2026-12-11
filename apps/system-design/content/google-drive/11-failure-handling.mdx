@@ -1,0 +1,10 @@
+| Failure | Response |
+|---|---|
+| Load balancer | Secondary takes over (heartbeats) |
+| Block server | Other servers pick up pending jobs |
+| Cloud storage region | Fetch from another region (replicated) |
+| API server | Stateless; route elsewhere |
+| Metadata cache | Replicas; replace the failed node |
+| Metadata DB primary | Promote a replica |
+| Notification server | Clients reconnect to another (reconnect storm is slow; plan for it) |
+| Offline backup queue | Replicated; consumers resubscribe |

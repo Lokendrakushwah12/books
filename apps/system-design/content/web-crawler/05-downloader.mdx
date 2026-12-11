@@ -1,0 +1,5 @@
+- **robots.txt:** the site's rules for crawlers. Fetch and cache it per host, respect it.
+- **Distributed crawl:** many servers, many threads, each owning part of the URL space.
+- **Cache DNS:** DNS lookups are often slow and synchronous; keep a local cache refreshed by a cron job.
+- **Locality:** place crawl servers near the hosts they crawl.
+- **Short timeouts:** a slow server shouldn't block a thread.

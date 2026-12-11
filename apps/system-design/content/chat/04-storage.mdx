@@ -1,0 +1,22 @@
+Two kinds of data:
+
+- **Generic data** (users, settings, friends): relational DB, replicated and sharded.
+- **Chat history:** a different beast.
+  - Enormous volume (Facebook and WhatsApp handle tens of billions of messages/day).
+  - Only **recent** messages are read often.
+  - Random access needed for search, jump-to-message, mentions.
+  - **Read:write ratio ~1:1** for 1-on-1 chat.
+
+So use a **key-value store** (HBase, Cassandra): horizontal scaling, low latency, good with long-tail data. Facebook Messenger uses HBase; Discord uses Cassandra.
+
+### Data model
+
+- **1-on-1:** primary key `message_id`; columns `from`, `to`, `content`, `created_at`.
+- **Group:** composite key `(channel_id, message_id)`; `channel_id` is the partition key.
+
+### Message IDs
+
+Must be **unique** and **sortable by time**. `created_at` isn't enough (two messages, same ms). Options:
+
+- A global 64-bit generator like [Snowflake](/ch/unique-id).
+- A **local sequence per channel**: IDs only need to be ordered **within** one conversation. Easier to build.

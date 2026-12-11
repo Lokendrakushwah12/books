@@ -1,0 +1,6 @@
+The web is a graph. DFS can go absurdly deep into one site; BFS (a FIFO queue) is the natural choice. Plain BFS has two problems:
+
+- **Impolite:** most links on a page point to the same host, so a FIFO queue hammers one server.
+- **No priority:** a random forum post gets the same weight as a major news homepage.
+
+The URL frontier fixes both.

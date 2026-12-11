@@ -1038,3 +1038,53 @@ html {
 .prose .box-work .box-title { color: var(--warning); }
 .prose .box-trade .box-title { color: var(--muted-foreground); }
 .prose .box .label { font-size: 13px; margin: 2px 0 4px; font-variation-settings: 'wght' 600, 'opsz' 14, 'ROND' 15; }
+
+/* ---- Reading layout, modelled on learn-inference: serif-free but long-form ---- */
+:root {
+  --series-amber: #d4891f; --series-sky: #2f7fd1; --series-green: #2f9e5b; --series-rose: #d2425b; --series-violet-2: #9b5cf6;
+}
+.dark {
+  --series-amber: #e8a54f; --series-sky: #5fa3e8; --series-green: #4cc27a; --series-rose: #ef6a80; --series-violet-2: #b996ff;
+}
+body, .prose, input, button { font-variant-numeric: tabular-nums; }
+.font-mono { font-variant-numeric: tabular-nums slashed-zero; }
+
+.prose { max-width: 46rem; font-size: 18px; line-height: 1.72; }
+.prose h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1.05; margin: 4px 0 18px; }
+.prose .section-number { font-family: var(--font-mono); font-size: 14px; color: var(--fluid-accent); margin: 0; }
+.prose .lede { font-size: 20px; }
+.prose .box { font-size: 16px; }
+
+.figure { margin: 36px 0 40px; }
+@media (min-width: 1100px) {
+  .prose .figure { width: min(960px, calc(100vw - 64px)); margin-left: 50%; transform: translateX(-50%); }
+}
+.figure-card {
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--muted) 55%, var(--background));
+  overflow: hidden;
+}
+.stage {
+  border: 1px dashed color-mix(in oklab, var(--foreground) 16%, transparent);
+  background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.knob [role="slider"], .knob { min-width: 0; }
+.run-button {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+  border-radius: 10px; font-size: 14px; color: white; background: var(--fluid-accent);
+  font-variation-settings: 'wght' 560, 'opsz' 14, 'ROND' 15; transition: filter .15s;
+}
+.run-button:hover { filter: brightness(1.08); }
+.ghost-button {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px;
+  font-size: 14px; color: var(--muted-foreground); border: 1px solid var(--border);
+}
+.ghost-button:hover { color: var(--foreground); background: var(--muted); }
+
+.cover {
+  background:
+    radial-gradient(rgba(255,255,255,.22) 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(160deg, #8f3cff, #5b12d6);
+}

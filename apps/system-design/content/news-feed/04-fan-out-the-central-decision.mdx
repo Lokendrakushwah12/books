@@ -1,0 +1,23 @@
+### Fan-out on write (push)
+
+When you post, immediately write the post ID into each friend's precomputed feed cache.
+
+- Reading is instant: the feed is already built.
+- **Celebrity (hotkey) problem:** a user with 10 M followers creates 10 M writes per post.
+- Wasted work for inactive friends who never read.
+
+### Fan-out on read (pull)
+
+Build the feed when the user opens it: fetch recent posts from everyone they follow and merge.
+
+- No wasted work for inactive users. No hotkey problem.
+- Reads are slow: one feed load = many queries.
+
+### The answer: hybrid
+
+- **Push** for most users (fast reads, cheap because they have few followers).
+- **Pull** for celebrities: their posts are fetched at read time and merged in.
+
+Consistent hashing helps spread the hot keys.
+
+<Fanout />

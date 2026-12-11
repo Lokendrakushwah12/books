@@ -1,0 +1,6 @@
+128-bit random ID, generated anywhere with no coordination. Collision chance is negligible.
+
+- Simple, no coordination, scales trivially.
+- 128 bits, not 64. Not time-ordered (v4). Non-numeric. Random keys scatter B-tree inserts across the index.
+
+(UUIDv7 fixes the ordering problem by putting a timestamp first, but it's still 128 bits.)

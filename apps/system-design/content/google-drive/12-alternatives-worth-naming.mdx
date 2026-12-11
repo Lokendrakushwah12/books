@@ -1,0 +1,6 @@
+- Upload **directly from the client to cloud storage** (skip block servers): faster, but chunking/encryption logic must live in every client (iOS, Android, web), and clients are less trustworthy.
+- Move **presence** out of the notification servers into its own service.
+
+<Work>
+Any time you handle large files: chunk, hash, upload chunks in parallel with resume, store metadata transactionally, and treat "upload finished" as a state transition confirmed by the storage callback, not by the client's word.
+</Work>

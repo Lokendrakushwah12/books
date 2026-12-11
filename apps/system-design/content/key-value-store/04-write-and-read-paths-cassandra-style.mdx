@@ -1,0 +1,15 @@
+**Write:**
+1. Append to a **commit log** on disk (durability).
+2. Write to an in-memory **memtable**.
+3. When the memtable fills, flush it to disk as an immutable sorted file (**SSTable**).
+
+**Read:**
+1. Check the memtable. Found → return.
+2. Otherwise check a **Bloom filter** per SSTable: a compact structure that says "definitely not here" or "maybe here".
+3. Read only the SSTables that might hold the key, merge, return.
+
+This is an **LSM tree**: writes are fast sequential appends; reads pay to check several files; background **compaction** merges SSTables.
+
+<Tradeoff title="LSM tree (Cassandra, RocksDB) vs B-tree (Postgres, MySQL)"
+  gain={["LSM: very high write throughput, sequential I/O", "B-tree: fast predictable reads, in-place updates"]}
+  cost={["LSM: read amplification, compaction spikes", "B-tree: random writes, slower under heavy write load"]} />

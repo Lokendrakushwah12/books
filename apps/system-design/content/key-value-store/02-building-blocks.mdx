@@ -1,0 +1,43 @@
+### Data partition
+
+Split data across nodes with [consistent hashing](/ch/consistent-hashing): automatic scaling (add/remove nodes, little data moves) and heterogeneity (more virtual nodes for bigger machines).
+
+### Replication
+
+Each key is copied to **N** nodes: walk clockwise from the key and take the first N **distinct physical** servers. Place replicas in different data centers so one outage doesn't lose every copy.
+
+### Quorum consensus
+
+- **N** = number of replicas.
+- **W** = replicas that must acknowledge a write before it's "done".
+- **R** = replicas that must answer a read.
+
+If **W + R > N**, every read set overlaps every write set in at least one node, so reads see the latest write: strong consistency.
+
+| Setting | Effect |
+|---|---|
+| R = 1, W = N | Fast reads, slow writes |
+| W = 1, R = N | Fast writes, slow reads |
+| W + R > N (e.g. N=3, W=R=2) | Strong consistency |
+| W + R ≤ N | Weaker consistency, faster |
+
+<Quorum />
+
+### Consistency models
+
+- **Strong:** reads always return the latest write. Requires blocking until replicas agree.
+- **Weak:** reads may never see the latest write.
+- **Eventual:** given time with no new writes, all replicas converge. Dynamo and Cassandra default here and let clients reconcile conflicts.
+
+### Versioning and conflicts: vector clocks
+
+With eventual consistency, two clients can update the same key on different replicas at once. A **vector clock** is a list of `[server, counter]` pairs attached to each value. Each write increments the counter of the server that handled it.
+
+- If every counter in version X is ≥ the matching one in Y, X **descends** from Y: no conflict, keep X.
+- If neither dominates, the writes were **concurrent**: a conflict the client must resolve (e.g. merge two shopping carts).
+
+Downsides: client complexity, and the clock grows; cap its length and drop the oldest entries.
+
+<Work>
+Most teams never need vector clocks. A simpler pattern covers 90% of cases: a `version` column and `UPDATE … WHERE version = $expected` (optimistic concurrency). If zero rows update, someone else won: re-read and retry.
+</Work>

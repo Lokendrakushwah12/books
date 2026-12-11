@@ -1,0 +1,9 @@
+Give each physical server many positions on the ring: `server-A#0`, `server-A#1`, … `server-A#199`. Each key still goes clockwise to the nearest point, which maps back to a physical server.
+
+With 100–200 virtual nodes per server, the standard deviation of load drops to a few percent. Bigger, more powerful servers can simply get **more** virtual nodes.
+
+<HashRing />
+
+<Tradeoff title="Virtual nodes"
+  gain={["Even load across servers", "Weight servers by capacity", "When a node leaves, its load spreads over many others, not one neighbour"]}
+  cost={["More metadata to store the ring", "Lookup is a binary search over more points (still cheap)"]} />

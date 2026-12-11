@@ -1,0 +1,15 @@
+Different clients must never see different versions of the same file's metadata. That rules out a cache that can serve stale data unless it's carefully managed:
+
+- Cache replicas and the primary must be consistent.
+- **Invalidate the cache on every DB write.**
+
+A relational DB with **ACID** transactions is the natural fit; NoSQL would need consistency built in the app.
+
+### Metadata schema (core)
+
+- **user** (id, name, …)
+- **device** (id, user, push id)
+- **workspace / namespace** (root directory of a user)
+- **file** (latest version info)
+- **file_version** (history, read-only rows)
+- **block** (hash, version, order within file)

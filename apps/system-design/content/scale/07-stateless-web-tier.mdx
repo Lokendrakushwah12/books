@@ -1,0 +1,7 @@
+To scale web servers freely, they must be **stateless**: no session data held in server memory. If user A's session lives only on server 1, every one of their requests must hit server 1 (sticky sessions), which makes adding or removing servers painful.
+
+Move session state to a shared store (Redis, a database, or a signed token). Now any server can serve any request, and autoscaling is trivial.
+
+<Note>
+Stateless servers are cattle, stateful ones are pets. Push state down into a few well-managed stores so everything above them can be killed and replaced without thought.
+</Note>

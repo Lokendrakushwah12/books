@@ -1,0 +1,15 @@
+Counters live in an in-memory store (Redis): fast, with built-in expiry. For each request the middleware:
+
+1. Builds a key from the rule (e.g. `user:42:login`).
+2. Increments the counter (`INCR`) and sets an expiry on first use (`EXPIRE`).
+3. Over the limit → 429. Otherwise → forward to the API.
+
+Rules live in config files on disk, loaded into cache by workers. Example: "5 login attempts per minute per user".
+
+Return headers so clients can behave:
+
+- `X-Ratelimit-Remaining`: requests left in this window.
+- `X-Ratelimit-Limit`: the limit.
+- `X-Ratelimit-Retry-After`: seconds to wait when throttled.
+
+Rejected requests can be **dropped** or **queued** for later (e.g. orders you don't want to lose).

@@ -1,0 +1,2 @@
+- **Long polling** (Dropbox's choice) rather than WebSocket: communication is mostly server→client and infrequent; no need for bidirectional streams.
+- Clients keep a long-poll open; on change or timeout, they re-request and fetch.

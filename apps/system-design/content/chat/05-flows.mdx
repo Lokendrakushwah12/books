@@ -1,0 +1,5 @@
+**1-on-1:** User A → chat server 1 → ID generator → message sync queue → store in KV DB. If B is online → chat server 2 → B over WebSocket. If offline → push notification.
+
+**Multi-device sync:** each device remembers `cur_max_message_id`, the latest it has seen. New messages are those for this user with ID greater than that. Each device catches up independently.
+
+**Small group:** copy the message into **each member's inbox** (message sync queue). Each recipient just checks their own inbox. Works for small groups; for huge groups, fanning out every message is too expensive (same tradeoff as the [news feed](/ch/news-feed)).

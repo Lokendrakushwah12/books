@@ -4,7 +4,7 @@ import { Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { Providers } from "@/components/providers"
-import { BookShell } from "@/components/book-shell"
+import { TopBar } from "@/components/top-bar"
 
 // Allo carries the same opsz axis Fluid Functionalism animates with weight, plus ROND (roundness).
 const allo = localFont({
@@ -30,7 +30,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     >
       <body>
         <Providers>
-          <BookShell>{children}</BookShell>
+          <TopBar />
+          {children}
         </Providers>
       </body>
     </html>

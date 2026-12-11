@@ -1,0 +1,5 @@
+Users are routed by **GeoDNS** to the nearest data center. If one goes down, all traffic shifts to the others. The hard parts:
+
+- **Traffic redirection:** DNS that knows about health and geography.
+- **Data sync:** each region needs the data. Usually asynchronous multi-region replication, which means regions can briefly disagree.
+- **Testing and deploys:** every region must run the same version; automate it.

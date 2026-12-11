@@ -1,0 +1,30 @@
+Rough figures (the classic list, still right in ratio even as hardware improves):
+
+<LatencyLadder />
+
+| Operation | Time | Feel |
+|---|---|---|
+| L1 cache reference | 0.5 ns | instant |
+| Branch mispredict | 5 ns | |
+| L2 cache reference | 7 ns | |
+| Mutex lock/unlock | 100 ns | |
+| Main memory reference | 100 ns | |
+| Compress 1 KB (fast codec) | 10 µs | |
+| Send 2 KB over 1 Gbps | 20 µs | |
+| Read 1 MB sequentially from memory | 250 µs | |
+| Round trip within same data center | 500 µs | ~0.5 ms |
+| Disk seek (spinning) | 10 ms | |
+| Read 1 MB sequentially from network | 10 ms | |
+| Read 1 MB sequentially from disk | 30 ms | |
+| Packet round trip CA → Netherlands → CA | 150 ms | |
+
+What they teach:
+
+- **Memory is fast, disk is slow.** Memory is ~100,000× faster than a disk seek.
+- **Avoid disk seeks.** Sequential reads beat random reads by a wide margin (on SSDs too, less dramatically).
+- **Compression is cheap.** Compress before sending over a network.
+- **Cross-region round trips cost ~100+ ms.** A design that needs several cross-region calls per request will feel slow no matter what.
+
+<Note>
+Units to keep straight: 1 ms = 1,000 µs = 1,000,000 ns. A single in-DC network call (~0.5 ms) costs as much as thousands of memory reads. N+1 queries hurt because each one pays a network round trip.
+</Note>

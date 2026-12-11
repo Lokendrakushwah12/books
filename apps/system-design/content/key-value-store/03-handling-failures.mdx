@@ -1,0 +1,15 @@
+### Detecting failure: gossip
+
+All-to-all heartbeats are O(n²). Instead, **gossip**: each node keeps a membership list with heartbeat counters, increments its own, and periodically sends the list to a few random nodes. If a node's counter hasn't moved for a while, others mark it down. Decentralised and scales well.
+
+### Temporary failures: sloppy quorum + hinted handoff
+
+Strict quorum would block writes when replicas are down. **Sloppy quorum** picks the first W healthy nodes on the ring instead. If a stand-in takes a write for a dead node, it keeps a **hint** and hands the data back when the node returns.
+
+### Permanent failures: anti-entropy with Merkle trees
+
+Replicas drift. To find which keys differ without comparing everything, each replica builds a **Merkle tree**: hash keys into buckets, hash each bucket, then hash pairs of hashes up to a single root. Compare roots: equal → in sync. Different → descend only into mismatched children. Data transferred is proportional to the **differences**, not the total size.
+
+### Data center outage
+
+Replicate across data centers. If one goes dark, others serve.

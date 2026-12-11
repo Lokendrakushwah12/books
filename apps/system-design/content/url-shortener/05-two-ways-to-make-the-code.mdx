@@ -1,0 +1,21 @@
+### A: Hash + collision resolution
+
+Hash the long URL (CRC32, MD5, SHA-1) and take the first 7 characters. Collisions happen, so check the DB; if taken, append a fixed string and hash again.
+
+- Code length is fixed; no ID generator needed.
+- Every insert needs a DB lookup to check collisions. A **Bloom filter** makes the "not taken" check cheap.
+
+### B: Base-62 conversion of a unique ID
+
+Get a unique number from an [ID generator](/ch/unique-id) and convert it to base 62. E.g. 11157 → `2TX`.
+
+- No collisions by construction. Cheap.
+- Code length grows with the ID. Codes are guessable (sequential), which can be a security or privacy concern.
+- Depends on a distributed ID generator.
+
+| | Hash + collision | Base-62 of ID |
+|---|---|---|
+| Fixed length | Yes | No, grows |
+| Needs ID generator | No | Yes |
+| Collisions | Yes, must resolve | Never |
+| Guessable next code | No | Yes |

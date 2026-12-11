@@ -1,0 +1,17 @@
+A design problem is underspecified on purpose. The job is not to produce the "right" architecture; it is to turn a vague goal into explicit requirements, then show a design that meets them and say honestly what it gives up. That is equally true for a design doc at work and a 45-minute interview.
+
+<Note>
+Designs fail far more often from solving the wrong problem than from picking the wrong database. The first step is the one people skip.
+</Note>
+
+Don't jump to boxes. Ask:
+
+- **What exactly are we building?** Which features are in, which are out?
+- **Who uses it, how many?** DAU now, in 6 months, in 3 years.
+- **What scale?** Reads vs writes, data size, peak traffic.
+- **What existing systems** can we use (auth, queues, storage)?
+- **Non-functional needs:** latency target, consistency, availability, cost, compliance.
+
+Write the answers down as a short list of **functional** and **non-functional** requirements. Everything later is judged against this list.
+
+Example (news feed): mobile + web; users post and see friends' posts; feed sorted by time (reverse chronological); up to 5,000 friends; 10 M DAU; posts may contain media.

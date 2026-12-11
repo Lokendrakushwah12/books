@@ -1,0 +1,5 @@
+A load balancer sits in front of the web servers with one public IP. Servers sit on private IPs behind it. Now:
+
+- If server A dies, traffic goes to B.
+- If traffic grows, add server C to the pool.
+- Users never talk to servers directly, so you can swap them freely.

@@ -1,0 +1,13 @@
+1. **Seed URLs:** starting points, chosen by topic or by country to cover the web.
+2. **URL frontier:** the queue of URLs still to download.
+3. **HTML downloader:** fetches pages.
+4. **DNS resolver:** URL → IP. Often a bottleneck; cache it.
+5. **Content parser:** validates pages; malformed HTML is skipped. Run separately so it doesn't slow downloads.
+6. **Content seen?** Detects duplicate pages (~30% of the web). Compare **hashes** of content, not the full text.
+7. **Content storage:** popular content in memory, the bulk on disk.
+8. **URL extractor:** pulls links out of HTML, makes relative links absolute.
+9. **URL filter:** drops certain types, error links, blacklisted sites.
+10. **URL seen?** Tracks URLs already visited or queued, using a **Bloom filter** or hash table. Avoids loops and repeated work.
+11. **URL storage:** the visited URLs.
+
+Loop: frontier → downloader (with DNS) → parser → content-seen → storage + URL extractor → URL filter → URL-seen → frontier.

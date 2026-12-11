@@ -1,0 +1,13 @@
+1. Client uploads the raw video to **original storage** (blob store, e.g. S3).
+2. **Transcoding servers** fetch it and encode it.
+3. Encoded files go to **transcoded storage**, then out to the **CDN**.
+4. A **completion queue** + handler updates the **metadata DB** and cache (status, URLs).
+5. In parallel, the client updates title, description and tags via API servers.
+
+### Pre-signed upload URLs
+
+The client asks the API for a **pre-signed URL**, then uploads straight to blob storage. Your API servers never touch the bytes, and access is scoped and time-limited.
+
+<Note>
+Never proxy large uploads through your application servers. Hand the client a short-lived signed URL and let it talk to the object store directly. Same for downloads.
+</Note>

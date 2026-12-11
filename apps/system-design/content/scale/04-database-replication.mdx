@@ -1,0 +1,12 @@
+Same idea for data. One **primary** takes all writes; several **replicas** copy from it and serve reads. Most apps read far more than they write, so this multiplies read capacity.
+
+- Replica dies → reads go to another replica (or temporarily the primary).
+- Primary dies → a replica is promoted. Its data may be slightly behind, so recovery scripts or a re-sync fill the gap.
+
+<Tradeoff title="Read replicas"
+  gain={["Read throughput scales with replica count", "Survives a database machine loss", "Replicas can live in other regions"]}
+  cost={["Replication lag: a read right after a write can be stale", "Writes still bottleneck on one primary", "Failover is the hardest moment in the system"]} />
+
+<Work>
+"I saved it but it's not showing" bugs are often replication lag. Fix with read-your-own-writes: route a user's reads to the primary for a few seconds after they write, or read from the primary for that one query.
+</Work>

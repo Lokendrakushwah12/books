@@ -1,0 +1,18 @@
+A key-value store maps a unique key to an opaque value: `put(key, value)`, `get(key)`. On one machine it's a hash table (plus disk for what doesn't fit in memory). The interesting part is what happens when it has to live on many machines. This chapter is really the vocabulary of every distributed database.
+
+Goals for a typical design: small values (under 10 KB), huge total size, high availability, high scalability, automatic scaling, **tunable consistency**, low latency.
+
+A distributed system can guarantee at most **two** of:
+
+- **Consistency:** every read sees the latest write, whichever node you ask.
+- **Availability:** every request gets a response, even when nodes fail.
+- **Partition tolerance:** the system keeps working when the network between nodes breaks.
+
+Networks **do** partition, so P is not optional. The real choice is what to do **during** a partition:
+
+- **CP:** refuse some requests (return errors) to avoid serving stale or conflicting data. Banks, inventory, anything with money.
+- **AP:** keep answering, possibly with stale data, and reconcile later. Shopping carts, feeds, likes.
+
+<Note>
+CAP only bites during a partition. The rest of the time the everyday tradeoff is **latency vs consistency**: waiting for more replicas to agree costs milliseconds on every request (the PACELC view).
+</Note>

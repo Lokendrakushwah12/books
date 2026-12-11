@@ -1,0 +1,8 @@
+A crawler starts from some URLs, downloads the pages, extracts links, and repeats. Used for search indexing, web archiving, data mining, and copyright monitoring.
+
+The algorithm is one line; the system is hard because the web is **huge**, **hostile** (spider traps, spam), **impolite to hammer**, and **always changing**.
+
+- Scale: 1 B pages/month, HTML only, store for 5 years. Skip duplicates.
+- Must be **scalable** (parallel), **robust** (bad HTML, crashes, traps), **polite** (don't overload sites), **extensible** (add new content types later).
+- **QPS:** 1 B ÷ 30 ÷ 86,400 ≈ **400 pages/s**, peak ~800.
+- **Storage:** 500 KB average page → 500 TB/month → **30 PB over 5 years**.

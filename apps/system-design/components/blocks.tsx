@@ -27,15 +27,3 @@ export function Tradeoff({ title, gain, cost }: { title: string; gain: string[];
     </Box>
   )
 }
-
-export function Fig({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
-  return (
-    <figure className="not-prose my-8 rounded-2xl border border-border p-4">
-      <figcaption className="mb-4 text-[13px] text-muted-foreground">
-        <span className="mr-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--fluid-accent)]">Figure {n}</span>
-        {title}
-      </figcaption>
-      {children}
-    </figure>
-  )
-}

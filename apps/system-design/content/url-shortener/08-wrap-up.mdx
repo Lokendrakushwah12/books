@@ -1,0 +1,9 @@
+- **Rate-limit** creation to stop one client from flooding the system.
+- Web tier is **stateless**; scale it freely.
+- Database: replication for reads, sharding by short code for size.
+- **Analytics:** a 302 plus logging the click to a queue gives you click counts without slowing the redirect.
+- **Availability and consistency** in the usual ways.
+
+<Work>
+Any "public token → resource" mapping (share links, invite codes, magic links) is this same problem. Make sure tokens are random enough to be unguessable if they grant access, and put them behind a cache.
+</Work>

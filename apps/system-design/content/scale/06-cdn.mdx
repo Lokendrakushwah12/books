@@ -1,0 +1,6 @@
+A CDN is a network of servers near users that caches static files: images, JS, CSS, video. The first user in a region pulls from your origin; everyone after gets the nearby copy.
+
+- **Cost:** you pay per byte transferred. Don't put rarely-used assets there.
+- **TTL:** time-sensitive files need short TTLs or versioned URLs (`app.v42.js`).
+- **Fallback:** if the CDN fails, clients should fall back to the origin.
+- **Invalidation:** use the vendor API or, better, version the filename so you never need to.

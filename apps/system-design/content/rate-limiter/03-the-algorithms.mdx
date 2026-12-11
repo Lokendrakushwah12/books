@@ -1,0 +1,46 @@
+### Token bucket
+
+A bucket holds up to **capacity** tokens. Tokens are added at a fixed **refill rate**. Each request takes one token; no token → rejected.
+
+- Two knobs: bucket size (allowed burst) and refill rate (long-run average).
+- Allows short bursts, which matches real traffic.
+- Used widely (Amazon, Stripe).
+
+<TokenBucket />
+
+### Leaky bucket
+
+Requests go into a FIFO queue processed at a fixed rate. Full queue → drop.
+
+- Smooth, constant outflow: good when the downstream needs a steady rate.
+- A burst fills the queue with old requests, so recent ones get dropped.
+
+### Fixed window counter
+
+Split time into windows (e.g. each minute). Count requests per window; over the limit → reject.
+
+- Simple and memory-cheap.
+- **Edge burst problem:** 100 requests at 0:59 and 100 at 1:00 = 200 in two seconds, all allowed.
+
+### Sliding window log
+
+Keep a timestamp for every request (e.g. a Redis sorted set). On each request, drop timestamps older than the window, count what's left.
+
+- Exact: the limit holds in any rolling window.
+- Memory-heavy: stores every timestamp, even rejected ones.
+
+### Sliding window counter
+
+Blend of the two: estimate the rolling count as
+`current window count + previous window count × overlap %`.
+
+- Smooths the edge burst, memory-cheap.
+- Approximate (assumes the previous window's requests were evenly spread). In practice it is very accurate.
+
+| Algorithm | Burst | Memory | Accuracy | Use when |
+|---|---|---|---|---|
+| Token bucket | Allows controlled bursts | Tiny | Good | Default for APIs |
+| Leaky bucket | Smooths to constant rate | Queue size | Good | Downstream needs steady rate |
+| Fixed window | Edge spikes up to 2× | Tiny | Weak at edges | Coarse limits, simplicity |
+| Sliding log | None | High | Exact | Low volume, strictness matters |
+| Sliding counter | Smoothed | Tiny | Very good | High volume, near-exact |

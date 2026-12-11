@@ -1,0 +1,25 @@
+Why encode at all?
+
+- Raw video is enormous (an hour of HD at 60 fps can be hundreds of GB).
+- Devices and browsers support different formats.
+- Serve high quality to fast connections, lower to slow ones; switch mid-stream.
+
+A video file has a **container** (`.mp4`, `.mov`, `.avi`) and **codecs** that compress it (H.264, VP9, HEVC).
+
+### A DAG of tasks
+
+Different creators want different processing (watermarks, thumbnails, custom resolutions). Model the job as a **directed acyclic graph** of tasks that can run in parallel (Facebook's approach):
+
+- Split into **video**, **audio** and **metadata** streams.
+- Video tasks: inspect quality, encode at each resolution and codec, generate thumbnails, add watermark.
+- Audio tasks: encode.
+- Merge into final outputs.
+
+### Transcoding architecture
+
+1. **Preprocessor:** splits video into **GOPs** (groups of pictures, a few seconds each) so chunks process independently; generates the DAG from config; caches segments for retry.
+2. **DAG scheduler:** splits the DAG into stages, puts tasks on the task queue.
+3. **Resource manager:** matches tasks to workers using a task queue, a worker queue, and a running queue.
+4. **Task workers:** run the actual encoding.
+5. **Temporary storage:** metadata in memory, video/audio in blob storage. Freed when done.
+6. **Encoded video:** the final output.

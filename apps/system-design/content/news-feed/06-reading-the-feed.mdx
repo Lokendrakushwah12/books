@@ -1,0 +1,4 @@
+1. Request hits load balancer → web server → news feed service.
+2. Get the list of post IDs from the news feed cache.
+3. **Hydrate:** fetch post contents, user names, avatars from the post and user caches.
+4. Return the fully built feed as JSON. Media URLs point at the **CDN**.

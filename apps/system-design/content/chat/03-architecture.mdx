@@ -1,0 +1,13 @@
+Split the system three ways:
+
+- **Stateless services** (behind a load balancer): login, signup, profile, group management. Includes **service discovery**, which tells a client which chat server to connect to.
+- **Stateful service: chat servers.** Each client holds a persistent WebSocket to one chat server.
+- **Third-party integration: push notifications** for offline users.
+
+<Note>
+Long-lived connections make servers **stateful**: a user is pinned to a specific box. That's acceptable when you confine the state to one tier and keep everything else stateless.
+</Note>
+
+### Scaling
+
+50 M connections is far beyond one machine, even at ~10 KB memory per connection (≈ 500 GB). Run many chat servers. Use **service discovery** (e.g. ZooKeeper) to assign each user to the best server by region and load.

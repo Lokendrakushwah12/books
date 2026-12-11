@@ -1,0 +1,3 @@
+- **Recoverable** (a transcode step fails): retry a few times, then return an error.
+- **Non-recoverable** (malformed video): stop and return an error.
+- Per component: upload error → retry; split error → let the server split if an old client can't; API server down → stateless, route to another; DB replica down → promote / swap.

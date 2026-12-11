@@ -1,0 +1,594 @@
+{
+ "scale": [
+  {
+   "slug": "split-the-database-out",
+   "title": "Split the database out",
+   "file": "01-split-the-database-out"
+  },
+  {
+   "slug": "vertical-vs-horizontal-scaling",
+   "title": "Vertical vs horizontal scaling",
+   "file": "02-vertical-vs-horizontal-scaling"
+  },
+  {
+   "slug": "load-balancer",
+   "title": "Load balancer",
+   "file": "03-load-balancer"
+  },
+  {
+   "slug": "database-replication",
+   "title": "Database replication",
+   "file": "04-database-replication"
+  },
+  {
+   "slug": "cache",
+   "title": "Cache",
+   "file": "05-cache"
+  },
+  {
+   "slug": "cdn",
+   "title": "CDN",
+   "file": "06-cdn"
+  },
+  {
+   "slug": "stateless-web-tier",
+   "title": "Stateless web tier",
+   "file": "07-stateless-web-tier"
+  },
+  {
+   "slug": "multiple-data-centers",
+   "title": "Multiple data centers",
+   "file": "08-multiple-data-centers"
+  },
+  {
+   "slug": "message-queue",
+   "title": "Message queue",
+   "file": "09-message-queue"
+  },
+  {
+   "slug": "logging-metrics-automation",
+   "title": "Logging, metrics, automation",
+   "file": "10-logging-metrics-automation"
+  },
+  {
+   "slug": "sharding-the-database",
+   "title": "Sharding the database",
+   "file": "11-sharding-the-database"
+  },
+  {
+   "slug": "the-checklist",
+   "title": "The checklist",
+   "file": "12-the-checklist"
+  }
+ ],
+ "estimation": [
+  {
+   "slug": "powers-of-two-data-sizes",
+   "title": "Powers of two (data sizes)",
+   "file": "01-powers-of-two-data-sizes"
+  },
+  {
+   "slug": "latency-numbers-worth-memorising",
+   "title": "Latency numbers worth memorising",
+   "file": "02-latency-numbers-worth-memorising"
+  },
+  {
+   "slug": "availability-numbers",
+   "title": "Availability numbers",
+   "file": "03-availability-numbers"
+  },
+  {
+   "slug": "the-method",
+   "title": "The method",
+   "file": "04-the-method"
+  },
+  {
+   "slug": "handy-reference-values",
+   "title": "Handy reference values",
+   "file": "05-handy-reference-values"
+  }
+ ],
+ "framework": [
+  {
+   "slug": "step-1-understand-the-problem-and-set-scope-3-10",
+   "title": "Step 1: Understand the problem and set scope (3\u201310 min)",
+   "file": "01-step-1-understand-the-problem-and-set-scope-3-10"
+  },
+  {
+   "slug": "step-2-high-level-design-and-get-buy-in-10-15-mi",
+   "title": "Step 2: High-level design and get buy-in (10\u201315 min)",
+   "file": "02-step-2-high-level-design-and-get-buy-in-10-15-mi"
+  },
+  {
+   "slug": "step-3-deep-dive-10-25-min",
+   "title": "Step 3: Deep dive (10\u201325 min)",
+   "file": "03-step-3-deep-dive-10-25-min"
+  },
+  {
+   "slug": "step-4-wrap-up-3-5-min",
+   "title": "Step 4: Wrap up (3\u20135 min)",
+   "file": "04-step-4-wrap-up-3-5-min"
+  },
+  {
+   "slug": "do-and-don-t",
+   "title": "Do and don't",
+   "file": "05-do-and-don-t"
+  }
+ ],
+ "rate-limiter": [
+  {
+   "slug": "requirements-to-pin-down",
+   "title": "Requirements to pin down",
+   "file": "01-requirements-to-pin-down"
+  },
+  {
+   "slug": "where-to-put-it",
+   "title": "Where to put it",
+   "file": "02-where-to-put-it"
+  },
+  {
+   "slug": "the-algorithms",
+   "title": "The algorithms",
+   "file": "03-the-algorithms"
+  },
+  {
+   "slug": "high-level-design",
+   "title": "High-level design",
+   "file": "04-high-level-design"
+  },
+  {
+   "slug": "distributed-problems",
+   "title": "Distributed problems",
+   "file": "05-distributed-problems"
+  },
+  {
+   "slug": "beyond-http",
+   "title": "Beyond HTTP",
+   "file": "06-beyond-http"
+  }
+ ],
+ "consistent-hashing": [
+  {
+   "slug": "the-hash-ring",
+   "title": "The hash ring",
+   "file": "01-the-hash-ring"
+  },
+  {
+   "slug": "two-problems-with-the-basic-ring",
+   "title": "Two problems with the basic ring",
+   "file": "02-two-problems-with-the-basic-ring"
+  },
+  {
+   "slug": "virtual-nodes",
+   "title": "Virtual nodes",
+   "file": "03-virtual-nodes"
+  },
+  {
+   "slug": "finding-affected-keys",
+   "title": "Finding affected keys",
+   "file": "04-finding-affected-keys"
+  },
+  {
+   "slug": "where-it-s-used",
+   "title": "Where it's used",
+   "file": "05-where-it-s-used"
+  }
+ ],
+ "key-value-store": [
+  {
+   "slug": "cap-theorem",
+   "title": "CAP theorem",
+   "file": "01-cap-theorem"
+  },
+  {
+   "slug": "building-blocks",
+   "title": "Building blocks",
+   "file": "02-building-blocks"
+  },
+  {
+   "slug": "handling-failures",
+   "title": "Handling failures",
+   "file": "03-handling-failures"
+  },
+  {
+   "slug": "write-and-read-paths-cassandra-style",
+   "title": "Write and read paths (Cassandra-style)",
+   "file": "04-write-and-read-paths-cassandra-style"
+  },
+  {
+   "slug": "summary-of-techniques",
+   "title": "Summary of techniques",
+   "file": "05-summary-of-techniques"
+  }
+ ],
+ "unique-id": [
+  {
+   "slug": "option-1-multi-master-auto-increment",
+   "title": "Option 1: Multi-master auto-increment",
+   "file": "01-option-1-multi-master-auto-increment"
+  },
+  {
+   "slug": "option-2-uuid",
+   "title": "Option 2: UUID",
+   "file": "02-option-2-uuid"
+  },
+  {
+   "slug": "option-3-ticket-server",
+   "title": "Option 3: Ticket server",
+   "file": "03-option-3-ticket-server"
+  },
+  {
+   "slug": "option-4-twitter-snowflake",
+   "title": "Option 4: Twitter Snowflake",
+   "file": "04-option-4-twitter-snowflake"
+  },
+  {
+   "slug": "things-to-watch",
+   "title": "Things to watch",
+   "file": "05-things-to-watch"
+  }
+ ],
+ "url-shortener": [
+  {
+   "slug": "requirements-and-numbers",
+   "title": "Requirements and numbers",
+   "file": "01-requirements-and-numbers"
+  },
+  {
+   "slug": "api",
+   "title": "API",
+   "file": "02-api"
+  },
+  {
+   "slug": "301-vs-302",
+   "title": "301 vs 302",
+   "file": "03-301-vs-302"
+  },
+  {
+   "slug": "how-long-must-the-code-be",
+   "title": "How long must the code be?",
+   "file": "04-how-long-must-the-code-be"
+  },
+  {
+   "slug": "two-ways-to-make-the-code",
+   "title": "Two ways to make the code",
+   "file": "05-two-ways-to-make-the-code"
+  },
+  {
+   "slug": "shortening-flow-base-62",
+   "title": "Shortening flow (base-62)",
+   "file": "06-shortening-flow-base-62"
+  },
+  {
+   "slug": "redirect-flow",
+   "title": "Redirect flow",
+   "file": "07-redirect-flow"
+  },
+  {
+   "slug": "wrap-up",
+   "title": "Wrap-up",
+   "file": "08-wrap-up"
+  }
+ ],
+ "web-crawler": [
+  {
+   "slug": "requirements-and-numbers",
+   "title": "Requirements and numbers",
+   "file": "01-requirements-and-numbers"
+  },
+  {
+   "slug": "the-components",
+   "title": "The components",
+   "file": "02-the-components"
+  },
+  {
+   "slug": "bfs-not-dfs",
+   "title": "BFS, not DFS",
+   "file": "03-bfs-not-dfs"
+  },
+  {
+   "slug": "url-frontier",
+   "title": "URL frontier",
+   "file": "04-url-frontier"
+  },
+  {
+   "slug": "downloader",
+   "title": "Downloader",
+   "file": "05-downloader"
+  },
+  {
+   "slug": "robustness",
+   "title": "Robustness",
+   "file": "06-robustness"
+  },
+  {
+   "slug": "problematic-content",
+   "title": "Problematic content",
+   "file": "07-problematic-content"
+  },
+  {
+   "slug": "wrap-up-extras",
+   "title": "Wrap-up extras",
+   "file": "08-wrap-up-extras"
+  }
+ ],
+ "notifications": [
+  {
+   "slug": "requirements-and-numbers",
+   "title": "Requirements and numbers",
+   "file": "01-requirements-and-numbers"
+  },
+  {
+   "slug": "how-each-channel-actually-sends",
+   "title": "How each channel actually sends",
+   "file": "02-how-each-channel-actually-sends"
+  },
+  {
+   "slug": "contact-info-gathering",
+   "title": "Contact info gathering",
+   "file": "03-contact-info-gathering"
+  },
+  {
+   "slug": "the-naive-design-and-its-problems",
+   "title": "The naive design and its problems",
+   "file": "04-the-naive-design-and-its-problems"
+  },
+  {
+   "slug": "the-improved-design",
+   "title": "The improved design",
+   "file": "05-the-improved-design"
+  },
+  {
+   "slug": "reliability",
+   "title": "Reliability",
+   "file": "06-reliability"
+  },
+  {
+   "slug": "other-pieces",
+   "title": "Other pieces",
+   "file": "07-other-pieces"
+  },
+  {
+   "slug": "final-flow",
+   "title": "Final flow",
+   "file": "08-final-flow"
+  }
+ ],
+ "news-feed": [
+  {
+   "slug": "requirements",
+   "title": "Requirements",
+   "file": "01-requirements"
+  },
+  {
+   "slug": "apis",
+   "title": "APIs",
+   "file": "02-apis"
+  },
+  {
+   "slug": "two-flows",
+   "title": "Two flows",
+   "file": "03-two-flows"
+  },
+  {
+   "slug": "fan-out-the-central-decision",
+   "title": "Fan-out: the central decision",
+   "file": "04-fan-out-the-central-decision"
+  },
+  {
+   "slug": "fan-out-service-step-by-step",
+   "title": "Fan-out service, step by step",
+   "file": "05-fan-out-service-step-by-step"
+  },
+  {
+   "slug": "reading-the-feed",
+   "title": "Reading the feed",
+   "file": "06-reading-the-feed"
+  },
+  {
+   "slug": "cache-layers",
+   "title": "Cache layers",
+   "file": "07-cache-layers"
+  },
+  {
+   "slug": "wrap-up",
+   "title": "Wrap-up",
+   "file": "08-wrap-up"
+  }
+ ],
+ "chat": [
+  {
+   "slug": "requirements",
+   "title": "Requirements",
+   "file": "01-requirements"
+  },
+  {
+   "slug": "getting-messages-to-the-receiver",
+   "title": "Getting messages to the receiver",
+   "file": "02-getting-messages-to-the-receiver"
+  },
+  {
+   "slug": "architecture",
+   "title": "Architecture",
+   "file": "03-architecture"
+  },
+  {
+   "slug": "storage",
+   "title": "Storage",
+   "file": "04-storage"
+  },
+  {
+   "slug": "flows",
+   "title": "Flows",
+   "file": "05-flows"
+  },
+  {
+   "slug": "online-presence",
+   "title": "Online presence",
+   "file": "06-online-presence"
+  },
+  {
+   "slug": "wrap-up-extras",
+   "title": "Wrap-up extras",
+   "file": "07-wrap-up-extras"
+  }
+ ],
+ "autocomplete": [
+  {
+   "slug": "requirements-and-numbers",
+   "title": "Requirements and numbers",
+   "file": "01-requirements-and-numbers"
+  },
+  {
+   "slug": "two-services",
+   "title": "Two services",
+   "file": "02-two-services"
+  },
+  {
+   "slug": "the-trie",
+   "title": "The trie",
+   "file": "03-the-trie"
+  },
+  {
+   "slug": "data-gathering-done-offline",
+   "title": "Data gathering, done offline",
+   "file": "04-data-gathering-done-offline"
+  },
+  {
+   "slug": "query-service",
+   "title": "Query service",
+   "file": "05-query-service"
+  },
+  {
+   "slug": "trie-operations",
+   "title": "Trie operations",
+   "file": "06-trie-operations"
+  },
+  {
+   "slug": "scaling-storage",
+   "title": "Scaling storage",
+   "file": "07-scaling-storage"
+  },
+  {
+   "slug": "wrap-up",
+   "title": "Wrap-up",
+   "file": "08-wrap-up"
+  }
+ ],
+ "youtube": [
+  {
+   "slug": "requirements-and-numbers",
+   "title": "Requirements and numbers",
+   "file": "01-requirements-and-numbers"
+  },
+  {
+   "slug": "high-level-lean-on-the-cloud",
+   "title": "High-level: lean on the cloud",
+   "file": "02-high-level-lean-on-the-cloud"
+  },
+  {
+   "slug": "upload-flow",
+   "title": "Upload flow",
+   "file": "03-upload-flow"
+  },
+  {
+   "slug": "streaming-flow",
+   "title": "Streaming flow",
+   "file": "04-streaming-flow"
+  },
+  {
+   "slug": "transcoding",
+   "title": "Transcoding",
+   "file": "05-transcoding"
+  },
+  {
+   "slug": "optimizations",
+   "title": "Optimizations",
+   "file": "06-optimizations"
+  },
+  {
+   "slug": "error-handling",
+   "title": "Error handling",
+   "file": "07-error-handling"
+  },
+  {
+   "slug": "wrap-up-extras",
+   "title": "Wrap-up extras",
+   "file": "08-wrap-up-extras"
+  }
+ ],
+ "google-drive": [
+  {
+   "slug": "requirements-and-numbers",
+   "title": "Requirements and numbers",
+   "file": "01-requirements-and-numbers"
+  },
+  {
+   "slug": "start-from-one-server",
+   "title": "Start from one server",
+   "file": "02-start-from-one-server"
+  },
+  {
+   "slug": "sync-conflicts",
+   "title": "Sync conflicts",
+   "file": "03-sync-conflicts"
+  },
+  {
+   "slug": "high-level-design",
+   "title": "High-level design",
+   "file": "04-high-level-design"
+  },
+  {
+   "slug": "save-bandwidth-blocks-delta-sync",
+   "title": "Save bandwidth: blocks + delta sync",
+   "file": "05-save-bandwidth-blocks-delta-sync"
+  },
+  {
+   "slug": "strong-consistency-for-metadata",
+   "title": "Strong consistency for metadata",
+   "file": "06-strong-consistency-for-metadata"
+  },
+  {
+   "slug": "upload-flow",
+   "title": "Upload flow",
+   "file": "07-upload-flow"
+  },
+  {
+   "slug": "download-flow",
+   "title": "Download flow",
+   "file": "08-download-flow"
+  },
+  {
+   "slug": "notification-service",
+   "title": "Notification service",
+   "file": "09-notification-service"
+  },
+  {
+   "slug": "save-storage",
+   "title": "Save storage",
+   "file": "10-save-storage"
+  },
+  {
+   "slug": "failure-handling",
+   "title": "Failure handling",
+   "file": "11-failure-handling"
+  },
+  {
+   "slug": "alternatives-worth-naming",
+   "title": "Alternatives worth naming",
+   "file": "12-alternatives-worth-naming"
+  }
+ ],
+ "cheat-sheet": [
+  {
+   "slug": "cheat-sheet",
+   "file": "01-cheat-sheet"
+  }
+ ],
+ "glossary": [
+  {
+   "slug": "glossary",
+   "file": "01-glossary"
+  }
+ ]
+}

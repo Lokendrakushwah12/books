@@ -1,0 +1,7 @@
+**Vertical (scale up):** a bigger machine. Simple, no code change. But there is a hard ceiling, and one machine is still one point of failure.
+
+**Horizontal (scale out):** more machines. No ceiling and survives failures, but now you need something to spread traffic across them.
+
+<Tradeoff title="Scale up vs scale out"
+  gain={["Up: zero complexity, no distributed bugs", "Out: no ceiling, redundancy, cheap commodity boxes"]}
+  cost={["Up: hard ceiling, single point of failure, expensive top tier", "Out: load balancing, state management, network partitions"]} />

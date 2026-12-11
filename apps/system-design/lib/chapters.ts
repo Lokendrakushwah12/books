@@ -20,9 +20,41 @@ export const chapters: Chapter[] = [
   { part: "Reference", slug: "glossary", n: "B", title: "Glossary", blurb: "Every term, defined once, in plain words." },
 ];
 
-export const parts = [...new Set(chapters.map((c) => c.part))];
+import sections from "@/content/sections.json"
 
-export function neighbours(slug: string) {
-  const i = chapters.findIndex((c) => c.slug === slug);
-  return { prev: chapters[i - 1], next: chapters[i + 1] };
+export type Section = { slug: string; file: string; title: string; n: string; index: number }
+
+const manifest = sections as Record<string, { slug: string; file: string; title?: string }[]>
+
+export function sectionsOf(c: Chapter): Section[] {
+  return manifest[c.slug].map((s, i) => ({
+    ...s,
+    title: s.title ?? c.title,
+    n: /^\d/.test(c.n) ? `${c.n}.${i + 1}` : c.n,
+    index: i,
+  }))
 }
+
+export const chapterLabel = (c: Chapter) => (/^\d/.test(c.n) ? `Chapter ${c.n}` : `Appendix ${c.n}`)
+
+export const sectionHref = (c: Chapter, s: { slug: string }) => `/ch/${c.slug}/${s.slug}`
+
+export function locate(chapterSlug: string, sectionSlug: string) {
+  const ci = chapters.findIndex((c) => c.slug === chapterSlug)
+  if (ci < 0) return null
+  const chapter = chapters[ci]
+  const secs = sectionsOf(chapter)
+  const si = secs.findIndex((s) => s.slug === sectionSlug)
+  if (si < 0) return null
+  const prevChapter = chapters[ci - 1]
+  const nextChapter = chapters[ci + 1]
+  const prev = si > 0
+    ? { chapter, section: secs[si - 1] }
+    : prevChapter ? { chapter: prevChapter, section: sectionsOf(prevChapter).at(-1)! } : null
+  const next = si < secs.length - 1
+    ? { chapter, section: secs[si + 1] }
+    : nextChapter ? { chapter: nextChapter, section: sectionsOf(nextChapter)[0] } : null
+  return { chapter, section: secs[si], sections: secs, prev, next }
+}
+
+export const parts = [...new Set(chapters.map((c) => c.part))];

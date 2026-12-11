@@ -1,0 +1,20 @@
+### Politeness
+
+Download **one page at a time per host**, with a delay between requests.
+
+- Map each hostname to its own **FIFO queue**.
+- Each **worker thread** is bound to one queue and downloads from it sequentially, with a pause.
+
+### Priority
+
+A **prioritizer** scores URLs by PageRank, traffic, update frequency, etc., and places them into front queues by priority. A selector picks high-priority queues more often.
+
+So the frontier has **front queues** (priority) feeding **back queues** (politeness, one host each).
+
+### Freshness
+
+Pages change. Recrawl based on how often a page updates, and recrawl important pages more often.
+
+### Storage
+
+Hundreds of millions of URLs won't fit in memory and disk is slow. Keep most on disk, with **in-memory buffers** for enqueue and dequeue, flushed periodically.

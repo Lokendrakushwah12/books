@@ -1,0 +1,7 @@
+- Partitioning in **Dynamo**-style stores and **Cassandra**.
+- **Discord** chat routing, **Akamai** CDN, **Maglev** load balancer.
+- Most distributed caches and client-side sharding libraries.
+
+<Work>
+Any time you route by key to a changing pool (cache nodes, worker shards, websocket servers, tenant → database), use a ring with virtual nodes or rendezvous hashing instead of `% N`. You'll thank yourself the first time you autoscale.
+</Work>

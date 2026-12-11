@@ -1,0 +1,6 @@
+1. Request for `short.ly/zn9edcu` hits the load balancer.
+2. Check the **cache** (shortCode → longUrl). Hit → redirect.
+3. Miss → read the DB, populate the cache, redirect.
+4. Unknown code → 404.
+
+The cache does almost all the work: a few hot links get most clicks.

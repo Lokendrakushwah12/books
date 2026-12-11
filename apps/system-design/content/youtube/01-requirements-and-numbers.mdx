@@ -1,0 +1,9 @@
+A video platform does two things: **ingest** (upload and transcode) and **stream** (deliver to players). Both move huge bytes. The design is mostly about keeping those bytes off your own servers and keeping the **CDN bill** under control.
+
+- Upload and watch videos; mobile, web, smart TV. 5 M DAU, 5 videos watched/user/day.
+- 10% of users upload 1 video/day, average 300 MB, max 1 GB.
+- Multiple resolutions, encryption, international users.
+- **Storage:** 5 M × 10% × 300 MB = **150 TB/day**.
+- **CDN cost:** 5 M × 5 videos × 0.3 GB × $0.02/GB ≈ **$150,000/day**.
+
+That last number is the design's main enemy.

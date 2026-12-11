@@ -1,0 +1,5 @@
+A single web server, a database for metadata, and a directory on disk per user. Works until the disk fills. First moves:
+
+- Shard storage by user… then realise a disk failure loses data.
+- Move files to **object storage (S3)** with **cross-region replication**: durable, effectively infinite.
+- Add a load balancer, more web servers, and move the metadata DB off the box with replication and sharding.

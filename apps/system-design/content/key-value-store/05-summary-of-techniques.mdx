@@ -1,0 +1,12 @@
+| Goal | Technique |
+|---|---|
+| Store big data | Consistent hashing to spread load |
+| High-availability reads | Replication, multi-data-center |
+| Highly available writes | Versioning + conflict resolution (vector clocks) |
+| Partition data | Consistent hashing |
+| Incremental scalability | Consistent hashing |
+| Heterogeneity | Virtual nodes |
+| Tunable consistency | Quorum (N, W, R) |
+| Temporary failures | Sloppy quorum, hinted handoff |
+| Permanent failures | Merkle trees |
+| Data center outage | Cross-DC replication |

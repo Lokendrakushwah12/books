@@ -1,0 +1,24 @@
+Start with one box. A single server runs the web app, the database and the cache. A request goes: user → DNS resolves your domain to an IP → HTTP to that IP → server returns HTML or JSON. That is the whole system, and for a surprising number of products it is enough.
+
+Everything in this chapter is a response to one of four pressures on that box:
+
+1. **It runs out of CPU or memory** (load).
+2. **It dies** (availability).
+3. **It is far from the user** (latency).
+4. **Its disk or write rate is full** (data size).
+
+Each move below fixes exactly one of these, and each one costs something.
+
+First move: put the database on its own machine. Web tier and data tier now scale independently: web servers are cheap and disposable, the database is precious and stateful.
+
+### Which database?
+
+| | Relational (Postgres, MySQL) | Non-relational (Dynamo, Cassandra, Mongo, Redis) |
+|---|---|---|
+| Model | Tables, rows, joins, transactions | Key-value, document, wide-column, graph |
+| Good at | Correctness, ad-hoc queries, relationships | Huge scale, very low latency, flexible schema |
+| Pick when | Default choice. 40+ years of tooling | You need sub-ms latency, massive data, no joins, or unstructured data |
+
+<Note>
+Default to a relational database. Move off it only when you can name the specific limit you hit: write throughput, data size, or a latency number. "It might not scale" is not a limit.
+</Note>
