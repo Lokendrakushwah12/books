@@ -1,3 +1,4 @@
+import type { Recall } from "@/books/practice-types"
 import type { Book, Chapter } from "@/books/types"
 
 export type { Book, Chapter }
@@ -50,7 +51,7 @@ export function locate(book: Book, chapterSlug: string, sectionSlug: string) {
   return { chapter, section: secs[si], sections: secs, prev, next }
 }
 
-export type CardRef = { id: string; q: string; a: string; points: string[]; chapter: Chapter; section: Section }
+export type CardRef = Recall & { chapter: Chapter; section: Section }
 
 /** Every recall card in the book, in reading order. */
 export function cardsOf(book: Book): CardRef[] {

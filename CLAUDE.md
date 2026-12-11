@@ -20,7 +20,9 @@ section, contents menu, progress strip, interactive figures.
 chapter add `books/<book>/practice/<chapter>.ts` (schema in `books/practice-types.ts`, example
 `books/system-design/practice/rate-limiter.ts`) and list it in `practice/index.ts`. Every section gets
 an `attempt` (asked before the section unlocks) and 1–3 `recall` cards: why/how/when questions with a
-model answer and key points, never definitions or multiple choice. Card `id`s are permanent: review
+model answer, key points and 4–6 auto-graded `options` (one right = pick one; several = select all,
+ending the question with " (select all that apply)"). Wrong options are plausible misconceptions, each
+with a `why`. No definition questions. Card `id`s are permanent: review
 history is keyed to them, so never rename or reuse one. Design chapters also get a `drill`. Add
 cross-chapter "which one fits?" items to `practice/scenarios.ts`.
 5. `node --experimental-strip-types scripts/check.ts` (scheduler + practice coverage), `pnpm build`,

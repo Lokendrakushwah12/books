@@ -1,37 +1,50 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
+import { RadioGroup, RadioItem } from "@/components/ui/radio-group"
 import { Tabs, TabsItem } from "@/components/ui/tabs"
 import { CheckboxGroup, CheckboxItem } from "@/components/ui/checkbox-group"
 import { Card, CardContent, CardEyebrow, CardGroup, CardHeader } from "@/components/ui/card"
-import { gradeFromPoints, type Confidence, type Grade } from "@/lib/srs"
+import { gradeChoice, type Confidence, type Grade } from "@/lib/srs"
+import type { Option } from "@/books/practice-types"
 import { learn } from "@/lib/learn-store"
 import { heroIcons } from "@/lib/icons-hero"
 import { cn } from "@/lib/utils"
 
-export type RecallItem = { id: string; q: string; a: string; points: string[]; context?: string }
+export type RecallItem = { id: string; q: string; a: string; points: string[]; options: Option[]; context?: string }
 
 const CONF = ["Guessing", "Unsure", "Sure"] as const
-const GRADES: { g: Grade; label: string }[] = [
-  { g: 0, label: "Missed it" },
-  { g: 1, label: "Partly" },
-  { g: 2, label: "Got it" },
-]
 
-/** Write from memory → rate confidence → compare with the model answer → grade yourself. */
+/** Stable per-card shuffle, so the right answer isn't always first and doesn't move between visits. */
+function shuffled<T>(xs: T[], seed: string): T[] {
+  let h = 2166136261
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  const out = [...xs]
+  for (let i = out.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0
+    const j = h % (i + 1)
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+/** Pick → rate confidence → auto-graded, with why each option is right or wrong. */
 export function RecallCard({ item, onGraded, retry }: {
   item: RecallItem
   onGraded: (grade: Grade, conf: Confidence) => void
   retry?: boolean
 }) {
-  const [text, setText] = useState("")
+  const options = useMemo(() => shuffled(item.options, item.id), [item])
+  const multi = options.filter((o) => o.ok).length > 1
+  const [picked, setPicked] = useState<Set<number>>(new Set())
   const [conf, setConf] = useState<Confidence>(1)
   const [revealed, setRevealed] = useState(false)
-  const [ticked, setTicked] = useState<Set<number>>(new Set())
-  const suggested = gradeFromPoints(ticked.size, item.points.length)
-  const confidentMiss = revealed && conf === 2 && suggested < 2
+  const grade = gradeChoice(options, picked)
+  const toggle = (i: number) => setPicked((p) => {
+    if (!multi) return new Set([i])
+    const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n
+  })
 
   return (
     <CardGroup border="outlined" fluidHover={false} className="bg-background">
@@ -40,57 +53,73 @@ export function RecallCard({ item, onGraded, retry }: {
           <CardEyebrow className="font-mono">
             {item.context ?? "Recall"}{retry && <span className="text-[var(--series-amber)]"> · again, until you get it</span>}
           </CardEyebrow>
-          <p className="text-[18px] leading-[1.45] text-foreground" style={{ fontVariationSettings: "'wght' 560, 'opsz' 20, 'ROND' 15" }}>{item.q}</p>
+          <p className="text-[18px] leading-[1.45] text-foreground" style={{ fontVariationSettings: "'wght' 560, 'opsz' 20, 'ROND' 15" }}>
+            {item.q.replace(/\s*\(select all that apply\)\s*$/i, "")}
+          </p>
+          <p className="font-mono text-[12px] text-muted-foreground">{multi ? "Select all that apply" : "Pick one"}</p>
         </CardHeader>
         <CardContent className="grid gap-3 pb-4">
-          <Textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            disabled={revealed}
-            placeholder="Answer from memory, in your own words. Messy is fine; blank is not."
-            className="text-[15px]"
-          />
           {!revealed ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[13px] text-muted-foreground">How sure are you?</span>
-              <Tabs selectedIndex={conf} onSelect={(i) => setConf(i as Confidence)} size="compact">
-                {CONF.map((c, i) => <TabsItem key={c} index={i} label={c} />)}
-              </Tabs>
-              <Button className="ml-auto" variant="primary" disabled={text.trim().length < 3} onClick={() => setRevealed(true)} trailingIcon={heroIcons["arrow-right"]}>
-                Check
-              </Button>
-            </div>
+            <>
+              {multi ? (
+                <CheckboxGroup checkedIndices={picked}>
+                  {options.map((o, i) => <CheckboxItem key={o.t} index={i} label={o.t} checked={picked.has(i)} onToggle={() => toggle(i)} />)}
+                </CheckboxGroup>
+              ) : (
+                <RadioGroup selectedIndex={[...picked][0] ?? -1}>
+                  {options.map((o, i) => <RadioItem key={o.t} index={i} label={o.t} selected={picked.has(i)} onSelect={() => toggle(i)} />)}
+                </RadioGroup>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-[13px] text-muted-foreground">How sure are you?</span>
+                <Tabs selectedIndex={conf} onSelect={(i) => setConf(i as Confidence)} size="compact">
+                  {CONF.map((c, i) => <TabsItem key={c} index={i} label={c} />)}
+                </Tabs>
+                <Button className="ml-auto" variant="primary" disabled={!picked.size} onClick={() => setRevealed(true)} trailingIcon={heroIcons["arrow-right"]}>
+                  Check
+                </Button>
+              </div>
+            </>
           ) : (
             <>
+              <ul className="grid gap-1.5">
+                {options.map((o, i) => {
+                  const mine = picked.has(i)
+                  const tone = o.ok ? (mine ? "right" : "missed") : mine ? "wrong" : "fine"
+                  return (
+                    <li key={o.t} className={cn(
+                      "grid grid-cols-[20px_minmax(0,1fr)] gap-2 rounded-xl px-3 py-2 text-[15px] leading-[1.5]",
+                      tone === "right" && "bg-[var(--series-green)]/12",
+                      tone === "missed" && "bg-[var(--series-amber)]/12",
+                      tone === "wrong" && "bg-destructive/12",
+                      tone === "fine" && "text-muted-foreground",
+                    )}>
+                      <span className={cn("font-mono", tone === "right" && "text-[var(--series-green)]", tone === "missed" && "text-[var(--series-amber)]", tone === "wrong" && "text-destructive")}>
+                        {tone === "right" ? "✓" : tone === "missed" ? "+" : tone === "wrong" ? "✗" : "·"}
+                      </span>
+                      <span>
+                        {o.t}
+                        {tone === "missed" && <span className="block text-[13px] text-[var(--series-amber)]">You missed this one.</span>}
+                        {o.why && (tone !== "fine" || !o.ok) && <span className="block text-[13px] text-muted-foreground">{o.why}</span>}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
               <div className="rounded-xl bg-muted/60 p-3.5 text-[15px] leading-[1.6]">
-                <p className="mb-1 text-[12px] text-muted-foreground">Model answer</p>
+                <p className="mb-1 text-[12px] text-muted-foreground">In one breath</p>
                 {item.a}
               </div>
-              <div>
-                <p className="mb-1.5 text-[13px] text-muted-foreground">Tick what your answer actually covered. Be strict.</p>
-                <CheckboxGroup checkedIndices={ticked}>
-                  {item.points.map((p, i) => (
-                    <CheckboxItem
-                      key={p}
-                      index={i}
-                      label={p}
-                      checked={ticked.has(i)}
-                      onToggle={() => setTicked((t) => { const n = new Set(t); if (n.has(i)) n.delete(i); else n.add(i); return n })}
-                    />
-                  ))}
-                </CheckboxGroup>
-              </div>
-              {confidentMiss && (
+              {conf === 2 && grade < 2 && (
                 <p className="rounded-xl border border-[var(--series-amber)]/50 bg-[var(--series-amber)]/10 p-3 text-[14px]">
-                  You were sure, and you missed part of it. Confident mistakes are the ones you can fix fastest: read the model answer once more, slowly.
+                  You were sure, and it wasn't fully right. Confident mistakes are the ones you can fix fastest: read the reasons above once more, slowly.
                 </p>
               )}
-              <div className="flex flex-wrap gap-2">
-                {GRADES.map(({ g, label }) => (
-                  <Button key={g} variant={g === suggested ? "primary" : "secondary"} onClick={() => onGraded(g, conf)}>
-                    {label}
-                  </Button>
-                ))}
+              <div className="flex flex-wrap items-center gap-3">
+                <span className={cn("text-[15px]", grade === 2 ? "text-[var(--series-green)]" : grade === 1 ? "text-[var(--series-amber)]" : "text-destructive")}>
+                  {grade === 2 ? "Got it." : grade === 1 ? "Partly. It comes back later this session." : "Missed. It comes back later this session."}
+                </span>
+                <Button className="ml-auto" variant="primary" onClick={() => onGraded(grade, conf)} trailingIcon={heroIcons["arrow-right"]}>Continue</Button>
               </div>
             </>
           )}

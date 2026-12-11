@@ -5,8 +5,20 @@ export type Recall = {
   q: string
   /** Model answer, shown after the attempt. */
   a: string
-  /** The ideas a complete answer covers; the learner ticks the ones they got. */
+  /** The ideas a complete answer covers. */
   points: string[]
+  /**
+   * The question as asked: 4–6 statements, graded automatically. One correct = single choice;
+   * several correct = "select all that apply". Wrong ones are plausible misconceptions.
+   */
+  options: Option[]
+}
+
+export type Option = {
+  t: string
+  ok: boolean
+  /** Why it's right or wrong; shown after answering. Required on wrong options. */
+  why?: string
 }
 
 export type SectionPractice = {

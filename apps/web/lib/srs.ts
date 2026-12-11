@@ -47,3 +47,13 @@ export function interleave<T>(items: T[], group: (t: T) => string): T[] {
   for (let i = 0; out.length < items.length; i++) for (const l of lists) if (l[i] !== undefined) out.push(l[i])
   return out
 }
+
+/** All right and nothing wrong = got it; for multi-answer, some right with at most one slip = partly; else missed. */
+export function gradeChoice(options: { ok: boolean }[], picked: Set<number>): Grade {
+  const right = options.filter((o) => o.ok).length
+  const hits = [...picked].filter((i) => options[i].ok).length
+  const slips = picked.size - hits
+  if (hits === right && slips === 0) return 2
+  if (right > 1 && hits > 0 && slips <= 1) return 1
+  return 0
+}
