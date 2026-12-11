@@ -1,0 +1,112 @@
+A rate limiter caps how many requests a client may send in a time window. Over the limit, the request is rejected (HTTP **429 Too Many Requests**). It exists for three reasons:
+
+- **Prevent abuse and DoS**, intentional or accidental (a buggy retry loop).
+- **Cut cost**, especially when each request calls a paid third-party API.
+- **Protect capacity** so one noisy client can't starve the others.
+
+## Requirements to pin down
+
+Client-side or server-side? Limit by IP, user ID, API key? How many rules? Distributed across many servers? Is it its own service or embedded? Should users be told they were throttled?
+
+A typical answer: server-side, accurate, low latency (it's on every request), low memory, distributed, clear errors, and **fail open**: if the limiter itself breaks, let traffic through rather than take the whole site down.
+
+## Where to put it
+
+- **In the client:** never trust it, clients can be forged.
+- **In each server:** simple, but counts aren't shared between servers.
+- **As middleware / API gateway:** the usual answer. Gateways already do auth, TLS, IP allow-lists and rate limiting.
+
+Use what you have. If your stack already has a gateway, put it there. Build your own only when you need custom algorithms or rules.
+
+## The algorithms
+
+### Token bucket
+
+A bucket holds up to **capacity** tokens. Tokens are added at a fixed **refill rate**. Each request takes one token; no token → rejected.
+
+- Two knobs: bucket size (allowed burst) and refill rate (long-run average).
+- Allows short bursts, which matches real traffic.
+- Used widely (Amazon, Stripe).
+
+<Fig n="4.1" title="Token bucket. Send a burst, then watch it refill.">
+  <TokenBucket />
+</Fig>
+
+### Leaky bucket
+
+Requests go into a FIFO queue processed at a fixed rate. Full queue → drop.
+
+- Smooth, constant outflow: good when the downstream needs a steady rate.
+- A burst fills the queue with old requests, so recent ones get dropped.
+
+### Fixed window counter
+
+Split time into windows (e.g. each minute). Count requests per window; over the limit → reject.
+
+- Simple and memory-cheap.
+- **Edge burst problem:** 100 requests at 0:59 and 100 at 1:00 = 200 in two seconds, all allowed.
+
+### Sliding window log
+
+Keep a timestamp for every request (e.g. a Redis sorted set). On each request, drop timestamps older than the window, count what's left.
+
+- Exact: the limit holds in any rolling window.
+- Memory-heavy: stores every timestamp, even rejected ones.
+
+### Sliding window counter
+
+Blend of the two: estimate the rolling count as
+`current window count + previous window count × overlap %`.
+
+- Smooths the edge burst, memory-cheap.
+- Approximate (assumes the previous window's requests were evenly spread). In practice it is very accurate.
+
+| Algorithm | Burst | Memory | Accuracy | Use when |
+|---|---|---|---|---|
+| Token bucket | Allows controlled bursts | Tiny | Good | Default for APIs |
+| Leaky bucket | Smooths to constant rate | Queue size | Good | Downstream needs steady rate |
+| Fixed window | Edge spikes up to 2× | Tiny | Weak at edges | Coarse limits, simplicity |
+| Sliding log | None | High | Exact | Low volume, strictness matters |
+| Sliding counter | Smoothed | Tiny | Very good | High volume, near-exact |
+
+## High-level design
+
+Counters live in an in-memory store (Redis): fast, with built-in expiry. For each request the middleware:
+
+1. Builds a key from the rule (e.g. `user:42:login`).
+2. Increments the counter (`INCR`) and sets an expiry on first use (`EXPIRE`).
+3. Over the limit → 429. Otherwise → forward to the API.
+
+Rules live in config files on disk, loaded into cache by workers. Example: "5 login attempts per minute per user".
+
+Return headers so clients can behave:
+
+- `X-Ratelimit-Remaining`: requests left in this window.
+- `X-Ratelimit-Limit`: the limit.
+- `X-Ratelimit-Retry-After`: seconds to wait when throttled.
+
+Rejected requests can be **dropped** or **queued** for later (e.g. orders you don't want to lose).
+
+## Distributed problems
+
+**Race condition.** Two servers read counter = 3, both write 4; it should be 5. Fixes: atomic increments, a Lua script in Redis that reads-and-updates in one step, or sorted-set operations. Avoid locks: they're slow.
+
+**Synchronization.** With several limiter instances, each must see the same counters. Sticky sessions are fragile; use a **central store** (Redis) shared by all.
+
+**Performance.** Run limiters close to users (edge locations), and accept **eventual consistency** for counters across regions.
+
+**Monitoring.** Watch rejection rates. Too many 429s means rules are too strict; a flash sale may need a temporary raise.
+
+<Tradeoff title="Central Redis counter"
+  gain={["All servers share one accurate view", "Atomic ops prevent double-counting", "TTL cleans up keys for free"]}
+  cost={["Extra network hop on every request", "Redis becomes a critical dependency: fail open if it's down", "Cross-region accuracy needs replication or local limits"]} />
+
+## Beyond HTTP
+
+- Rate limiting can happen at other layers: IP level (iptables, layer 3), connection limits.
+- **Client hygiene:** cache responses, don't send bursts, catch 429 and **retry with exponential backoff and jitter**.
+- **Hard vs soft limits:** hard never exceeds; soft allows brief overruns.
+
+<Work>
+Any job that calls a third-party API (an LLM, an email provider, a CRM) needs a client-side limiter plus backoff on 429. A token bucket per API key in Redis is usually 20 lines and saves you from cascading retries during an outage.
+</Work>

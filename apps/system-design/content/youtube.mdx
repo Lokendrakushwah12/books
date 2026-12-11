@@ -1,0 +1,107 @@
+A video platform does two things: **ingest** (upload and transcode) and **stream** (deliver to players). Both move huge bytes. The design is mostly about keeping those bytes off your own servers and keeping the **CDN bill** under control.
+
+## Requirements and numbers
+
+- Upload and watch videos; mobile, web, smart TV. 5 M DAU, 5 videos watched/user/day.
+- 10% of users upload 1 video/day, average 300 MB, max 1 GB.
+- Multiple resolutions, encryption, international users.
+- **Storage:** 5 M × 10% × 300 MB = **150 TB/day**.
+- **CDN cost:** 5 M × 5 videos × 0.3 GB × $0.02/GB ≈ **$150,000/day**.
+
+That last number is the design's main enemy.
+
+## High-level: lean on the cloud
+
+Don't build blob storage or a CDN; rent them. Three parts:
+
+- **Client:** phone, browser, TV.
+- **CDN:** stores and streams video. Playback comes from here.
+- **API servers:** everything else: feeds, upload URLs, metadata, auth.
+
+## Upload flow
+
+1. Client uploads the raw video to **original storage** (blob store, e.g. S3).
+2. **Transcoding servers** fetch it and encode it.
+3. Encoded files go to **transcoded storage**, then out to the **CDN**.
+4. A **completion queue** + handler updates the **metadata DB** and cache (status, URLs).
+5. In parallel, the client updates title, description and tags via API servers.
+
+### Pre-signed upload URLs
+
+The client asks the API for a **pre-signed URL**, then uploads straight to blob storage. Your API servers never touch the bytes, and access is scoped and time-limited.
+
+<Note>
+Never proxy large uploads through your application servers. Hand the client a short-lived signed URL and let it talk to the object store directly. Same for downloads.
+</Note>
+
+## Streaming flow
+
+Players don't download a whole file; they **stream** small chunks using a protocol:
+
+- **MPEG-DASH**, **Apple HLS**, Microsoft Smooth Streaming, Adobe HDS.
+
+Video streams from the **nearest CDN edge**, so latency stays low. Adaptive bitrate switches quality as bandwidth changes.
+
+## Transcoding
+
+Why encode at all?
+
+- Raw video is enormous (an hour of HD at 60 fps can be hundreds of GB).
+- Devices and browsers support different formats.
+- Serve high quality to fast connections, lower to slow ones; switch mid-stream.
+
+A video file has a **container** (`.mp4`, `.mov`, `.avi`) and **codecs** that compress it (H.264, VP9, HEVC).
+
+### A DAG of tasks
+
+Different creators want different processing (watermarks, thumbnails, custom resolutions). Model the job as a **directed acyclic graph** of tasks that can run in parallel (Facebook's approach):
+
+- Split into **video**, **audio** and **metadata** streams.
+- Video tasks: inspect quality, encode at each resolution and codec, generate thumbnails, add watermark.
+- Audio tasks: encode.
+- Merge into final outputs.
+
+### Transcoding architecture
+
+1. **Preprocessor:** splits video into **GOPs** (groups of pictures, a few seconds each) so chunks process independently; generates the DAG from config; caches segments for retry.
+2. **DAG scheduler:** splits the DAG into stages, puts tasks on the task queue.
+3. **Resource manager:** matches tasks to workers using a task queue, a worker queue, and a running queue.
+4. **Task workers:** run the actual encoding.
+5. **Temporary storage:** metadata in memory, video/audio in blob storage. Freed when done.
+6. **Encoded video:** the final output.
+
+## Optimizations
+
+**Speed:**
+
+- **Parallel chunked upload:** split by GOP on the client; upload in parallel; resume on failure.
+- **Upload centers close to users** (use the CDN's edge as upload point).
+- **Parallelism everywhere:** put **message queues between every stage** so download, encode, and upload run concurrently instead of in a fixed chain.
+
+**Safety:**
+
+- **Pre-signed URLs** so only authorized clients upload.
+- **Protect content:** DRM (FairPlay, Widevine, PlayReady), AES encryption, visible watermarks.
+
+**Cost:** video popularity is a long tail; a few videos get most views.
+
+- Serve **popular** videos from the CDN; serve the long tail from your own high-capacity storage.
+- Encode unpopular or short videos **on demand**, and fewer resolutions.
+- Some videos are only popular in some regions: don't push them worldwide.
+- Build your own CDN and partner with ISPs at huge scale (Netflix Open Connect).
+
+<Tradeoff title="CDN for everything vs popularity-tiered serving"
+  gain={["Tiered: big cost savings on the long tail", "Tiered: fewer encodes for videos nobody watches"]}
+  cost={["Tiered: slower start for rare videos", "Tiered: more moving parts to route traffic"]} />
+
+## Error handling
+
+- **Recoverable** (a transcode step fails): retry a few times, then return an error.
+- **Non-recoverable** (malformed video): stop and return an error.
+- Per component: upload error → retry; split error → let the server split if an old client can't; API server down → stateless, route to another; DB replica down → promote / swap.
+
+## Wrap-up extras
+
+- Scale the API tier (stateless) and the database (replication and sharding).
+- **Live streaming** has tighter latency needs, smaller chunks, different protocols.
+- **Takedowns** for copyright, illegal or abusive content.

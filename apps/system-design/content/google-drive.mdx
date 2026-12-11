@@ -1,0 +1,107 @@
+Store files in the cloud and keep them **in sync across devices**, with sharing and version history. Unlike a feed or chat, **losing or corrupting a file is unacceptable**, so reliability and consistency come first.
+
+## Requirements and numbers
+
+- Upload, download, sync across devices, see revisions, share, notify on edits/deletes/shares.
+- Files up to 10 GB. Encrypted at rest. Reliable, fast sync, low bandwidth, scalable, highly available.
+- 50 M signed-up users, 10 M DAU. 10 GB free each → **500 PB** allocated.
+- 2 uploads/user/day, 500 KB average → ~240 upload QPS, ~480 peak.
+
+## Start from one server
+
+A single web server, a database for metadata, and a directory on disk per user. Works until the disk fills. First moves:
+
+- Shard storage by user… then realise a disk failure loses data.
+- Move files to **object storage (S3)** with **cross-region replication**: durable, effectively infinite.
+- Add a load balancer, more web servers, and move the metadata DB off the box with replication and sharding.
+
+## Sync conflicts
+
+Two users edit the same file at the same time. Simplest strategy: **first version processed wins**; the later one gets a **conflict**, and the user sees both copies to merge or pick.
+
+## High-level design
+
+- **Block servers:** split files into **blocks** (~4 MB, as Dropbox does), compress and encrypt each, and upload to cloud storage. Each block has a hash ID.
+- **Cloud storage:** S3 holds blocks.
+- **Cold storage:** blocks not accessed for a long time move to cheaper tiers (Glacier).
+- **API servers:** auth, profiles, file metadata.
+- **Metadata DB:** users, files, blocks, versions.
+- **Metadata cache:** hot metadata.
+- **Notification service:** tells clients when a file changed elsewhere (long polling).
+- **Offline backup queue:** holds change info for offline clients until they reconnect.
+
+## Save bandwidth: blocks + delta sync
+
+1. **Delta sync:** when a file changes, only **changed blocks** are uploaded, not the whole file.
+2. **Compression** per block (gzip/bzip2 for text; specialised codecs for images and video).
+
+A 1 GB file with a one-line edit uploads ~4 MB, not 1 GB.
+
+<Note>
+Content-addressed blocks (ID = hash of the bytes) give you dedupe for free: identical blocks across files or accounts are stored once, and "did this change?" is a hash comparison.
+</Note>
+
+## Strong consistency for metadata
+
+Different clients must never see different versions of the same file's metadata. That rules out a cache that can serve stale data unless it's carefully managed:
+
+- Cache replicas and the primary must be consistent.
+- **Invalidate the cache on every DB write.**
+
+A relational DB with **ACID** transactions is the natural fit; NoSQL would need consistency built in the app.
+
+### Metadata schema (core)
+
+- **user** (id, name, …)
+- **device** (id, user, push id)
+- **workspace / namespace** (root directory of a user)
+- **file** (latest version info)
+- **file_version** (history, read-only rows)
+- **block** (hash, version, order within file)
+
+## Upload flow
+
+Two requests in parallel:
+
+1. **Add metadata:** client → API → metadata DB, status = "pending". Notify other clients a file is coming.
+2. **Upload content:** client → block servers → chunk, compress, encrypt → cloud storage. When done, storage triggers a callback; API marks status "uploaded" and notifies other clients.
+
+## Download flow
+
+1. Notification service tells client A that a file changed (or A asks after coming online).
+2. A fetches new metadata from API servers.
+3. A downloads only the **changed blocks** from block servers.
+4. A reconstructs the file locally.
+
+## Notification service
+
+- **Long polling** (Dropbox's choice) rather than WebSocket: communication is mostly server→client and infrequent; no need for bidirectional streams.
+- Clients keep a long-poll open; on change or timeout, they re-request and fetch.
+
+## Save storage
+
+- **Dedupe** identical blocks per account (same hash → store once).
+- **Smart version limits:** cap stored versions; weight recent ones higher.
+- **Cold storage** for inactive data.
+
+## Failure handling
+
+| Failure | Response |
+|---|---|
+| Load balancer | Secondary takes over (heartbeats) |
+| Block server | Other servers pick up pending jobs |
+| Cloud storage region | Fetch from another region (replicated) |
+| API server | Stateless; route elsewhere |
+| Metadata cache | Replicas; replace the failed node |
+| Metadata DB primary | Promote a replica |
+| Notification server | Clients reconnect to another (reconnect storm is slow; plan for it) |
+| Offline backup queue | Replicated; consumers resubscribe |
+
+## Alternatives worth naming
+
+- Upload **directly from the client to cloud storage** (skip block servers): faster, but chunking/encryption logic must live in every client (iOS, Android, web), and clients are less trustworthy.
+- Move **presence** out of the notification servers into its own service.
+
+<Work>
+Any time you handle large files: chunk, hash, upload chunks in parallel with resume, store metadata transactionally, and treat "upload finished" as a state transition confirmed by the storage callback, not by the client's word.
+</Work>

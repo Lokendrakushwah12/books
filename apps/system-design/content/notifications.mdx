@@ -1,0 +1,70 @@
+Send push notifications, SMS and email. The hard parts aren't sending a message; they're doing it **reliably** at volume, through third parties you don't control, without sending duplicates or spamming users.
+
+## Requirements and numbers
+
+- Channels: iOS push, Android push, SMS, email.
+- Soft real-time: a small delay under load is acceptable.
+- Triggered by services or scheduled jobs. Users can **opt out**.
+- Volume: 10 M push, 1 M SMS, 5 M email per day.
+
+## How each channel actually sends
+
+- **iOS:** your provider sends to **APNs** (Apple Push Notification service) with the device token and payload.
+- **Android:** via **FCM** (Firebase Cloud Messaging).
+- **SMS:** a third party (Twilio, Nexmo, etc.).
+- **Email:** your own mail servers, or a provider (SendGrid, Mailchimp) for better deliverability and analytics.
+
+Every channel is a third-party API with its own limits and outages.
+
+## Contact info gathering
+
+When a user installs the app or signs up, store their **device tokens**, phone and email. One user can have **many devices**: a `device` table keyed by user.
+
+## The naive design and its problems
+
+Services → one notification server → APNs / FCM / SMS / email.
+
+- **Single point of failure.**
+- **Hard to scale:** one box does DB lookups, rendering, and every vendor call.
+- **Performance:** slow vendor calls block everything.
+
+## The improved design
+
+1. **Services** call the notification API (authenticated, rate-limited).
+2. **Notification servers** validate input, fetch user settings and contact info (cached), render the template, and put the event on a **queue per channel**.
+3. **Workers** per channel pull from their queue and call the vendor.
+4. Results are logged; failures are retried.
+
+Separate queues mean an SMS vendor outage doesn't delay push notifications.
+
+<Tradeoff title="Queue per channel"
+  gain={["One vendor outage doesn't block the others", "Scale workers per channel independently", "Spikes buffer in the queue instead of failing"]}
+  cost={["Delivery is asynchronous", "Need retries, dedupe, and monitoring of queue depth"]} />
+
+## Reliability
+
+**Never lose a notification.** Persist each one in a **notification log** database before sending. Workers retry from there on failure.
+
+**Exactly-once is impossible in general.** Vendors and networks can cause duplicates. Reduce them with **dedupe**: give each event an ID; on arrival, if that ID was already sent, drop it.
+
+<Note>
+Distributed messaging gives you at-least-once delivery. "Exactly once" is at-least-once delivery plus an **idempotent** consumer that recognises repeats. This pattern shows up everywhere.
+</Note>
+
+## Other pieces
+
+- **Templates:** pre-formatted messages with parameters. Consistent and fast to build.
+- **Settings:** per user, per channel opt-in/out. Always check before sending.
+- **Rate limiting per user:** too many notifications and users turn them all off.
+- **Retry:** failed sends go back into the queue, with backoff. Persistent failure → alert.
+- **Security:** only authenticated clients (appKey/appSecret) may call the API.
+- **Monitor queue depth:** growing queues mean add workers.
+- **Event tracking:** open, click and engagement rates, fed to analytics.
+
+## Final flow
+
+Service → notification API (auth + rate limit) → notification server (settings, template, cache) → persist to log → channel queue → worker → vendor → track result → retry on failure.
+
+<Work>
+Any job that triggers side effects (emails, DMs, webhooks, payments) should follow this shape: write the intent to a durable table first, process from a queue, make the send idempotent with a key, retry with backoff, and alert on what's stuck.
+</Work>

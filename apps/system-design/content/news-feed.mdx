@@ -1,0 +1,86 @@
+A news feed is the constantly updating list of posts from people you follow. Two operations matter: **publishing** a post and **reading** your feed. The entire design is about when you do the work of joining "posts" with "who follows whom".
+
+## Requirements
+
+- Mobile and web. Users publish posts and see friends' posts.
+- Feed sorted in reverse chronological order (simplest).
+- Up to 5,000 friends per user. 10 M DAU. Posts can contain images and video.
+
+## APIs
+
+- `POST /v1/me/feed` with `content` and an `auth_token` → publish a post.
+- `GET /v1/me/feed` with `auth_token` → read your feed.
+
+## Two flows
+
+**Feed publishing:** write the post to cache + DB, then **fan out** a reference to friends' feeds.
+
+**Feed building (reading):** fetch the list of post IDs for my feed, then hydrate them into full posts.
+
+## Fan-out: the central decision
+
+### Fan-out on write (push)
+
+When you post, immediately write the post ID into each friend's precomputed feed cache.
+
+- Reading is instant: the feed is already built.
+- **Celebrity (hotkey) problem:** a user with 10 M followers creates 10 M writes per post.
+- Wasted work for inactive friends who never read.
+
+### Fan-out on read (pull)
+
+Build the feed when the user opens it: fetch recent posts from everyone they follow and merge.
+
+- No wasted work for inactive users. No hotkey problem.
+- Reads are slow: one feed load = many queries.
+
+### The answer: hybrid
+
+- **Push** for most users (fast reads, cheap because they have few followers).
+- **Pull** for celebrities: their posts are fetched at read time and merged in.
+
+Consistent hashing helps spread the hot keys.
+
+<Fig n="11.1" title="Push vs pull. Slide followers up to celebrity scale.">
+  <Fanout />
+</Fig>
+
+## Fan-out service, step by step
+
+1. Get friend IDs from the **graph database** (good for friend relationships and recommendations).
+2. Fetch friend settings from cache; filter out muted friends, privacy rules.
+3. Put (friend list, new post ID) on a **message queue**.
+4. **Fan-out workers** append `<post_id, user_id>` to each friend's feed in the **news feed cache**.
+
+The cache stores **IDs only**, not full posts, and keeps only the most recent N per user. Most users only scroll the latest content; old entries miss the cache and are loaded from the DB.
+
+## Reading the feed
+
+1. Request hits load balancer → web server → news feed service.
+2. Get the list of post IDs from the news feed cache.
+3. **Hydrate:** fetch post contents, user names, avatars from the post and user caches.
+4. Return the fully built feed as JSON. Media URLs point at the **CDN**.
+
+## Cache layers
+
+| Layer | Holds |
+|---|---|
+| News feed | Post IDs per user's feed |
+| Content | Post data; hot posts in a separate hot cache |
+| Social graph | Follower / following relationships |
+| Action | Whether a user liked, replied to, or shared a post |
+| Counters | Like, reply, follower counts |
+
+<Note>
+Split caches by **access pattern**, not by table. Counters change constantly and are tiny; posts are large and immutable. They deserve different eviction and different invalidation.
+</Note>
+
+## Wrap-up
+
+- Scaling the DB: vertical vs horizontal, SQL vs NoSQL, primary–replica, read replicas, consistency models, sharding.
+- Keep the web tier **stateless**, cache as much as possible, multiple data centers.
+- **Decouple with queues**, monitor QPS and feed-refresh latency.
+
+<Work>
+"Precompute on write vs compute on read" is the same decision as materialized views vs live queries, or denormalized counters vs `COUNT(*)`. Precompute when reads vastly outnumber writes and the fan-out is bounded; compute on read when it isn't.
+</Work>

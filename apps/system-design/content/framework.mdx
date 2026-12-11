@@ -1,0 +1,62 @@
+A design problem is underspecified on purpose. The job is not to produce the "right" architecture; it is to turn a vague goal into explicit requirements, then show a design that meets them and say honestly what it gives up. That is equally true for a design doc at work and a 45-minute interview.
+
+<Note>
+Designs fail far more often from solving the wrong problem than from picking the wrong database. The first step is the one people skip.
+</Note>
+
+## Step 1: Understand the problem and set scope (3–10 min)
+
+Don't jump to boxes. Ask:
+
+- **What exactly are we building?** Which features are in, which are out?
+- **Who uses it, how many?** DAU now, in 6 months, in 3 years.
+- **What scale?** Reads vs writes, data size, peak traffic.
+- **What existing systems** can we use (auth, queues, storage)?
+- **Non-functional needs:** latency target, consistency, availability, cost, compliance.
+
+Write the answers down as a short list of **functional** and **non-functional** requirements. Everything later is judged against this list.
+
+Example (news feed): mobile + web; users post and see friends' posts; feed sorted by time (reverse chronological); up to 5,000 friends; 10 M DAU; posts may contain media.
+
+## Step 2: High-level design and get buy-in (10–15 min)
+
+- Draw the **boxes**: clients, API, load balancer, services, cache, database, queue, CDN, blob store.
+- Define the **APIs** (endpoints, inputs, outputs).
+- Sketch the **data model** if it matters.
+- Walk through **one or two concrete use cases** end to end.
+- Do a **back-of-the-envelope** check that the boxes can carry the load.
+- Treat the other person as a teammate: propose, ask for feedback, adjust.
+
+## Step 3: Deep dive (10–25 min)
+
+Pick the two or three components that are hardest or riskiest and go deep. Which ones depends on the system:
+
+- URL shortener → the hash/ID scheme.
+- Chat → delivery, ordering, online presence.
+- Feed → fan-out strategy and caching.
+- Rate limiter → algorithm and distributed counting.
+
+Don't spend time on details that don't matter at this level (exact hashing library, framework choice).
+
+## Step 4: Wrap up (3–5 min)
+
+- **Bottlenecks and failure modes.** What breaks first at 10× load? What happens when X dies?
+- **Recap** the design and the tradeoffs you made.
+- **Operations:** metrics, alerts, logs, rollout plan.
+- **Next scale step:** what changes at the next order of magnitude.
+- **Improvements** you'd make with more time. There is always something.
+
+## Do and don't
+
+| Do | Don't |
+|---|---|
+| Ask clarifying questions, state assumptions | Assume requirements and start designing |
+| Communicate your thinking out loud | Go quiet for ten minutes |
+| Offer multiple approaches, pick one with a reason | Claim one perfect answer |
+| Design the critical pieces first | Get lost in one minor component |
+| Bounce ideas off the other person | Wait to be told the next step |
+| Name your tradeoffs | Hide the weak parts of the design |
+
+<Work>
+This is exactly the shape of a good design doc: Context and requirements → Proposed design (diagram + APIs + data model) → Detailed design of the hard parts → Alternatives considered → Risks, rollout, monitoring. Reviewers argue about requirements far less when you wrote them down first.
+</Work>

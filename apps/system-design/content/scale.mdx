@@ -1,0 +1,148 @@
+Start with one box. A single server runs the web app, the database and the cache. A request goes: user → DNS resolves your domain to an IP → HTTP to that IP → server returns HTML or JSON. That is the whole system, and for a surprising number of products it is enough.
+
+Everything in this chapter is a response to one of four pressures on that box:
+
+1. **It runs out of CPU or memory** (load).
+2. **It dies** (availability).
+3. **It is far from the user** (latency).
+4. **Its disk or write rate is full** (data size).
+
+Each move below fixes exactly one of these, and each one costs something.
+
+## 1. Split the database out
+
+First move: put the database on its own machine. Web tier and data tier now scale independently: web servers are cheap and disposable, the database is precious and stateful.
+
+### Which database?
+
+| | Relational (Postgres, MySQL) | Non-relational (Dynamo, Cassandra, Mongo, Redis) |
+|---|---|---|
+| Model | Tables, rows, joins, transactions | Key-value, document, wide-column, graph |
+| Good at | Correctness, ad-hoc queries, relationships | Huge scale, very low latency, flexible schema |
+| Pick when | Default choice. 40+ years of tooling | You need sub-ms latency, massive data, no joins, or unstructured data |
+
+<Note>
+Default to a relational database. Move off it only when you can name the specific limit you hit: write throughput, data size, or a latency number. "It might not scale" is not a limit.
+</Note>
+
+## 2. Vertical vs horizontal scaling
+
+**Vertical (scale up):** a bigger machine. Simple, no code change. But there is a hard ceiling, and one machine is still one point of failure.
+
+**Horizontal (scale out):** more machines. No ceiling and survives failures, but now you need something to spread traffic across them.
+
+<Tradeoff title="Scale up vs scale out"
+  gain={["Up: zero complexity, no distributed bugs", "Out: no ceiling, redundancy, cheap commodity boxes"]}
+  cost={["Up: hard ceiling, single point of failure, expensive top tier", "Out: load balancing, state management, network partitions"]} />
+
+## 3. Load balancer
+
+A load balancer sits in front of the web servers with one public IP. Servers sit on private IPs behind it. Now:
+
+- If server A dies, traffic goes to B.
+- If traffic grows, add server C to the pool.
+- Users never talk to servers directly, so you can swap them freely.
+
+## 4. Database replication
+
+Same idea for data. One **primary** takes all writes; several **replicas** copy from it and serve reads. Most apps read far more than they write, so this multiplies read capacity.
+
+- Replica dies → reads go to another replica (or temporarily the primary).
+- Primary dies → a replica is promoted. Its data may be slightly behind, so recovery scripts or a re-sync fill the gap.
+
+<Tradeoff title="Read replicas"
+  gain={["Read throughput scales with replica count", "Survives a database machine loss", "Replicas can live in other regions"]}
+  cost={["Replication lag: a read right after a write can be stale", "Writes still bottleneck on one primary", "Failover is the hardest moment in the system"]} />
+
+<Work>
+"I saved it but it's not showing" bugs are often replication lag. Fix with read-your-own-writes: route a user's reads to the primary for a few seconds after they write, or read from the primary for that one query.
+</Work>
+
+## 5. Cache
+
+A cache is fast memory (Redis, Memcached) holding results of expensive or frequent reads. The standard pattern is **cache-aside** (read-through by the app):
+
+1. Look in the cache. Hit → return.
+2. Miss → read the database, write the result to the cache, return.
+
+Rules for using one:
+
+- **Cache read-heavy, rarely-changing data.** Caches are volatile; never the only copy of anything important.
+- **Set an expiry (TTL).** Too short and you hammer the DB; too long and you serve stale data.
+- **Consistency is hard.** Updating the DB and the cache is not atomic. Most systems invalidate (delete the key) on write and accept a brief window of staleness.
+- **Avoid a single cache box.** It becomes a single point of failure. Run several, and over-provision memory.
+- **Eviction policy:** LRU (least recently used) is the default; LFU and FIFO exist for specific patterns.
+
+## 6. CDN
+
+A CDN is a network of servers near users that caches static files: images, JS, CSS, video. The first user in a region pulls from your origin; everyone after gets the nearby copy.
+
+- **Cost:** you pay per byte transferred. Don't put rarely-used assets there.
+- **TTL:** time-sensitive files need short TTLs or versioned URLs (`app.v42.js`).
+- **Fallback:** if the CDN fails, clients should fall back to the origin.
+- **Invalidation:** use the vendor API or, better, version the filename so you never need to.
+
+## 7. Stateless web tier
+
+To scale web servers freely, they must be **stateless**: no session data held in server memory. If user A's session lives only on server 1, every one of their requests must hit server 1 (sticky sessions), which makes adding or removing servers painful.
+
+Move session state to a shared store (Redis, a database, or a signed token). Now any server can serve any request, and autoscaling is trivial.
+
+<Note>
+Stateless servers are cattle, stateful ones are pets. Push state down into a few well-managed stores so everything above them can be killed and replaced without thought.
+</Note>
+
+## 8. Multiple data centers
+
+Users are routed by **GeoDNS** to the nearest data center. If one goes down, all traffic shifts to the others. The hard parts:
+
+- **Traffic redirection:** DNS that knows about health and geography.
+- **Data sync:** each region needs the data. Usually asynchronous multi-region replication, which means regions can briefly disagree.
+- **Testing and deploys:** every region must run the same version; automate it.
+
+## 9. Message queue
+
+A queue is a durable buffer between **producers** (who publish work) and **consumers** (who process it). The producer doesn't wait; the consumer works at its own pace.
+
+Example: a user uploads a photo. The web server puts "resize photo 123" on a queue and responds immediately. Workers pull jobs and resize. If the queue grows, add workers.
+
+<Tradeoff title="Queue between services"
+  gain={["Decoupling: either side can fail or deploy independently", "Absorbs spikes: the queue grows instead of requests failing", "Scale producers and consumers separately"]}
+  cost={["Work becomes asynchronous: no instant result", "Need retries, idempotency and dead-letter handling", "One more system to run and monitor"]} />
+
+## 10. Logging, metrics, automation
+
+Past a handful of servers, you cannot debug by SSH-ing in. You need:
+
+- **Logs** aggregated in one place.
+- **Metrics:** host-level (CPU, memory, disk), aggregate (DB tier, cache tier performance), business (DAU, revenue, retention).
+- **Automation:** CI on every commit, automated deploys, automated tests.
+
+## 11. Sharding the database
+
+Eventually the primary's write rate or disk fills up. **Sharding** splits rows across many databases by a **shard key**: e.g. `user_id % 4` picks one of four databases. Every shard has the same schema, different rows.
+
+Choosing the key is the whole game: it must spread data **evenly**, and most queries should touch only **one shard**.
+
+Problems sharding brings:
+
+- **Resharding:** a shard fills up or data is uneven. Moving data is painful; [consistent hashing](/ch/consistent-hashing) reduces it.
+- **Hotspot (celebrity) problem:** one key gets huge traffic (a celebrity's posts). Give hot keys their own shard, or split them further.
+- **Joins:** cross-shard joins are expensive. Denormalize so a query reads one table on one shard.
+
+<Work>
+Before sharding, exhaust the cheap options: indexes, read replicas, caching, archiving cold rows, a bigger box, partitioning within one database. Sharding is a one-way door that touches every query.
+</Work>
+
+## The checklist
+
+What a system looks like as it grows to millions of users:
+
+- Keep the web tier **stateless**.
+- Build **redundancy** at every tier.
+- **Cache** as much as you can.
+- Run **multiple data centers**.
+- Put static assets on a **CDN**.
+- **Shard** the data tier when one primary can't keep up.
+- Split tiers into **separate services** that scale on their own.
+- **Monitor** everything and **automate** deploys.

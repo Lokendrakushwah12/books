@@ -1,0 +1,74 @@
+| Term | Meaning |
+|---|---|
+| ACID | Atomicity, Consistency, Isolation, Durability: the guarantees of a database transaction. |
+| Anti-entropy | Background process that finds and repairs differences between replicas. |
+| API gateway | Front door service that handles auth, rate limiting, TLS, routing. |
+| At-least-once | Delivery that never loses a message but may duplicate it. |
+| Availability | Fraction of time a system answers requests successfully. |
+| Back pressure | Signalling upstream to slow down when a consumer can't keep up. |
+| Base 62 | Encoding numbers with 0-9, a-z, A-Z; used for short codes. |
+| Bloom filter | Compact structure answering "definitely not in set" or "maybe in set". |
+| Blob / object storage | Store for large immutable files (S3, GCS). |
+| CAP theorem | Under a partition, pick consistency or availability. |
+| Cache-aside | App checks cache, on miss reads DB and fills cache. |
+| CDN | Network of edge servers caching static content near users. |
+| Cold storage | Cheap, slow storage tier for rarely accessed data. |
+| Commit log / WAL | Append-only log written before data, for durability. |
+| Compaction | Merging and cleaning SSTables in an LSM tree. |
+| Consistent hashing | Mapping keys to a ring of servers so resizing moves few keys. |
+| Container (video) | File format wrapping encoded streams (.mp4, .mov). |
+| Codec | Algorithm that compresses / decompresses media (H.264, VP9). |
+| DAG | Directed acyclic graph; tasks with dependencies and no cycles. |
+| Dead-letter queue | Where messages go after repeated processing failures. |
+| Delta sync | Transferring only changed blocks of a file. |
+| Denormalization | Duplicating data to avoid joins on reads. |
+| DNS | Translates domain names to IP addresses. |
+| Eventual consistency | Replicas converge given time without new writes. |
+| Exponential backoff | Retry waits that double each attempt (add jitter). |
+| Failover | Switching to a standby when the primary fails. |
+| Fan-out | Delivering one event to many recipients (on write or on read). |
+| GeoDNS | DNS that answers based on the user's location. |
+| Gossip protocol | Nodes share membership info with random peers to detect failures. |
+| GOP | Group of pictures; independently decodable chunk of video. |
+| Heartbeat | Periodic "I'm alive" signal. |
+| Hinted handoff | Stand-in node holds writes for a down node, hands them back later. |
+| Horizontal scaling | Adding more machines. |
+| Hotspot / hot key | One key receiving disproportionate traffic. |
+| Idempotency | Doing an operation twice has the same effect as once. |
+| Leader / primary | The replica that accepts writes. |
+| Load balancer | Spreads traffic across servers, removes dead ones. |
+| Long polling | Client request held open until server has data or timeout. |
+| LRU | Least recently used: evict what was touched longest ago. |
+| LSM tree | Write-optimized storage: memtable + sorted immutable files. |
+| Memtable | In-memory sorted buffer of recent writes. |
+| Merkle tree | Hash tree for finding differing data with little transfer. |
+| Message queue | Durable buffer between producers and consumers. |
+| Metadata | Data about data: names, sizes, owners, versions. |
+| Multi-master | Several nodes accept writes; needs conflict handling. |
+| N+1 query | One query for a list, then one per item: N extra round trips. |
+| Partition (network) | Nodes can't reach each other. |
+| Partition / shard | Subset of data stored on one node. |
+| Pre-signed URL | Time-limited URL granting direct access to an object. |
+| QPS | Queries (requests) per second. |
+| Quorum | Minimum replicas (W, R) that must agree on a write or read. |
+| Rate limiter | Caps requests per client per time window. |
+| Replication lag | Delay before a replica reflects the primary's writes. |
+| Read replica | Copy of the DB that serves reads. |
+| Resharding | Moving data when shards are added or rebalanced. |
+| Service discovery | Finding which server/instance to talk to (ZooKeeper, Consul). |
+| Sharding | Splitting data across databases by a key. |
+| Sliding window | Rate-limit window that rolls with time instead of fixed buckets. |
+| SLA / SLO | Promised (SLA) and targeted (SLO) service levels. |
+| Sloppy quorum | Using the first healthy nodes instead of fixed replicas. |
+| Snowflake | 64-bit time-ordered distributed ID scheme. |
+| SPOF | Single point of failure. |
+| SSTable | Sorted string table: immutable sorted file on disk. |
+| Stateless server | Keeps no per-user data in memory between requests. |
+| Sticky session | Load balancer pins a user to one server. |
+| Token bucket | Rate limiter with burst capacity and steady refill. |
+| Trie | Prefix tree; each node one more character. |
+| TTL | Time to live: when a cached value expires. |
+| Vector clock | Per-node counters to detect concurrent conflicting writes. |
+| Vertical scaling | Using a bigger machine. |
+| Virtual node | One of many ring positions owned by a physical server. |
+| WebSocket | Persistent, bidirectional connection over HTTP upgrade. |

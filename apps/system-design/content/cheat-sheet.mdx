@@ -1,0 +1,99 @@
+The whole book on one page. Come back to this before a design review.
+
+## The five things you trade
+
+**Latency · Throughput · Consistency · Availability · Cost (money + complexity).** Every pattern below buys one by spending another.
+
+## Numbers
+
+| Thing | Number |
+|---|---|
+| Seconds per day | 86,400 ≈ 10⁵ |
+| 1 M requests/day | ≈ 12 QPS |
+| 1 B requests/day | ≈ 12,000 QPS |
+| Peak vs average | ≈ 2× (more for spiky products) |
+| Memory read | ~100 ns |
+| Same-DC round trip | ~0.5 ms |
+| SSD random read | ~0.1 ms |
+| Disk seek (HDD) | ~10 ms |
+| Cross-continent round trip | ~150 ms |
+| 99.9% uptime | 8.8 h down/year |
+| 99.99% uptime | 53 min down/year |
+| Base-62, 7 chars | 3.5 trillion codes |
+| Snowflake 41-bit ms | ~69 years |
+| Typical UI budget | 100 ms feels instant |
+
+## Patterns and what they cost
+
+| Pattern | Buys | Costs |
+|---|---|---|
+| Load balancer | Scale-out, failover | Extra hop, must be redundant itself |
+| Stateless web tier | Free autoscaling | State must live in a store |
+| Read replicas | Read throughput, HA | Replication lag (stale reads) |
+| Cache (cache-aside + TTL) | Latency, DB load | Staleness, invalidation bugs, cold start |
+| CDN | Latency for static bytes | Per-byte cost, invalidation |
+| Message queue | Decoupling, spike absorption | Async, retries, idempotency needed |
+| Sharding | Write throughput, data size | Cross-shard joins, resharding, hotspots |
+| Consistent hashing | Minimal movement on resize | Ring metadata, needs virtual nodes |
+| Replication across DCs | Survives region loss | Lag, conflict handling, cost |
+| Quorum W+R>N | Strong reads | Latency, fewer tolerated failures |
+| Eventual consistency | Availability, speed | Clients see stale or conflicting data |
+| Denormalization | Fast reads | Duplicate data, harder writes |
+| Fan-out on write | Instant reads | Write amplification, hot keys |
+| Fan-out on read | Cheap writes | Slow reads |
+| Precompute (trie top-k, feeds) | O(1) reads | Memory, rebuild time, staleness |
+| Pre-signed URLs | App servers skip big bytes | URL lifetime management |
+| Bloom filter | Cheap "definitely not present" check | False positives, no delete |
+| WebSocket | Real-time bidirectional | Stateful servers, connection mgmt |
+| Long polling / SSE | Server push over HTTP | Held connections, one-way (SSE) |
+| Rate limiter (token bucket) | Protects capacity | Some legit traffic rejected |
+
+## CAP in one line
+
+During a network partition, choose **consistency** (reject requests) or **availability** (answer with possibly stale data). The rest of the time, choose **latency vs consistency**.
+
+## SQL vs NoSQL
+
+Default to SQL. Go NoSQL when you can name it: massive write volume, sub-ms key lookups, data that is genuinely schemaless, or no need for joins and transactions.
+
+## Delivery semantics
+
+- **At-most-once:** may lose. Fire and forget.
+- **At-least-once:** may duplicate. The normal case with queues and retries.
+- **Exactly-once (effectively):** at-least-once + **idempotent consumer** keyed by an event ID.
+
+## ID choices
+
+| Need | Use |
+|---|---|
+| Single DB, internal | Auto-increment bigint |
+| Generated anywhere, no ordering | UUIDv4 |
+| Generated anywhere, time-ordered, 128-bit OK | UUIDv7 / ULID |
+| 64-bit, time-ordered, distributed | Snowflake |
+| Public, unguessable | Random token, separate from internal ID |
+
+## Rate-limiting algorithms
+
+Token bucket (default, allows bursts) · Leaky bucket (constant outflow) · Fixed window (simple, edge spikes) · Sliding log (exact, memory-heavy) · Sliding counter (near-exact, cheap).
+
+## The design recipe
+
+1. **Requirements:** functional, non-functional, scale. Write them down.
+2. **Estimate:** QPS, storage, bandwidth. Order of magnitude only.
+3. **API + data model.**
+4. **High-level boxes**, walk one request end to end.
+5. **Deep dive** the 2–3 hardest parts.
+6. **Failure modes** (what dies, what happens), **bottlenecks** (what breaks at 10×), **monitoring**.
+7. **Tradeoffs**, stated plainly.
+
+## Day-to-day reflexes
+
+- Measure before adding a cache, queue or shard. Most "scale problems" are a missing index or an N+1.
+- Every external call gets a **timeout**, **retry with exponential backoff + jitter**, and a **limit**.
+- Every side effect gets an **idempotency key**.
+- Writes that matter go to a **durable log/table first**, then get processed.
+- Big bytes never go through app servers: **pre-signed URLs**.
+- Make servers **stateless**; push state into a few managed stores.
+- Paginate every list endpoint (cursor > offset for big tables).
+- Prefer **boring technology** you can operate at 3 a.m.
+- Design for the next **10×**, not the next 1000×.
