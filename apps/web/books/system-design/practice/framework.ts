@@ -3,7 +3,14 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "step-1-understand-the-problem-and-set-scope-3-10": {
-      attempt: "You are asked to \"design a news feed\" and nothing more. Before drawing anything, what questions would you ask, and why do they matter more than picking a database?",
+      attempt: "You are asked to \"design a news feed\" and nothing more. Which should you pin down before drawing anything? (select all that apply)",
+      attemptOptions: [
+        { t: "Which features are in scope and which are out", ok: true, why: "Without this you may design something nobody asked for." },
+        { t: "How many users there are now and later, and the read/write mix", ok: true, why: "Scale decides which designs are even workable." },
+        { t: "Targets for latency, consistency and availability", ok: true, why: "These non-functional needs drive most of the tradeoffs." },
+        { t: "Which database you will use", ok: false, why: "The technology should follow the requirements, not come before them." },
+        { t: "Which programming language the services will use", ok: false, why: "That rarely changes the architecture and can be decided later." },
+      ],
       recall: [
         {
           id: "fw.scope-questions",
@@ -33,7 +40,13 @@ export default {
       ],
     },
     "step-2-high-level-design-and-get-buy-in-10-15-mi": {
-      attempt: "Requirements are agreed. What would you put on the whiteboard first, and how would you check that your sketch can actually carry the load?",
+      attempt: "Requirements are agreed. What should go on the whiteboard first?",
+      attemptOptions: [
+        { t: "The main boxes and APIs, a use case traced through them, and a rough load check", ok: true, why: "This shows the whole shape and that it can carry the load before any detail." },
+        { t: "A detailed schema and indexes for every table", ok: false, why: "That depth belongs in the deep dive, and only for the parts that matter." },
+        { t: "The hardest component, worked out in full", ok: false, why: "Going deep before the shape is agreed risks polishing the wrong design." },
+        { t: "A polished final design, presented without interruptions", ok: false, why: "Asking for feedback as you go catches misunderstandings while they're cheap." },
+      ],
       recall: [
         {
           id: "fw.high-level",
@@ -64,7 +77,13 @@ export default {
       ],
     },
     "step-3-deep-dive-10-25-min": {
-      attempt: "Your high-level design for a chat app is done and you have limited time left. How would you decide which parts to go deep on?",
+      attempt: "Your high-level design for a chat app is done and time is short. How should you choose what to go deep on?",
+      attemptOptions: [
+        { t: "Pick the hardest or riskiest parts for this system, like delivery, ordering and presence", ok: true, why: "Those are where the design succeeds or fails." },
+        { t: "Pick the component you know best so you sound confident", ok: false, why: "Comfort isn't the same as importance; the risky parts get skipped." },
+        { t: "Cover every component equally", ok: false, why: "Time runs out before any part gets real depth." },
+        { t: "Settle the framework and library choices", ok: false, why: "Those details rarely matter at this level." },
+      ],
       recall: [
         {
           id: "fw.deep-dive",
@@ -82,7 +101,14 @@ export default {
       ],
     },
     "step-4-wrap-up-3-5-min": {
-      attempt: "You have five minutes left after presenting your design. What would you use them for so the reviewer trusts the design more?",
+      attempt: "You have five minutes left after presenting your design. Which uses of that time make the reviewer trust the design more? (select all that apply)",
+      attemptOptions: [
+        { t: "Name the bottlenecks and what breaks first at ten times the load", ok: true, why: "Showing you know the limits makes the rest more believable." },
+        { t: "Recap the design and the tradeoffs you made", ok: true, why: "It ties choices back to the requirements." },
+        { t: "Describe the metrics, alerts and rollout plan", ok: true, why: "It shows you've thought about running it, not just drawing it." },
+        { t: "Insist the design has no real weaknesses", ok: false, why: "Every design has some; hiding them costs trust." },
+        { t: "Add a new feature nobody asked for", ok: false, why: "It spends the time on scope rather than on confidence in what you built." },
+      ],
       recall: [
         {
           id: "fw.wrap-up",
@@ -100,7 +126,13 @@ export default {
       ],
     },
     "do-and-don-t": {
-      attempt: "Think of the worst design review you can imagine. What did the presenter do wrong, and what would the opposite behaviours be?",
+      attempt: "Which behaviours make a design review go well? (select all that apply)",
+      attemptOptions: [
+        { t: "Thinking out loud as you work", ok: true, why: "The reviewer can follow and correct your reasoning." },
+        { t: "Offering a few approaches and picking one with a reason", ok: true, why: "It shows judgment rather than a memorized answer." },
+        { t: "Presenting one perfect answer with no alternatives", ok: false, why: "Real problems have tradeoffs; claiming perfection hides them." },
+        { t: "Keeping weak parts quiet so the design looks strong", ok: false, why: "Reviewers find them anyway and trust you less for it." },
+      ],
       recall: [
         {
           id: "fw.do-dont",

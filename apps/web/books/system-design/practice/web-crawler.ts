@@ -3,7 +3,14 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements-and-numbers": {
-      attempt: "You must crawl 1 billion HTML pages a month and keep them for 5 years. Estimate pages per second and total storage, and list what about the real web will make this harder than the one-line algorithm suggests.",
+      attempt: "You must crawl 1 billion HTML pages a month and keep them for 5 years. Which statements about this job hold up? (select all that apply)",
+      attemptOptions: [
+        { t: "It averages roughly 400 pages a second, with peaks near double that", ok: true, why: "A billion pages over 30 days of 86,400 seconds is about 400 a second." },
+        { t: "Storage reaches tens of petabytes over five years", ok: true, why: "At about 500 KB a page that is 500 TB a month, or roughly 30 PB in five years." },
+        { t: "The hard part is the fetch, parse and repeat loop itself", ok: false, why: "The loop is trivial; the web's size, hostility, politeness and constant change make it hard." },
+        { t: "A few hundred terabytes of disk will hold all five years", ok: false, why: "One month alone is about 500 TB, so five years is closer to 30 PB." },
+        { t: "Sites want to be indexed, so you can fetch as fast as bandwidth allows", ok: false, why: "Hammering a site overloads it; a crawler has to be polite." },
+      ],
       recall: [
         {
           id: "wc.estimates",
@@ -34,7 +41,13 @@ export default {
       ],
     },
     "the-components": {
-      attempt: "Starting from a list of seed URLs, sketch every step a page goes through from being queued to its links being queued in turn. Where would you check for repeats?",
+      attempt: "Seed URLs feed a loop that fetches pages, parses them and queues their links. Where is the cheapest place to stop the crawler from fetching the same URL twice?",
+      attemptOptions: [
+        { t: "Check each extracted link against a set of seen URLs before it is queued", ok: true, why: "A Bloom filter or hash set catches repeats before any download happens." },
+        { t: "Compare each downloaded page's full text with every stored page", ok: false, why: "That only works after paying for the download, and comparing full text is far too slow." },
+        { t: "Let the downloader skip any URL it fetched within the last hour", ok: false, why: "Older repeats still get fetched again, so loops and repeated work remain." },
+        { t: "Run a nightly batch job that removes duplicates from the queue", ok: false, why: "Repeats are downloaded all day before the batch ever runs." },
+      ],
       recall: [
         {
           id: "wc.loop",
@@ -79,7 +92,13 @@ export default {
       ],
     },
     "bfs-not-dfs": {
-      attempt: "You traverse the web as a graph with a simple first-in, first-out queue. What happens to a site whose homepage links to 500 of its own pages, and what about important pages versus junk?",
+      attempt: "You crawl the web as a graph using one plain first-in, first-out queue. What goes wrong? (select all that apply)",
+      attemptOptions: [
+        { t: "A page's many links to its own site are queued together, so that host gets hit in bursts", ok: true, why: "Most links on a page point to the same host, and FIFO fetches them back to back." },
+        { t: "A random forum post is treated as just as urgent as a major news homepage", ok: true, why: "A FIFO queue has no notion of priority." },
+        { t: "The crawl dives endlessly deep into one site before seeing any others", ok: false, why: "That is the depth-first problem; a FIFO queue goes level by level." },
+        { t: "The queue starts dropping URLs once it grows very large", ok: false, why: "FIFO doesn't drop anything; its problems are order and politeness." },
+      ],
       recall: [
         {
           id: "wc.bfs-problems",
@@ -97,7 +116,13 @@ export default {
       ],
     },
     "url-frontier": {
-      attempt: "Design a queue of URLs that downloads important pages first, but never hits any single website more than once every few seconds. What structure would you use?",
+      attempt: "You want important pages fetched first, but no single website hit more than once every few seconds. Which structure fits best?",
+      attemptOptions: [
+        { t: "Priority queues feeding per-host queues, each drained by one worker with a pause", ok: true, why: "Front queues handle priority and back queues, one per host, enforce politeness." },
+        { t: "One global priority queue sorted by page importance across the web", ok: false, why: "Important pages cluster on a few hosts, so those hosts still get hammered." },
+        { t: "One shared queue with a fixed sleep between every single download", ok: false, why: "That is polite but slows the whole crawl to one page at a time." },
+        { t: "Shuffle the entire queue at random before each round of fetches", ok: false, why: "It spreads hosts somewhat but ignores priority and guarantees no delay per host." },
+      ],
       recall: [
         {
           id: "wc.politeness",
@@ -142,7 +167,14 @@ export default {
       ],
     },
     "downloader": {
-      attempt: "Your downloader threads keep stalling. Name every reason a fetch could be slow or blocked and what you'd do about each.",
+      attempt: "Your downloader threads keep stalling. Which fixes would actually help? (select all that apply)",
+      attemptOptions: [
+        { t: "Cache DNS lookups locally instead of resolving every URL fresh", ok: true, why: "DNS lookups are often slow and synchronous, so a cache removes a common stall." },
+        { t: "Set short timeouts so one slow server can't hold a thread", ok: true, why: "A hung response otherwise blocks that thread indefinitely." },
+        { t: "Place crawl servers close to the hosts they fetch from", ok: true, why: "Shorter network distance means faster downloads." },
+        { t: "Skip robots.txt so you never wait on a site's crawler rules", ok: false, why: "It is fetched once and cached per host; ignoring it is impolite and gets you blocked." },
+        { t: "Raise timeouts so slow pages finish instead of being retried", ok: false, why: "Longer timeouts let slow servers tie up threads even longer." },
+      ],
       recall: [
         {
           id: "wc.downloader-speed",
@@ -174,7 +206,13 @@ export default {
       ],
     },
     "robustness": {
-      attempt: "A crawler that has been running for three weeks crashes. What would you have needed to build so that it picks up where it left off, and so that one bad page can't crash it in the first place?",
+      attempt: "A crawler three weeks into its run crashes. What lets it continue instead of starting over?",
+      attemptOptions: [
+        { t: "Periodically saving crawl state, like the queue and seen URLs, to durable storage", ok: true, why: "On restart it loads the saved state and resumes where it stopped." },
+        { t: "Keeping everything in memory for speed and replaying from the seed URLs", ok: false, why: "Memory is lost in the crash, so three weeks of work is redone." },
+        { t: "Running a second crawler that fetches the same URLs in parallel", ok: false, why: "It doubles load on every site, and both still lose progress when they crash." },
+        { t: "Wrapping the process in a script that restarts it automatically", ok: false, why: "Without saved state the restarted crawler begins from zero." },
+      ],
       recall: [
         {
           id: "wc.robust",
@@ -193,7 +231,13 @@ export default {
       ],
     },
     "problematic-content": {
-      attempt: "A site generates links like /foo/bar/foo/bar/foo/... forever. How would your crawler notice and escape, and what other junk would you want to filter out?",
+      attempt: "A site generates links like /foo/bar/foo/bar/... forever. What is the simplest way to escape it?",
+      attemptOptions: [
+        { t: "Cap the URL length and keep a blacklist of known trap sites", ok: true, why: "Trap URLs keep growing, so a length limit stops them, and known traps get listed." },
+        { t: "Rely on the seen-URL check, since the crawler never fetches a repeat", ok: false, why: "Every trap URL is new, so it never counts as a repeat." },
+        { t: "Switch that site from breadth-first to depth-first traversal", ok: false, why: "Depth-first would follow the endless path even more eagerly." },
+        { t: "Lower the crawl rate for that host until the links run out", ok: false, why: "The links never run out; a slower crawl is still stuck forever." },
+      ],
       recall: [
         {
           id: "wc.traps",
@@ -212,7 +256,13 @@ export default {
       ],
     },
     "wrap-up-extras": {
-      attempt: "More and more sites build their links with JavaScript after the page loads. What does your crawler miss, and what else would you add to improve quality and cost?",
+      attempt: "More sites build their links with JavaScript after the page loads, and storage keeps growing. Which additions help? (select all that apply)",
+      attemptOptions: [
+        { t: "Render pages on the server side before extracting links", ok: true, why: "Running the scripts produces the links that plain HTML doesn't contain." },
+        { t: "Filter out low-quality pages before storing them", ok: true, why: "Junk pages cost storage without adding value." },
+        { t: "Parse the raw HTML more carefully to find the hidden links", ok: false, why: "Those links don't exist in the raw HTML until the scripts run." },
+        { t: "Keep every version of every page in case it proves useful", ok: false, why: "That multiplies an already huge storage bill." },
+      ],
       recall: [
         {
           id: "wc.js-pages",

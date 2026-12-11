@@ -19,7 +19,8 @@ section, contents menu, progress strip, interactive figures.
 4. **Write the practice** (the site is a learning loop, not a reader; see `/method`). For each
 chapter add `books/<book>/practice/<chapter>.ts` (schema in `books/practice-types.ts`, example
 `books/system-design/practice/rate-limiter.ts`) and list it in `practice/index.ts`. Every section gets
-an `attempt` (asked before the section unlocks) and 1–3 `recall` cards: why/how/when questions with a
+an `attempt` with 4–5 `attemptOptions` (a guess picked before the section unlocks, graded with reasons
+after reading) and 1–3 `recall` cards: why/how/when questions with a
 model answer, key points and 4–6 auto-graded `options` (one right = pick one; several = select all,
 ending the question with " (select all that apply)"). Wrong options are plausible misconceptions, each
 with a `why`. No definition questions. Card `id`s are permanent: review

@@ -17,7 +17,7 @@ export type RecallItem = { id: string; q: string; a: string; points: string[]; o
 const CONF = ["Guessing", "Unsure", "Sure"] as const
 
 /** Stable per-card shuffle, so the right answer isn't always first and doesn't move between visits. */
-function shuffled<T>(xs: T[], seed: string): T[] {
+export function shuffled<T>(xs: T[], seed: string): T[] {
   let h = 2166136261
   for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
   const out = [...xs]
@@ -36,15 +36,12 @@ export function RecallCard({ item, onGraded, retry }: {
   retry?: boolean
 }) {
   const options = useMemo(() => shuffled(item.options, item.id), [item])
-  const multi = options.filter((o) => o.ok).length > 1
+  const multi = isMulti(options)
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [conf, setConf] = useState<Confidence>(1)
   const [revealed, setRevealed] = useState(false)
   const grade = gradeChoice(options, picked)
-  const toggle = (i: number) => setPicked((p) => {
-    if (!multi) return new Set([i])
-    const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n
-  })
+  const toggle = (i: number) => setPicked((p) => togglePick(p, i, multi))
 
   return (
     <CardGroup border="outlined" fluidHover={false} className="bg-background">
@@ -61,15 +58,7 @@ export function RecallCard({ item, onGraded, retry }: {
         <CardContent className="grid gap-3 pb-4">
           {!revealed ? (
             <>
-              {multi ? (
-                <CheckboxGroup checkedIndices={picked}>
-                  {options.map((o, i) => <CheckboxItem key={o.t} index={i} label={o.t} checked={picked.has(i)} onToggle={() => toggle(i)} />)}
-                </CheckboxGroup>
-              ) : (
-                <RadioGroup selectedIndex={[...picked][0] ?? -1}>
-                  {options.map((o, i) => <RadioItem key={o.t} index={i} label={o.t} selected={picked.has(i)} onSelect={() => toggle(i)} />)}
-                </RadioGroup>
-              )}
+              <ChoicePicker options={options} picked={picked} onToggle={toggle} />
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-[13px] text-muted-foreground">How sure are you?</span>
                 <Tabs selectedIndex={conf} onSelect={(i) => setConf(i as Confidence)} size="compact">
@@ -82,30 +71,7 @@ export function RecallCard({ item, onGraded, retry }: {
             </>
           ) : (
             <>
-              <ul className="grid gap-1.5">
-                {options.map((o, i) => {
-                  const mine = picked.has(i)
-                  const tone = o.ok ? (mine ? "right" : "missed") : mine ? "wrong" : "fine"
-                  return (
-                    <li key={o.t} className={cn(
-                      "grid grid-cols-[20px_minmax(0,1fr)] gap-2 rounded-xl px-3 py-2 text-[15px] leading-[1.5]",
-                      tone === "right" && "bg-[var(--series-green)]/12",
-                      tone === "missed" && "bg-[var(--series-amber)]/12",
-                      tone === "wrong" && "bg-destructive/12",
-                      tone === "fine" && "text-muted-foreground",
-                    )}>
-                      <span className={cn("font-mono", tone === "right" && "text-[var(--series-green)]", tone === "missed" && "text-[var(--series-amber)]", tone === "wrong" && "text-destructive")}>
-                        {tone === "right" ? "✓" : tone === "missed" ? "+" : tone === "wrong" ? "✗" : "·"}
-                      </span>
-                      <span>
-                        {o.t}
-                        {tone === "missed" && <span className="block text-[13px] text-[var(--series-amber)]">You missed this one.</span>}
-                        {o.why && (tone !== "fine" || !o.ok) && <span className="block text-[13px] text-muted-foreground">{o.why}</span>}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
+              <ChoiceResults options={options} picked={picked} />
               <div className="rounded-xl bg-muted/60 p-3.5 text-[15px] leading-[1.6]">
                 <p className="mb-1 text-[12px] text-muted-foreground">In one breath</p>
                 {item.a}
@@ -126,6 +92,55 @@ export function RecallCard({ item, onGraded, retry }: {
         </CardContent>
       </Card>
     </CardGroup>
+  )
+}
+
+export const isMulti = (options: Option[]) => options.filter((o) => o.ok).length > 1
+
+export function togglePick(p: Set<number>, i: number, multi: boolean) {
+  if (!multi) return new Set([i])
+  const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n
+}
+
+export function ChoicePicker({ options, picked, onToggle }: { options: Option[]; picked: Set<number>; onToggle: (i: number) => void }) {
+  return isMulti(options) ? (
+    <CheckboxGroup checkedIndices={picked}>
+      {options.map((o, i) => <CheckboxItem key={o.t} index={i} label={o.t} checked={picked.has(i)} onToggle={() => onToggle(i)} />)}
+    </CheckboxGroup>
+  ) : (
+    <RadioGroup selectedIndex={[...picked][0] ?? -1}>
+      {options.map((o, i) => <RadioItem key={o.t} index={i} label={o.t} selected={picked.has(i)} onSelect={() => onToggle(i)} />)}
+    </RadioGroup>
+  )
+}
+
+/** Every option marked right / missed / wrong / fine, with its reason. */
+export function ChoiceResults({ options, picked }: { options: Option[]; picked: Set<number> }) {
+  return (
+    <ul className="grid gap-1.5">
+      {options.map((o, i) => {
+        const mine = picked.has(i)
+        const tone = o.ok ? (mine ? "right" : "missed") : mine ? "wrong" : "fine"
+        return (
+          <li key={o.t} className={cn(
+            "grid grid-cols-[20px_minmax(0,1fr)] gap-2 rounded-xl px-3 py-2 text-[15px] leading-[1.5]",
+            tone === "right" && "bg-[var(--series-green)]/12",
+            tone === "missed" && "bg-[var(--series-amber)]/12",
+            tone === "wrong" && "bg-destructive/12",
+            tone === "fine" && "text-muted-foreground",
+          )}>
+            <span className={cn("font-mono", tone === "right" && "text-[var(--series-green)]", tone === "missed" && "text-[var(--series-amber)]", tone === "wrong" && "text-destructive")}>
+              {tone === "right" ? "✓" : tone === "missed" ? "+" : tone === "wrong" ? "✗" : "·"}
+            </span>
+            <span>
+              {o.t}
+              {tone === "missed" && <span className="block text-[13px] text-[var(--series-amber)]">You missed this one.</span>}
+              {o.why && (tone !== "fine" || !o.ok) && <span className="block text-[13px] text-muted-foreground">{o.why}</span>}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

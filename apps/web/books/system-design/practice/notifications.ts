@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements-and-numbers": {
-      attempt: "You need to send 10 million push notifications, 1 million texts and 5 million emails a day. Before reading: which part of that do you expect to be hard, and is it actually the sending?",
+      attempt: "You must send 10 million pushes, 1 million texts and 5 million emails a day. What is the hard part?",
+      attemptOptions: [
+        { t: "Delivering reliably through vendors you don't control, without duplicates or spam", ok: true, why: "Sending one message is easy; reliability, dedupe and not annoying users are not." },
+        { t: "Raw throughput, since about 200 sends a second overwhelms any server", ok: false, why: "Around 185 sends a second is modest volume for a handful of workers." },
+        { t: "Writing the code that formats each message for each channel", ok: false, why: "Templates make formatting quick and routine." },
+        { t: "Guaranteeing that every message arrives within milliseconds", ok: false, why: "Soft real time is fine; a small delay under load is acceptable." },
+      ],
       recall: [
         {
           id: "nt.hard-part",
@@ -34,7 +40,14 @@ export default {
       ],
     },
     "how-each-channel-actually-sends": {
-      attempt: "Your app must reach iPhones, Android phones, phone numbers and inboxes. Who actually delivers each of those, and what does that mean for how much control you have?",
+      attempt: "Your app must reach iPhones, Android phones, phone numbers and inboxes. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "iPhone pushes go through Apple's push service, not straight from your server", ok: true, why: "Your provider hands the device token and payload to APNs." },
+        { t: "Android pushes go through Firebase Cloud Messaging", ok: true, why: "FCM is the delivery path for Android." },
+        { t: "Every channel is a third-party API with its own limits and outages", ok: true, why: "Even email usually goes through a provider for deliverability." },
+        { t: "Your server can hold a direct connection to each phone to deliver pushes", ok: false, why: "Phones receive pushes from the platform services, not from your servers." },
+        { t: "Texts can go out from your own servers without any vendor", ok: false, why: "SMS needs a carrier-connected vendor such as Twilio." },
+      ],
       recall: [
         {
           id: "nt.channels",
@@ -52,7 +65,13 @@ export default {
       ],
     },
     "contact-info-gathering": {
-      attempt: "A user installs your app on a phone and a tablet. What do you need to store at install or signup so you can reach them later, and how would you model it?",
+      attempt: "A user installs your app on a phone and a tablet. How should you store what you need to reach them?",
+      attemptOptions: [
+        { t: "A device table with one row per device token, keyed by user", ok: true, why: "One user can have many devices, and each needs its own token." },
+        { t: "One token column on the user row, overwritten by the latest install", ok: false, why: "The older device silently stops getting notifications." },
+        { t: "Nothing up front; ask the device for its address when sending", ok: false, why: "You can't reach a device to ask; the token must be stored at install." },
+        { t: "The device's IP address, so you can connect to it later", ok: false, why: "Phone IPs change constantly and aren't reachable from outside." },
+      ],
       recall: [
         {
           id: "nt.devices",
@@ -70,7 +89,13 @@ export default {
       ],
     },
     "the-naive-design-and-its-problems": {
-      attempt: "Imagine every service calls one notification server that looks up the user, renders the message and calls the vendor directly. Predict what goes wrong first as traffic grows.",
+      attempt: "Every service calls one notification server that looks up users, renders messages and calls vendors directly. What goes wrong as traffic grows? (select all that apply)",
+      attemptOptions: [
+        { t: "When that one box fails, no notifications go out at all", ok: true, why: "It is a single point of failure." },
+        { t: "Slow vendor calls tie it up and delay everything else", ok: true, why: "Each send waits on a third party, blocking the rest." },
+        { t: "It is hard to scale because one box does lookups, rendering and every vendor call", ok: true, why: "Different kinds of work can't be scaled independently." },
+        { t: "Vendors reject traffic that all comes from a single server", ok: false, why: "Vendors limit by account and rate, not by how many servers you run." },
+      ],
       recall: [
         {
           id: "nt.naive",
@@ -88,7 +113,13 @@ export default {
       ],
     },
     "the-improved-design": {
-      attempt: "The SMS vendor is down for an hour. How would you arrange things so push notifications keep flowing at normal speed during that hour?",
+      attempt: "The SMS vendor is down for an hour. How do you keep push notifications flowing at normal speed?",
+      attemptOptions: [
+        { t: "Give each channel its own queue with its own workers", ok: true, why: "A stuck SMS queue then can't hold up the push workers." },
+        { t: "Retry SMS calls inline until the vendor comes back", ok: false, why: "Inline retries block the server and delay every other channel." },
+        { t: "Add more notification servers behind a load balancer", ok: false, why: "Every server still blocks on the same shared SMS path." },
+        { t: "Put pushes ahead of texts in one shared priority queue", ok: false, why: "Failing SMS jobs still pile up and occupy the shared workers." },
+      ],
       recall: [
         {
           id: "nt.queue-per-channel",
@@ -121,7 +152,14 @@ export default {
       ],
     },
     "reliability": {
-      attempt: "A worker crashes right after the vendor accepted a push but before it recorded success. What happens to that notification under your design, and can you guarantee the user sees it exactly once?",
+      attempt: "A worker crashes after the vendor accepted a push but before recording success. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "Saving each notification before sending lets it be retried after a crash", ok: true, why: "The notification log is the durable record workers retry from." },
+        { t: "The retry may deliver it twice, so exactly once can't be guaranteed in general", ok: true, why: "The worker can't know the vendor already accepted it." },
+        { t: "Giving each event an ID and dropping ones already sent cuts duplicates", ok: true, why: "That dedupe makes repeats harmless." },
+        { t: "A careful enough worker can guarantee exactly-once delivery end to end", ok: false, why: "Networks and vendors can always cause repeats; you get at-least-once plus dedupe." },
+        { t: "The vendor accepted it, so nothing more needs to happen", ok: false, why: "Without a record of success, the system will treat it as unsent." },
+      ],
       recall: [
         {
           id: "nt.never-lose",
@@ -152,7 +190,13 @@ export default {
       ],
     },
     "other-pieces": {
-      attempt: "Your system now reliably sends everything it is asked to. List the ways it could still annoy users or be abused, and what you'd add for each.",
+      attempt: "Your system sends everything it is asked to, and users are now switching notifications off entirely. What should you add first?",
+      attemptOptions: [
+        { t: "A cap on how many notifications each user gets in a period", ok: true, why: "Too many notifications drive users to turn them all off." },
+        { t: "More workers so notifications arrive faster", ok: false, why: "Speed isn't the complaint; volume is." },
+        { t: "Moving everything to email, which users mind less", ok: false, why: "Users can be flooded by email too, and urgent pushes lose their point." },
+        { t: "More aggressive retries for failed sends", ok: false, why: "That sends even more, not fewer." },
+      ],
       recall: [
         {
           id: "nt.user-protection",
@@ -184,7 +228,14 @@ export default {
       ],
     },
     "final-flow": {
-      attempt: "You are building a feature that sends webhooks to customers when an order ships. Sketch its pipeline from the event to the delivery, reusing what you know about notifications.",
+      attempt: "You are building webhooks that fire when an order ships. Which belong in the pipeline? (select all that apply)",
+      attemptOptions: [
+        { t: "Write the intent to a durable table before trying to send", ok: true, why: "Nothing is lost if a process dies mid-send." },
+        { t: "Send an idempotency key so the receiver can ignore repeats", ok: true, why: "Retries will cause duplicates, and the key makes them harmless." },
+        { t: "Retry failures with backoff and alert on ones that stay stuck", ok: true, why: "Endpoints fail often, and persistent failures need a human." },
+        { t: "Call the customer's endpoint inline in the order-shipping request", ok: false, why: "A slow or failing endpoint would then break or stall shipping." },
+        { t: "Give up after the first failure to avoid any duplicates", ok: false, why: "That trades duplicates for lost webhooks." },
+      ],
       recall: [
         {
           id: "nt.side-effect-shape",

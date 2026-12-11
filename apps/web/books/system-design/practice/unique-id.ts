@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "option-1-multi-master-auto-increment": {
-      attempt: "You split one orders table across four database shards and each still uses AUTO_INCREMENT. What goes wrong, and how could you change the counters so no two shards ever hand out the same ID?",
+      attempt: "You split one orders table across four database shards and each still uses AUTO_INCREMENT. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "Two shards will hand out the same ID, such as 42", ok: true, why: "Each counter starts at 1 and knows nothing of the others." },
+        { t: "Starting shard k at k and stepping by 4 avoids clashes, but IDs stop tracking time across shards", ok: true, why: "Each shard climbs at its own pace, so a bigger ID isn't always newer." },
+        { t: "The databases detect duplicate IDs across shards and retry", ok: false, why: "Each shard only checks uniqueness against its own rows." },
+        { t: "The step-by-4 trick keeps working unchanged when a fifth shard is added", ok: false, why: "The step must change, which breaks the existing pattern." },
+      ],
       recall: [
         {
           id: "id.requirements",
@@ -34,7 +40,13 @@ export default {
       ],
     },
     "option-2-uuid": {
-      attempt: "Every service could just generate a random 128-bit value for each new row. What would you gain, and what might hurt once those values are primary keys in a large B-tree index?",
+      attempt: "Every service generates a random 128-bit UUID (v4) as each new row's primary key. What do you get? (select all that apply)",
+      attemptOptions: [
+        { t: "No coordination between services is needed", ok: true, why: "Random 128-bit values almost never collide, so anyone can make one." },
+        { t: "Inserts scatter across the B-tree index instead of landing at the end", ok: true, why: "Random keys hit random pages, which hurts cache use and causes splits." },
+        { t: "IDs that sort by creation time", ok: false, why: "v4 is random, so order says nothing about age." },
+        { t: "IDs that fit in a 64-bit bigint column", ok: false, why: "A UUID is 128 bits, twice the size." },
+      ],
       recall: [
         {
           id: "id.uuid-tradeoff",
@@ -65,7 +77,13 @@ export default {
       ],
     },
     "option-3-ticket-server": {
-      attempt: "You stand up one database whose only job is to hand out the next number to anyone who asks. What happens to the rest of the system when that database goes down?",
+      attempt: "You stand up one database whose only job is to hand out the next number to anyone who asks. What happens when it goes down?",
+      attemptOptions: [
+        { t: "Anything that needs a new ID stops, since it is a single point of failure", ok: true, why: "Every insert depends on that one database answering." },
+        { t: "Services fall back to their own counters with no risk of duplicates", ok: false, why: "Independent counters collide unless they are coordinated." },
+        { t: "Only reads slow down; writes carry on", ok: false, why: "Writes are what need new IDs, so they are what stop." },
+        { t: "Adding a second ticket server fixes it with no further work", ok: false, why: "Two servers must be kept from issuing the same numbers, which brings back sync problems." },
+      ],
       recall: [
         {
           id: "id.ticket-server",
@@ -82,7 +100,13 @@ export default {
       ],
     },
     "option-4-twitter-snowflake": {
-      attempt: "Design a 64-bit ID that any machine can generate on its own without asking anyone, that never collides, and that sorts by creation time. How would you split up the bits?",
+      attempt: "Design a 64-bit ID that any machine can generate alone, that never collides and sorts by creation time. Which bit layout works?",
+      attemptOptions: [
+        { t: "Timestamp in the high bits, then a machine ID, then a counter within the millisecond", ok: true, why: "Time first gives ordering; machine ID plus counter rule out clashes." },
+        { t: "Machine ID in the high bits, then the timestamp, then a counter", ok: false, why: "IDs would sort by machine first, not by time." },
+        { t: "Timestamp in the high bits, then random bits for the rest", ok: false, why: "Two IDs in the same millisecond can draw the same random bits." },
+        { t: "A per-machine counter across all 64 bits, starting from a random offset", ok: false, why: "Ranges can overlap, and nothing ties the order to time." },
+      ],
       recall: [
         {
           id: "id.snowflake-layout",
@@ -113,7 +137,13 @@ export default {
       ],
     },
     "things-to-watch": {
-      attempt: "A Snowflake generator's server clock gets corrected backward by NTP by two seconds. What could go wrong, and what would you make the generator do?",
+      attempt: "NTP moves a Snowflake server's clock back by two seconds. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "It can issue IDs that repeat ones it already handed out", ok: true, why: "The same timestamps come around again with the same machine ID and counters." },
+        { t: "The generator should refuse to issue IDs until the clock passes the last timestamp it used", ok: true, why: "Waiting out the gap is the simple way to avoid repeats." },
+        { t: "Nothing goes wrong, because the sequence counter keeps IDs unique", ok: false, why: "The counter resets every millisecond, so a repeated millisecond repeats counters." },
+        { t: "Nothing goes wrong, because the machine ID is fixed and unique", ok: false, why: "The machine ID only separates machines; it can't tell this machine's old IDs from new ones." },
+      ],
       recall: [
         {
           id: "id.clock-backward",

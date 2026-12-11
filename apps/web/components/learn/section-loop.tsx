@@ -1,13 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { CheckboxGroup, CheckboxItem } from "@/components/ui/checkbox-group"
 import { Card, CardContent, CardEyebrow, CardGroup, CardHeader } from "@/components/ui/card"
 import { LinkButton } from "@/components/link-button"
-import { RecallSession, type SessionResult } from "@/components/learn/recall"
-import type { DesignDrill, SectionPractice } from "@/books/practice-types"
+import { ChoicePicker, ChoiceResults, RecallSession, isMulti, shuffled, togglePick, type SessionResult } from "@/components/learn/recall"
+import type { DesignDrill, Option, SectionPractice } from "@/books/practice-types"
 import { learn, useLearn } from "@/lib/learn-store"
 import { heroIcons } from "@/lib/icons-hero"
 
@@ -38,20 +38,26 @@ function Loop({ book, chapter, sectionKey, practice, drill, next, children, init
   const [results, setResults] = useState<SessionResult[] | null>(null)
   const startDrill = drill?.at === "start" ? drill.spec : undefined
   const attempt = state.attempts[sectionKey]
+  const options = useMemo(() => shuffled(practice.attemptOptions, sectionKey), [practice, sectionKey])
+  const guess = parseGuess(attempt, options)
 
   return (
     <>
       {phase === "attempt" && (
         startDrill
           ? <DrillGate spec={startDrill} onSubmit={(t) => { learn.setDrill(book, chapter, t); learn.setAttempt(book, sectionKey, t); setPhase("read") }} />
-          : <AttemptGate q={practice.attempt} onSubmit={(t) => { learn.setAttempt(book, sectionKey, t); setPhase("read") }} />
+          : <AttemptGate q={practice.attempt} options={options} onSubmit={(t) => { learn.setAttempt(book, sectionKey, t); setPhase("read") }} />
       )}
 
       {phase === "read" && attempt && (
-        <details className="not-prose mb-8 rounded-2xl border border-border bg-muted/40 px-4 py-3 text-[15px]">
-          <summary className="cursor-pointer text-muted-foreground">Your attempt before reading. Compare as you go.</summary>
-          <p className="mt-2 whitespace-pre-wrap">{attempt}</p>
-        </details>
+        <div className="not-prose mb-8 rounded-2xl border border-border bg-muted/40 px-4 py-3 text-[15px]">
+          <p className="text-[13px] text-muted-foreground">Your guess before reading. Was it right? You'll find out at the end.</p>
+          {guess ? (
+            <ul className="mt-1.5 grid gap-1">{[...guess].map((i) => <li key={i}>· {options[i].t}</li>)}</ul>
+          ) : (
+            <p className="mt-1.5 whitespace-pre-wrap">{attempt}</p>
+          )}
+        </div>
       )}
 
       <div hidden={phase === "attempt" || phase === "recall"}>{children}</div>
@@ -62,6 +68,12 @@ function Loop({ book, chapter, sectionKey, practice, drill, next, children, init
           title="Now say it back without looking."
           body={`${practice.recall.length} question${practice.recall.length > 1 ? "s" : ""}. The page hides while you answer. Pulling it out of memory is what makes it stay; rereading feels productive but mostly isn't.`}
         >
+          {guess && (
+            <div className="grid gap-2">
+              <p className="text-[14px] text-foreground">First, how your guess held up: {practice.attempt.replace(/\s*\(select all that apply\)\s*$/i, "")}</p>
+              <ChoiceResults options={options} picked={guess} />
+            </div>
+          )}
           <Button variant="primary" leadingIcon={heroIcons["corner-down-right"]} onClick={() => { setPhase("recall"); window.scrollTo({ top: 0 }) }}>
             Start recall
           </Button>
@@ -102,21 +114,30 @@ function Gate({ eyebrow, title, body, children }: { eyebrow: string; title: stri
   )
 }
 
-function AttemptGate({ q, onSubmit }: { q: string; onSubmit: (t: string) => void }) {
-  const [t, setT] = useState("")
+/** The stored guess is the picked options' texts, one per line; older typed attempts don't parse. */
+function parseGuess(attempt: string | undefined, options: Option[]): Set<number> | null {
+  if (!attempt) return null
+  const lines = attempt.split("\n")
+  const idx = lines.map((l) => options.findIndex((o) => o.t === l))
+  return idx.every((i) => i >= 0) ? new Set(idx) : null
+}
+
+function AttemptGate({ q, options, onSubmit }: { q: string; options: Option[]; onSubmit: (t: string) => void }) {
+  const [picked, setPicked] = useState<Set<number>>(new Set())
+  const multi = isMulti(options)
   return (
     <Gate
       eyebrow="Before you read"
-      title={q}
-      body="Have a real go first. A wrong guess now makes the right answer stick better once you see it. The section unlocks when you commit."
+      title={q.replace(/\s*\(select all that apply\)\s*$/i, "")}
+      body="Make a real guess first. A wrong guess now makes the right answer stick better once you read it. You'll see how it held up at the end."
     >
-      <Textarea value={t} onChange={(e) => setT(e.target.value)} placeholder="Think out loud. What would you do, and why?" className="text-[15px]" />
+      <p className="font-mono text-[12px] text-muted-foreground">{multi ? "Select all that apply" : "Pick one"}</p>
+      <ChoicePicker options={options} picked={picked} onToggle={(i) => setPicked((p) => togglePick(p, i, multi))} />
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" disabled={t.trim().length < 20} onClick={() => onSubmit(t.trim())} trailingIcon={heroIcons["arrow-right"]}>
-          Commit and read
+        <Button variant="primary" disabled={!picked.size} onClick={() => onSubmit([...picked].sort().map((i) => options[i].t).join("\n"))} trailingIcon={heroIcons["arrow-right"]}>
+          Lock in my guess and read
         </Button>
         <Button variant="ghost" onClick={() => onSubmit("")}>I have no idea yet</Button>
-        <span className="ml-auto font-mono text-[12px] text-muted-foreground">{t.trim().length < 20 ? `${20 - t.trim().length} more characters` : "ready"}</span>
       </div>
     </Gate>
   )

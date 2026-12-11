@@ -3,7 +3,14 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements-to-pin-down": {
-      attempt: "Your public API gets hammered by one customer's buggy retry loop. Before reading: list every reason you'd want to cap requests, and say what should happen if the thing doing the capping itself crashes.",
+      attempt: "Your public API gets hammered by one customer's buggy retry loop. Which are good reasons to cap request rates? (select all that apply)",
+      attemptOptions: [
+        { t: "Stop accidental floods from taking the service down", ok: true, why: "Most floods are bugs, not attacks, and they hurt just as much." },
+        { t: "Keep costs bounded when requests trigger paid downstream calls", ok: true, why: "Every request that reaches a paid API costs money." },
+        { t: "Stop one noisy client from starving everyone else", ok: true, why: "A cap per client keeps shared capacity available to the rest." },
+        { t: "Make each allowed request faster", ok: false, why: "A limiter adds a check; it protects capacity rather than speeding requests up." },
+        { t: "Replace the need for authentication", ok: false, why: "Throttling limits volume; it doesn't tell you who is calling." },
+      ],
       recall: [
         {
           id: "rl.why",
@@ -33,7 +40,13 @@ export default {
       ],
     },
     "where-to-put-it": {
-      attempt: "You have 20 API servers behind a load balancer and want a per-user limit of 100 requests a minute. Where would you put the check, and what breaks if each server keeps its own count?",
+      attempt: "You have 20 API servers behind a load balancer and want a per-user limit of 100 requests a minute. Where does the check usually go?",
+      attemptOptions: [
+        { t: "In middleware or an API gateway that every request passes through", ok: true, why: "One shared choke point sees all traffic, and gateways often do this already." },
+        { t: "Inside each API server, each keeping its own count", ok: false, why: "Each server sees only its slice, so a user could get far more than 100 through." },
+        { t: "In the client library your customers use", ok: false, why: "Clients can be modified or forged, so the limit is easy to skip." },
+        { t: "In the database, checked on every query", ok: false, why: "That spends the resource you are protecting, and many requests never touch the database." },
+      ],
       recall: [
         {
           id: "rl.where",
@@ -51,7 +64,13 @@ export default {
       ],
     },
     "the-algorithms": {
-      attempt: "Invent a way to allow at most 10 requests per minute per user. Then find the worst case: how many requests could slip through in a short span with your scheme?",
+      attempt: "You allow 10 requests per user per calendar minute, resetting the count at the top of each minute. Which statements about this scheme are true? (select all that apply)",
+      attemptOptions: [
+        { t: "A user can get about 20 requests through in a couple of seconds around a minute boundary", ok: true, why: "10 at the end of one window and 10 at the start of the next are all allowed." },
+        { t: "It needs only one small counter per user, so it is cheap", ok: true, why: "A count and a window start are all it stores." },
+        { t: "It guarantees no more than 10 requests in any 60-second span", ok: false, why: "It only bounds each calendar minute, not windows that straddle the reset." },
+        { t: "Storing a timestamp for every request would fix the edge spike at no extra cost", ok: false, why: "It does fix it, but storing every timestamp costs a lot of memory." },
+      ],
       recall: [
         {
           id: "rl.tokenbucket",
@@ -93,7 +112,14 @@ export default {
       ],
     },
     "high-level-design": {
-      attempt: "Sketch the request path for a limiter backed by a shared store. What exact operations happen on the store for each request, and what does the client get told when it's throttled?",
+      attempt: "A limiter backed by a shared store decides to reject a request. What should the throttled client get back? (select all that apply)",
+      attemptOptions: [
+        { t: "An HTTP 429 Too Many Requests status", ok: true, why: "It tells the client it was throttled, not that something broke." },
+        { t: "A header saying how many seconds to wait before retrying", ok: true, why: "Clients can back off for the right time instead of guessing." },
+        { t: "Headers with the limit and how many requests remain", ok: true, why: "Well-behaved clients can slow down before they hit the wall." },
+        { t: "An HTTP 500 error", ok: false, why: "That signals a server bug, and many clients retry it straight away." },
+        { t: "Nothing: just drop the connection quietly", ok: false, why: "The client can't tell throttling from an outage, so it will likely retry harder." },
+      ],
       recall: [
         {
           id: "rl.redis-path",
@@ -125,7 +151,13 @@ export default {
       ],
     },
     "distributed-problems": {
-      attempt: "Two limiter instances both read a counter of 3 at the same instant and both write 4. How would you make that impossible without a lock?",
+      attempt: "Two limiter instances both read a counter of 3 at the same instant and both write 4. What is the usual fix?",
+      attemptOptions: [
+        { t: "Make the read and update a single atomic step in the store, such as an atomic increment or a script", ok: true, why: "Nothing can slip in between the read and the write, and no lock is needed." },
+        { t: "Take a distributed lock around every check", ok: false, why: "It works but adds slow round trips to every request." },
+        { t: "Use sticky sessions so each user always hits the same limiter instance", ok: false, why: "Fragile when instances come and go, and counts still aren't shared." },
+        { t: "Let each instance keep its own count and add them up every few minutes", ok: false, why: "The total is only known after the fact, so the limit is enforced late." },
+      ],
       recall: [
         {
           id: "rl.race",
@@ -155,7 +187,14 @@ export default {
       ],
     },
     "beyond-http": {
-      attempt: "Your nightly job calls a third-party API that starts returning 429. What should the job do on its side so it doesn't make things worse?",
+      attempt: "Your nightly job calls a third-party API that starts returning 429. What should the job do on its side? (select all that apply)",
+      attemptOptions: [
+        { t: "Retry with exponential backoff plus random jitter", ok: true, why: "Growing, randomized waits stop the job from piling on while the API recovers." },
+        { t: "Throttle its own calls with a client-side limiter", ok: true, why: "Staying under the limit avoids most 429s in the first place." },
+        { t: "Cache responses it has already fetched instead of asking again", ok: true, why: "Calls you don't make can't be throttled." },
+        { t: "Retry immediately in a tight loop until a call succeeds", ok: false, why: "Instant retries add load exactly when the API is asking for less." },
+        { t: "Spread the work across more parallel workers to finish sooner", ok: false, why: "More concurrent calls hit the limit harder and earlier." },
+      ],
       recall: [
         {
           id: "rl.backoff",

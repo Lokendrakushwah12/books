@@ -22,8 +22,10 @@ export type Option = {
 }
 
 export type SectionPractice = {
-  /** Asked before the section is shown. The learner must commit an attempt first. */
+  /** Asked before the section is shown. The learner must commit a guess first. */
   attempt: string
+  /** The guesses to choose from; graded with reasons once the section has been read. */
+  attemptOptions: Option[]
   /** 2–3 closed-book questions asked after reading, with the page hidden. */
   recall: Recall[]
 }

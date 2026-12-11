@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "cap-theorem": {
-      attempt: "Your key-value store runs on two data centers and the link between them goes down. A client writes to one side and another client reads the same key on the other side. What are your options, and which would you pick for a shopping cart versus a bank balance?",
+      attempt: "The link between your two data centers goes down. A client writes a key on one side while another client reads it on the other. Which are sound choices? (select all that apply)",
+      attemptOptions: [
+        { t: "For a bank balance, return an error rather than risk a stale or conflicting value", ok: true, why: "With money, a refused request beats a wrong answer." },
+        { t: "For a shopping cart, keep answering on both sides and reconcile when the link returns", ok: true, why: "A briefly stale cart is cheaper than a cart that errors." },
+        { t: "Keep answering on both sides and still guarantee every read sees the latest write", ok: false, why: "With the link down, the reader's side cannot know about the write; one guarantee has to give." },
+        { t: "Build the network so partitions can't happen and skip the choice", ok: false, why: "Networks do partition; the only real choice is how you behave when they do." },
+      ],
       recall: [
         {
           id: "kv.cap-choice",
@@ -45,7 +51,13 @@ export default {
       ],
     },
     "building-blocks": {
-      attempt: "You keep three copies of every key. How many copies must confirm a write, and how many must answer a read, so that a read is guaranteed to see the latest write? Justify the numbers.",
+      attempt: "You keep three copies of every key. Which write and read counts guarantee that a read sees the latest write?",
+      attemptOptions: [
+        { t: "Wait for 2 replicas to confirm each write and ask 2 replicas on each read", ok: true, why: "2 + 2 is more than 3, so every read set overlaps the latest write set." },
+        { t: "1 write confirmation and 1 read reply, as long as replication is fast", ok: false, why: "1 + 1 doesn't exceed 3, so a read can hit a replica the write hasn't reached yet." },
+        { t: "2 write confirmations and 1 read reply", ok: false, why: "2 + 1 equals 3, so the read may hit the one replica that missed the write." },
+        { t: "All 3 must confirm every write; no read count can make up for fewer", ok: false, why: "1 write with 3 reads also overlaps; any pair adding to more than 3 works." },
+      ],
       recall: [
         {
           id: "kv.quorum",
@@ -90,7 +102,13 @@ export default {
       ],
     },
     "handling-failures": {
-      attempt: "A cluster of 1,000 nodes needs to notice when one dies, and a replica that was offline for a week must be brought back in sync. How would you do each without every node talking to every other and without copying all the data?",
+      attempt: "A 1,000-node cluster must notice when a node dies, and a replica that was offline for a week must catch up. Which approaches scale? (select all that apply)",
+      attemptOptions: [
+        { t: "Each node regularly shares its membership list with a few random nodes", ok: true, why: "News of a dead node spreads without every node pinging every other." },
+        { t: "Compare hash trees of two replicas and descend only into branches that differ", ok: true, why: "Work and transfer grow with the differences, not the data size." },
+        { t: "Every node pings every other node every second", ok: false, why: "That is about a million messages per round at 1,000 nodes." },
+        { t: "Copy the entire dataset from a healthy replica to the returning one", ok: false, why: "It moves everything when only a small part drifted." },
+      ],
       recall: [
         {
           id: "kv.gossip",
@@ -135,7 +153,13 @@ export default {
       ],
     },
     "write-and-read-paths-cassandra-style": {
-      attempt: "You need a storage engine that takes a huge stream of writes on spinning or flash disks. How would you lay out writes to make them fast, and what does that cost you when reading a key back?",
+      attempt: "You need a storage engine that absorbs a huge stream of writes. Which layout makes writes fast, and what does it cost on reads?",
+      attemptOptions: [
+        { t: "Append to a log, buffer in memory, flush sorted files; a read may have to check several files", ok: true, why: "Sequential appends are fast, and the price is looking in more than one place." },
+        { t: "Update each key in place in a sorted on-disk tree; reads and writes both stay cheap", ok: false, why: "In-place updates mean random writes, which slow down under heavy write load." },
+        { t: "Keep everything in memory and skip the disk; reads cost nothing extra", ok: false, why: "A crash would lose writes you already acknowledged." },
+        { t: "Store each key in its own file; a read is one file open", ok: false, why: "Billions of tiny files mean random I/O and heavy filesystem overhead." },
+      ],
       recall: [
         {
           id: "kv.lsm-write",
@@ -180,7 +204,14 @@ export default {
       ],
     },
     "summary-of-techniques": {
-      attempt: "Without looking back, list the problems a distributed key-value store has to solve (spreading data, failures, consistency) and name one technique you'd use for each.",
+      attempt: "Which pairings of a distributed key-value store problem with a technique are right? (select all that apply)",
+      attemptOptions: [
+        { t: "Tunable consistency: choose how many replicas must confirm writes and answer reads", ok: true, why: "Picking N, W and R sets the speed versus consistency tradeoff." },
+        { t: "Temporary node failure: a healthy stand-in takes its writes and hands them back later", ok: true, why: "Writes keep flowing and the node catches up when it returns." },
+        { t: "Servers of different sizes: give bigger machines more positions on the ring", ok: true, why: "More virtual nodes means a larger share of keys." },
+        { t: "Replicas drifting apart for good: put a cache in front of them", ok: false, why: "A cache hides the drift; it doesn't find or repair differing keys." },
+        { t: "Spreading data: send every key to one leader that forwards it", ok: false, why: "One leader becomes the bottleneck the design is trying to avoid." },
+      ],
       recall: [
         {
           id: "kv.technique-map",

@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements-and-numbers": {
-      attempt: "You're building a file sync service. Compared with a social feed, which failure would hurt users most, and how would that change what you optimize for?",
+      attempt: "Compared with a social feed, what should a file sync service put first?",
+      attemptOptions: [
+        { t: "Never losing or corrupting a file, so reliability and consistency come first", ok: true, why: "A lost or broken file is unacceptable in a way a stale feed post is not." },
+        { t: "The lowest possible latency on every request", ok: false, why: "Speed matters, but a fast service that loses files has failed." },
+        { t: "The cheapest possible storage per gigabyte", ok: false, why: "Cost matters at this scale, but not at the price of losing data." },
+        { t: "Staying available even if devices disagree on a file's version", ok: false, why: "Devices seeing different versions is the kind of inconsistency this service must avoid." },
+      ],
       recall: [
         {
           id: "gd.priorities",
@@ -33,7 +39,13 @@ export default {
       ],
     },
     "start-from-one-server": {
-      attempt: "You start with one server storing each user's files in a local directory. What is the first thing that breaks, and what is the second thing that breaks after you fix the first?",
+      attempt: "You start with one server keeping each user's files in a local directory. Which are sound early moves as it grows? (select all that apply)",
+      attemptOptions: [
+        { t: "Move files to object storage replicated across regions", ok: true, why: "That gives durable, practically unlimited storage that survives a disk or region failure." },
+        { t: "Add a load balancer and more web servers, and move the metadata database off the box with replicas", ok: true, why: "That removes the single machine as a bottleneck and point of failure." },
+        { t: "Spread user directories across more local disks and stop there", ok: false, why: "It fixes space for a while, but one failed disk still loses those users' files." },
+        { t: "Buy a much bigger disk for the same server", ok: false, why: "It delays the full disk but leaves one machine as a single point of failure." },
+      ],
       recall: [
         {
           id: "gd.s3",
@@ -63,7 +75,13 @@ export default {
       ],
     },
     "sync-conflicts": {
-      attempt: "Two people edit the same file offline and both reconnect at once. What should the system do so neither person silently loses their work?",
+      attempt: "Two people edit the same file offline and both reconnect at once. What should the system do?",
+      attemptOptions: [
+        { t: "Accept the first version processed and flag the other as a conflict, keeping both copies", ok: true, why: "Nobody silently loses work, and the user decides how to merge." },
+        { t: "Let the last write win and overwrite the earlier one", ok: false, why: "The first person's changes would disappear without warning." },
+        { t: "Merge the two versions byte by byte automatically", ok: false, why: "Blind merges of arbitrary files can produce a corrupt result." },
+        { t: "Lock the file for everyone while anyone has it open", ok: false, why: "Locks cannot work when both people are editing offline." },
+      ],
       recall: [
         {
           id: "gd.conflict",
@@ -80,7 +98,14 @@ export default {
       ],
     },
     "high-level-design": {
-      attempt: "List the components you'd need so that a file saved on a laptop shows up on a phone, including when the phone has been offline for a day.",
+      attempt: "A file saved on a laptop should show up on a phone, even after the phone was offline for a day. Which components do you need? (select all that apply)",
+      attemptOptions: [
+        { t: "Block servers that split files into blocks, then compress and encrypt them before storage", ok: true, why: "Blocks let devices move and store only the pieces that change." },
+        { t: "A notification service that tells devices a file changed elsewhere", ok: true, why: "Without it, devices would not know to fetch the new version." },
+        { t: "An offline queue that holds change info until a device reconnects", ok: true, why: "A phone that was away for a day can then catch up on what it missed." },
+        { t: "A job on the phone that downloads every file again every few minutes", ok: false, why: "That wastes huge amounts of bandwidth and battery for files that did not change." },
+        { t: "Direct laptop-to-phone transfer with no server in between", ok: false, why: "Both devices would need to be online together, which the offline case rules out." },
+      ],
       recall: [
         {
           id: "gd.blocks",
@@ -110,7 +135,13 @@ export default {
       ],
     },
     "save-bandwidth-blocks-delta-sync": {
-      attempt: "A user edits one line of a 1 GB file. How would you avoid re-uploading the whole gigabyte?",
+      attempt: "A user edits one line of a 1 GB file. How do you avoid re-uploading the whole gigabyte?",
+      attemptOptions: [
+        { t: "Split the file into blocks and upload only the blocks that changed", ok: true, why: "A one-line edit touches one block, so a few MB go up instead of 1 GB." },
+        { t: "Compress the whole file before uploading it", ok: false, why: "Compression shrinks the upload but still sends the entire file each time." },
+        { t: "Upload the whole file in parallel chunks", ok: false, why: "Parallelism makes it faster, yet every byte still crosses the network." },
+        { t: "Send a text diff of the changed line", ok: false, why: "Line diffs only suit text files; blocks work for any file type." },
+      ],
       recall: [
         {
           id: "gd.delta",
@@ -141,7 +172,14 @@ export default {
       ],
     },
     "strong-consistency-for-metadata": {
-      attempt: "Two of your devices show different versions of the same file's details. Where in your stack could that inconsistency come from, and how would you prevent it?",
+      attempt: "Two of your devices show different versions of the same file's details. Which changes prevent that? (select all that apply)",
+      attemptOptions: [
+        { t: "Invalidate the cache on every database write", ok: true, why: "Then no device can read a cached value that the database already replaced." },
+        { t: "Keep metadata in a relational database with ACID transactions", ok: true, why: "Transactions give consistent reads and writes without building that logic yourself." },
+        { t: "Keep cache replicas consistent with the primary", ok: true, why: "A lagging replica is just another source of stale details." },
+        { t: "Give cache entries a longer lifetime to reduce load", ok: false, why: "Longer lifetimes make it more likely a device sees outdated details." },
+        { t: "Switch to an eventually consistent NoSQL store for speed", ok: false, why: "You would then have to build the missing consistency in the app yourself." },
+      ],
       recall: [
         {
           id: "gd.cacheinv",
@@ -183,7 +221,13 @@ export default {
       ],
     },
     "upload-flow": {
-      attempt: "When a client uploads a file, how would you let other devices know something is coming, and when exactly would you mark the upload as done?",
+      attempt: "A client uploads a file. When should the system mark the upload as done?",
+      attemptOptions: [
+        { t: "When cloud storage calls back to confirm the blocks are stored", ok: true, why: "Only the storage side can confirm the bytes actually landed." },
+        { t: "When the client says it has finished sending", ok: false, why: "Clients can crash or lie, so their word is not proof the data is safe." },
+        { t: "As soon as the metadata row is created", ok: false, why: "That row is written as pending before any content has arrived." },
+        { t: "When the block server receives the first block", ok: false, why: "The rest of the file may still fail to arrive." },
+      ],
       recall: [
         {
           id: "gd.upload",
@@ -202,7 +246,13 @@ export default {
       ],
     },
     "download-flow": {
-      attempt: "Your phone learns a shared file was edited on a laptop. Describe the cheapest way for the phone to get up to date.",
+      attempt: "Your phone learns a shared file was edited on a laptop. What is the cheapest way for it to get up to date? (select all that apply)",
+      attemptOptions: [
+        { t: "Fetch the file's new metadata from the API servers", ok: true, why: "Metadata tells the phone which blocks changed." },
+        { t: "Download only the changed blocks and rebuild the file locally", ok: true, why: "Unchanged blocks are already on the phone, so only the edits cross the network." },
+        { t: "Download the whole file again to be safe", ok: false, why: "That moves far more data than the edit actually changed." },
+        { t: "Ask the laptop to send the file directly", ok: false, why: "The laptop may be offline, and the server already has everything needed." },
+      ],
       recall: [
         {
           id: "gd.download",
@@ -220,7 +270,13 @@ export default {
       ],
     },
     "notification-service": {
-      attempt: "Clients need to hear when a file changes elsewhere, but changes are rare and the server does almost all the talking. Which push mechanism would you choose and why?",
+      attempt: "Clients need to hear when a file changes elsewhere, but changes are rare and the server does almost all the talking. Which mechanism fits best?",
+      attemptOptions: [
+        { t: "Long polling: each client holds a request open and asks again after a change or timeout", ok: true, why: "It suits rare, one-way updates without keeping a two-way channel alive." },
+        { t: "WebSockets, so the server can push over a two-way connection", ok: false, why: "Two-way streaming is more than needed when messages are rare and mostly one way." },
+        { t: "Short polling every second from every client", ok: false, why: "Millions of clients asking constantly wastes requests when almost nothing changes." },
+        { t: "Check for changes only when the user opens the app", ok: false, why: "Other devices would stay out of date until someone happens to open them." },
+      ],
       recall: [
         {
           id: "gd.longpoll",
@@ -237,7 +293,14 @@ export default {
       ],
     },
     "save-storage": {
-      attempt: "500 PB is allocated and growing. Name three ways to store less without losing anything users care about.",
+      attempt: "500 PB is allocated and growing. Which ways store less without losing anything users care about? (select all that apply)",
+      attemptOptions: [
+        { t: "Store identical blocks in an account only once", ok: true, why: "Blocks with the same hash are the same bytes, so duplicates cost nothing." },
+        { t: "Cap how many old versions are kept, favoring recent ones", ok: true, why: "Old versions pile up fast, and recent ones are what users actually restore." },
+        { t: "Move data nobody has touched in a long time to cheaper cold storage", ok: true, why: "It is still kept, just on a tier that costs less." },
+        { t: "Delete files that have not been opened in a year", ok: false, why: "Users expect their files to stay, opened or not." },
+        { t: "Keep only the latest version of each file", ok: false, why: "Version history is a promised feature, so dropping it loses something users care about." },
+      ],
       recall: [
         {
           id: "gd.savestorage",
@@ -255,7 +318,13 @@ export default {
       ],
     },
     "failure-handling": {
-      attempt: "A notification server crashes while a million clients are connected to it. What happens next, and what could go wrong in the recovery itself?",
+      attempt: "A notification server crashes while a million clients are connected to it. What is the main risk during recovery?",
+      attemptOptions: [
+        { t: "All those clients reconnect to other servers at once, a slow reconnect storm", ok: true, why: "A million clients rushing back at once can overload the remaining servers." },
+        { t: "Users lose the files they were syncing", ok: false, why: "Notification servers only send alerts; files live in storage." },
+        { t: "The metadata database becomes corrupted", ok: false, why: "The notification tier does not write metadata, so a crash there cannot corrupt it." },
+        { t: "Clients cannot sync until that exact server is repaired", ok: false, why: "Clients simply reconnect to another notification server." },
+      ],
       recall: [
         {
           id: "gd.notiffail",
@@ -286,7 +355,14 @@ export default {
       ],
     },
     "alternatives-worth-naming": {
-      attempt: "Why not let clients upload blocks straight to cloud storage and skip block servers entirely? List what you'd gain and what you'd give up.",
+      attempt: "What happens if clients upload blocks straight to cloud storage and skip block servers? (select all that apply)",
+      attemptOptions: [
+        { t: "Uploads get faster", ok: true, why: "One fewer hop sits between the client and storage." },
+        { t: "Chunking and encryption logic must be built into every client", ok: true, why: "iOS, Android and web would each need their own correct copy of it." },
+        { t: "You rely on clients that are harder to trust", ok: true, why: "Code on user devices can be old, buggy or tampered with." },
+        { t: "Storage costs drop", ok: false, why: "The same blocks get stored either way." },
+        { t: "You no longer need a metadata database", ok: false, why: "Files, versions and blocks still have to be tracked somewhere." },
+      ],
       recall: [
         {
           id: "gd.direct",

@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "powers-of-two-data-sizes": {
-      attempt: "A service stores 500 million user records of about 1 KB each. Before reading: roughly how much storage is that, and would it fit on one machine?",
+      attempt: "A service stores 500 million user records of about 1 KB each. Roughly how much storage is that?",
+      attemptOptions: [
+        { t: "About 500 GB, which fits on one machine's disk", ok: true, why: "500 million times 1 KB is 500 billion bytes, half a terabyte." },
+        { t: "About 500 MB", ok: false, why: "That is off by a factor of 1,000; a million KB is already a GB." },
+        { t: "About 500 TB, so it needs a cluster", ok: false, why: "That is 1,000 times too big; it is half a terabyte." },
+        { t: "About 50 GB", ok: false, why: "Ten times too small; 500 million KB is 500 GB." },
+      ],
       recall: [
         {
           id: "est.magnitude",
@@ -34,7 +40,13 @@ export default {
       ],
     },
     "latency-numbers-worth-memorising": {
-      attempt: "A page handler makes 50 sequential database queries, each a network round trip inside the same data center. Roughly how long does that take, and how would that change if the database were in another continent?",
+      attempt: "A page handler makes 50 sequential database queries, each a network round trip. Which estimates are about right? (select all that apply)",
+      attemptOptions: [
+        { t: "About 25 ms if the database is in the same data center", ok: true, why: "Each in-DC round trip is about half a millisecond." },
+        { t: "About 7 to 8 seconds if the database is on another continent", ok: true, why: "A cross-continent round trip is about 150 ms, paid 50 times." },
+        { t: "Network time is negligible next to the query work", ok: false, why: "Each round trip costs as much as thousands of memory reads." },
+        { t: "Moving the database to another continent adds only a few ms in total", ok: false, why: "Every one of the 50 calls pays the 150 ms trip." },
+      ],
       recall: [
         {
           id: "est.latency-ladder",
@@ -65,7 +77,13 @@ export default {
       ],
     },
     "availability-numbers": {
-      attempt: "Your request passes through three services in a chain, each available 99.9% of the time. Before reading: is the whole path more or less available than 99.9%, and roughly by how much?",
+      attempt: "Your request passes through three services in a chain, each available 99.9% of the time. How available is the whole path?",
+      attemptOptions: [
+        { t: "About 99.7%, a bit lower than each service", ok: true, why: "Availability multiplies along a chain: 0.999 cubed is about 0.997." },
+        { t: "99.9%, the same as each service", ok: false, why: "Any of the three failing breaks the request, so the risks add up." },
+        { t: "Higher than 99.9%, since there are three of them", ok: false, why: "That holds for redundant copies, not for a chain where all must work." },
+        { t: "About 97%", ok: false, why: "Each service loses 0.1%, so three lose about 0.3%, not 3%." },
+      ],
       recall: [
         {
           id: "est.nines",
@@ -95,7 +113,14 @@ export default {
       ],
     },
     "the-method": {
-      attempt: "A photo-sharing app has 10 million daily users who each upload 2 photos of 500 KB. Estimate the average upload QPS and the storage needed per year.",
+      attempt: "A photo-sharing app has 10 million daily users who each upload 2 photos of 500 KB. Which estimates are about right? (select all that apply)",
+      attemptOptions: [
+        { t: "About 230 uploads per second on average", ok: true, why: "20 million uploads divided by about 86,400 seconds." },
+        { t: "About 10 TB of new photos per day", ok: true, why: "20 million photos times 500 KB is 10 TB." },
+        { t: "About 3.6 PB of photos per year, before replication", ok: true, why: "10 TB a day times 365 days." },
+        { t: "About 20,000 uploads per second on average", ok: false, why: "That divides by 1,000 instead of the seconds in a day." },
+        { t: "About 3.6 TB of photos per year", ok: false, why: "One day alone is already 10 TB." },
+      ],
       recall: [
         {
           id: "est.steps",
@@ -126,7 +151,13 @@ export default {
       ],
     },
     "handy-reference-values": {
-      attempt: "Without a calculator: if a service gets 100 million requests a day, how many requests per second is that on average?",
+      attempt: "Without a calculator: if a service gets 100 million requests a day, about how many requests per second is that on average?",
+      attemptOptions: [
+        { t: "About 1,200", ok: true, why: "A day is about 86,400 seconds, so 100 million divided by that is roughly 1,200." },
+        { t: "About 70,000", ok: false, why: "That divides by minutes in a day, not seconds." },
+        { t: "About 100,000", ok: false, why: "That divides by 1,000 rather than by the seconds in a day." },
+        { t: "About 12", ok: false, why: "That is the rate for 1 million a day, not 100 million." },
+      ],
       recall: [
         {
           id: "est.ref-conversions",

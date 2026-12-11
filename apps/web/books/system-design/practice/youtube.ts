@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements-and-numbers": {
-      attempt: "5 million people each watch 5 videos a day, and 10% of them upload a 300 MB video daily. Before reading: roughly how much new storage do you need per day, and which line item do you expect to dominate the bill?",
+      attempt: "5 million people each watch 5 videos a day, and 10% of them upload a 300 MB video daily. Which estimate is closest?",
+      attemptOptions: [
+        { t: "About 150 TB of new storage a day, with CDN delivery near $150,000 a day as the biggest cost", ok: true, why: "500,000 uploads x 300 MB is 150 TB, and 25 M views x 0.3 GB x $0.02 is about $150,000." },
+        { t: "About 150 TB a day, with storage as the biggest cost", ok: false, why: "The storage figure is right, but serving those views through a CDN costs far more." },
+        { t: "About 1.5 PB a day, with transcoding compute as the biggest cost", ok: false, why: "That is ten times too much storage, and delivery, not encoding, dominates the bill." },
+        { t: "About 15 TB a day, with API servers as the biggest cost", ok: false, why: "That undercounts storage tenfold, and API servers never touch the heavy video bytes." },
+      ],
       recall: [
         {
           id: "yt.storage",
@@ -32,7 +38,13 @@ export default {
       ],
     },
     "high-level-lean-on-the-cloud": {
-      attempt: "You have a small team and a deadline. Which parts of a video site would you build yourself, and which would you rent from a cloud provider? Say why.",
+      attempt: "You have a small team and a deadline. Which parts of a video site should you rent from a cloud provider instead of building? (select all that apply)",
+      attemptOptions: [
+        { t: "Blob storage for the video files", ok: true, why: "Durable storage at this scale is a solved product you can rent." },
+        { t: "A CDN to stream video to viewers", ok: true, why: "Building a global delivery network is a huge project that cloud CDNs already do." },
+        { t: "The API servers for feeds, upload URLs and metadata", ok: false, why: "That is your product logic; it is the part you actually write yourself." },
+        { t: "Nothing, since owning everything is cheaper from day one", ok: false, why: "Building storage and a CDN would eat the team and the deadline long before any savings show up." },
+      ],
       recall: [
         {
           id: "yt.rent",
@@ -50,7 +62,13 @@ export default {
       ],
     },
     "upload-flow": {
-      attempt: "A user uploads a 1 GB video. Trace where those bytes should go, step by step, and say what would happen to your API servers if every upload passed through them.",
+      attempt: "A user uploads a 1 GB video. How should those bytes reach storage?",
+      attemptOptions: [
+        { t: "The client asks the API for a short-lived signed URL and uploads straight to blob storage", ok: true, why: "Your servers never carry the bytes, and access stays scoped and time-limited." },
+        { t: "Stream it through the API servers so they can check it on the way in", ok: false, why: "Proxying gigabytes ties up your app servers; checks can happen after it lands." },
+        { t: "Send it to the transcoding servers first and store only the encoded copies", ok: false, why: "You want the original kept, and coupling upload to encoding makes both fragile." },
+        { t: "Store it as a blob in the metadata database", ok: false, why: "Databases are a poor and costly home for huge files; they belong in object storage." },
+      ],
       recall: [
         {
           id: "yt.presigned",
@@ -83,7 +101,14 @@ export default {
       ],
     },
     "streaming-flow": {
-      attempt: "A viewer on a train keeps losing and regaining signal. How would you deliver video so playback keeps going instead of stalling?",
+      attempt: "A viewer on a train keeps losing and regaining signal. What keeps playback going? (select all that apply)",
+      attemptOptions: [
+        { t: "Stream small chunks with a protocol like HLS or DASH instead of one big file", ok: true, why: "Small chunks let the player resume quickly after a drop." },
+        { t: "Switch to a lower quality when bandwidth falls, and back up when it recovers", ok: true, why: "Adaptive bitrate trades sharpness for keeping the video moving." },
+        { t: "Serve video from the nearest CDN edge", ok: true, why: "A nearby edge means lower latency and faster recovery after each gap." },
+        { t: "Download the whole file before starting playback", ok: false, why: "That makes the viewer wait for everything and does not cope with changing bandwidth." },
+        { t: "Always send the highest quality so it never needs to switch", ok: false, why: "High bitrate on a weak signal is exactly what causes stalls." },
+      ],
       recall: [
         {
           id: "yt.abr",
@@ -101,7 +126,13 @@ export default {
       ],
     },
     "transcoding": {
-      attempt: "Some creators want watermarks, others want thumbnails, others custom resolutions. How would you structure processing so each upload runs only the steps it needs, as fast as possible?",
+      attempt: "Some creators want watermarks, others thumbnails, others custom resolutions. How should you structure processing so each upload runs only what it needs, as fast as possible?",
+      attemptOptions: [
+        { t: "Build a graph of tasks per upload from its settings and run independent tasks in parallel", ok: true, why: "A task graph adapts to each request and lets video, audio and thumbnails run side by side." },
+        { t: "Run one fixed pipeline with every step for every video", ok: false, why: "Every upload pays for steps it does not need, and the steps run one after another." },
+        { t: "Process each video as one big job on a single powerful machine", ok: false, why: "One machine cannot spread the work, so long videos take far longer." },
+        { t: "Write a separate hand-coded pipeline for each kind of creator", ok: false, why: "Pipelines multiply with every new combination and become hard to maintain." },
+      ],
       recall: [
         {
           id: "yt.whyencode",
@@ -144,7 +175,14 @@ export default {
       ],
     },
     "optimizations": {
-      attempt: "Your CDN bill is out of control, yet most videos get almost no views. How would you cut the cost without hurting the popular videos?",
+      attempt: "Your CDN bill is out of control, yet most videos get almost no views. Which changes cut cost without hurting the popular videos? (select all that apply)",
+      attemptOptions: [
+        { t: "Serve popular videos from the CDN and the long tail from your own storage", ok: true, why: "A few videos get most views, so only they need expensive edge delivery." },
+        { t: "Encode rarely watched videos on demand and in fewer resolutions", ok: true, why: "Encoding work and stored copies are wasted on videos nobody plays." },
+        { t: "Keep videos that are popular in one region out of the rest of the world's edges", ok: true, why: "Pushing them everywhere pays for copies no one nearby will watch." },
+        { t: "Lower the bitrate of every video", ok: false, why: "That hurts quality on the popular videos, which is what you wanted to protect." },
+        { t: "Push every video to every edge ahead of time", ok: false, why: "That multiplies cost for the long tail, the opposite of the goal." },
+      ],
       recall: [
         {
           id: "yt.longtail",
@@ -189,7 +227,13 @@ export default {
       ],
     },
     "error-handling": {
-      attempt: "A transcode step fails on one upload, and another upload turns out to be a corrupt file. Should your system treat these two the same way? What would you do for each?",
+      attempt: "A transcode step fails on one upload, and another upload turns out to be a corrupt file. How should each be handled?",
+      attemptOptions: [
+        { t: "Retry the failed step a few times, but stop right away on the corrupt file and report it", ok: true, why: "A failed step may succeed on retry, but a broken file will fail every time." },
+        { t: "Retry both until they succeed", ok: false, why: "The corrupt file can never succeed, so retrying it wastes work forever." },
+        { t: "Treat both as fatal and ask the user to upload again", ok: false, why: "Many step failures are temporary, so giving up at once throws away good uploads." },
+        { t: "Skip the failed step and publish both videos as they are", ok: false, why: "Users would get missing or broken outputs with no error to explain it." },
+      ],
       recall: [
         {
           id: "yt.errors",
@@ -219,7 +263,13 @@ export default {
       ],
     },
     "wrap-up-extras": {
-      attempt: "Your product team now wants live streaming of events. What about the on-demand design would you expect to change?",
+      attempt: "Your product team wants live streaming of events. What changes compared with on-demand video? (select all that apply)",
+      attemptOptions: [
+        { t: "Latency targets get much tighter, so chunks get smaller", ok: true, why: "Viewers expect to see the event almost as it happens." },
+        { t: "It often uses different streaming protocols", ok: true, why: "Protocols tuned for on-demand files are not always the best fit for live feeds." },
+        { t: "You no longer need a CDN because everyone watches at the same time", ok: false, why: "Many viewers at once is exactly when edge delivery matters most." },
+        { t: "Transcoding can wait until the event is over", ok: false, why: "People are watching live, so encoding has to keep up in real time." },
+      ],
       recall: [
         {
           id: "yt.live",

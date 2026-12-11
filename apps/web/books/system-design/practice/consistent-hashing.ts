@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "the-hash-ring": {
-      attempt: "You spread cache keys over 4 servers using hash(key) % 4. A fifth server is added. Roughly what fraction of keys now map to a different server, and what happens to the database right after?",
+      attempt: "You spread cache keys over 4 servers using hash(key) % 4. A fifth server is added. What happens right after?",
+      attemptOptions: [
+        { t: "Most keys now map to a different server, so the cache misses in bulk and the database takes the load", ok: true, why: "Changing the divisor changes the remainder for nearly every key." },
+        { t: "About a fifth of the keys move to the new server and the rest stay put", ok: false, why: "That is what a good scheme achieves; modulo reshuffles almost everything." },
+        { t: "Nothing moves until the old cache entries expire on their own", ok: false, why: "Lookups use the new formula at once, so they miss immediately." },
+        { t: "Only keys whose hash is above some cutoff move, so load shifts gradually", ok: false, why: "There is no cutoff; the remainder changes for almost every hash value." },
+      ],
       recall: [
         {
           id: "ch.modulo",
@@ -33,7 +39,13 @@ export default {
       ],
     },
     "two-problems-with-the-basic-ring": {
-      attempt: "You place 3 servers on a hash ring at random points. Why might one of them end up with far more keys than the others?",
+      attempt: "You place 3 servers on a hash ring at random points. Why might one of them end up with far more keys than the others? (select all that apply)",
+      attemptOptions: [
+        { t: "With only a few random points, the gaps between servers can be very unequal", ok: true, why: "One server can end up owning a huge arc of the ring." },
+        { t: "Real keys can bunch up in one part of the ring even when the gaps are equal", ok: true, why: "Key popularity and patterns are rarely uniform." },
+        { t: "Walking clockwise sends more keys to some servers than walking counter-clockwise would", ok: false, why: "Direction is just a lookup rule; it doesn't skew the totals." },
+        { t: "Servers with longer names hash to points that cover larger arcs", ok: false, why: "Name length has no effect on where a good hash places the point." },
+      ],
       recall: [
         {
           id: "ch.basic-problems",
@@ -51,7 +63,13 @@ export default {
       ],
     },
     "virtual-nodes": {
-      attempt: "Your hash ring gives one server half the keys. Without changing the hash function, how could you even out the load, and how would you give a bigger server a larger share?",
+      attempt: "Your hash ring gives one server half the keys. Without changing the hash function, how would you even out the load and give a bigger server a larger share?",
+      attemptOptions: [
+        { t: "Place each server at many points on the ring, and give bigger servers more points", ok: true, why: "Many small arcs average out, and the point count sets each server's share." },
+        { t: "Move the overloaded server's single point into the middle of the largest gap", ok: false, why: "Hand-placing one point breaks again as soon as servers or keys change." },
+        { t: "Use hash(key) % N just for the busiest server's keys", ok: false, why: "That brings back mass remapping whenever N changes." },
+        { t: "Let the bigger server also take the keys of both its neighbours", ok: false, why: "That piles load onto one spot instead of spreading it by capacity." },
+      ],
       recall: [
         {
           id: "ch.vnodes",
@@ -83,7 +101,13 @@ export default {
       ],
     },
     "finding-affected-keys": {
-      attempt: "A new server S is placed on the ring. Which exact keys need to move, and to where?",
+      attempt: "A new server S is placed on the ring. Which keys need to move, and to where?",
+      attemptOptions: [
+        { t: "Keys between S and the previous server counter-clockwise; they move to S", ok: true, why: "Those keys used to walk past S's spot; now S is the first server they meet." },
+        { t: "Keys between S and the next server clockwise; they move to S", ok: false, why: "Those keys walk clockwise and still reach the next server, not S." },
+        { t: "An equal slice of keys from every existing server", ok: false, why: "Only S's clockwise neighbour gives up keys; the others are untouched." },
+        { t: "Every key is rehashed, though most land where they were before", ok: false, why: "Ownership depends only on positions, so other keys need no rehashing." },
+      ],
       recall: [
         {
           id: "ch.affected",
@@ -100,7 +124,13 @@ export default {
       ],
     },
     "where-it-s-used": {
-      attempt: "Your WebSocket servers autoscale and each user's connection must land on the server that holds their state. How would you map users to servers so a scale event disturbs as few users as possible?",
+      attempt: "Your WebSocket servers autoscale and each user's connection must land on the server that holds their state. Which mappings keep a scale event from disturbing most users? (select all that apply)",
+      attemptOptions: [
+        { t: "A hash ring with many virtual nodes per server", ok: true, why: "Adding or removing a server moves only a small slice of users." },
+        { t: "Rendezvous hashing: each user goes to the server with the highest hash of user plus server", ok: true, why: "Losing a server only moves the users who had picked it." },
+        { t: "hash(userId) % number of servers", ok: false, why: "Every scale event changes N and reshuffles nearly everyone." },
+        { t: "Round-robin each new connection across the current servers", ok: false, why: "A reconnect can land anywhere, away from the server holding that user's state." },
+      ],
       recall: [
         {
           id: "ch.when-to-use",

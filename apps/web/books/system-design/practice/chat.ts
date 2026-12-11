@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements": {
-      attempt: "Alice sends Bob a message and it should appear on Bob's phone immediately. Plain HTTP only lets the client start a request. How could the server ever get that message to Bob?",
+      attempt: "Alice messages Bob, and it should appear on his phone at once. HTTP only lets the client start a request. How can the server get it to Bob?",
+      attemptOptions: [
+        { t: "Bob's device keeps a connection open so the server can push down it", ok: true, why: "A persistent channel lets the server send the moment a message arrives." },
+        { t: "The server opens an HTTP request to Bob's phone", ok: false, why: "Phones aren't reachable servers; the client has to open the connection." },
+        { t: "Bob's app reloads the whole conversation each time it opens", ok: false, why: "Nothing arrives until he opens the app, so it isn't immediate." },
+        { t: "Send every message as a push notification, even while the app is open", ok: false, why: "Push vendors are for offline users, not a real-time message channel." },
+      ],
       recall: [
         {
           id: "chat.core",
@@ -34,7 +40,13 @@ export default {
       ],
     },
     "getting-messages-to-the-receiver": {
-      attempt: "Compare three ways for a client to learn about new messages: asking every few seconds, asking and waiting, or keeping a connection open. Which wastes the most, and what does the last one cost the server?",
+      attempt: "A client can learn about new messages by asking every few seconds, asking and waiting, or keeping a connection open. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "Asking every few seconds wastes the most, since most answers are empty", ok: true, why: "Polling spends requests even when nothing has happened." },
+        { t: "Keeping a connection open makes the chat servers stateful", ok: true, why: "Each server holds live connections for specific users." },
+        { t: "An open connection needs special ports that firewalls usually block", ok: false, why: "WebSocket upgrades from HTTP on ports 80 and 443." },
+        { t: "Asking and waiting removes all waste, since the server only replies with news", ok: false, why: "Idle users still re-ask on every timeout, and disconnects are hard to detect." },
+      ],
       recall: [
         {
           id: "chat.longpoll",
@@ -65,7 +77,13 @@ export default {
       ],
     },
     "architecture": {
-      attempt: "Each user holds a live connection to one particular server. How would you keep the rest of the system easy to scale despite that, and how would a client know which server to connect to?",
+      attempt: "Each user holds a live connection to one particular server. How do you keep the rest of the system easy to scale?",
+      attemptOptions: [
+        { t: "Confine connections to a chat-server tier, keep everything else stateless, and let a discovery service assign servers", ok: true, why: "State lives in one tier, so the rest scales and fails over normally." },
+        { t: "Let every service hold connections so any of them can deliver a message", ok: false, why: "State spread across every tier makes all of them hard to scale." },
+        { t: "Pin each user to one server for every request using sticky sessions", ok: false, why: "That makes the whole app stateful instead of just the chat tier." },
+        { t: "Put all users on a single very large chat server", ok: false, why: "50 million connections at about 10 KB each is around 500 GB of memory." },
+      ],
       recall: [
         {
           id: "chat.tiers",
@@ -97,7 +115,14 @@ export default {
       ],
     },
     "storage": {
-      attempt: "Chat history is huge, kept forever, and mostly only recent messages are read. Which kind of database would you pick and how would you key a group's messages?",
+      attempt: "Chat history is huge, kept forever, and mostly only recent messages are read. Which choices fit? (select all that apply)",
+      attemptOptions: [
+        { t: "A key-value store that scales out, such as Cassandra or HBase", ok: true, why: "It handles huge volume, low latency and a long tail of old data." },
+        { t: "Key group messages by channel id plus message id, partitioned by channel", ok: true, why: "One conversation's messages then sit together." },
+        { t: "Message ids that only need to be ordered within one conversation", ok: true, why: "A local sequence per channel is enough and easier to build." },
+        { t: "Order messages by their created_at timestamp alone", ok: false, why: "Two messages can share a millisecond, so timestamps aren't unique." },
+        { t: "A single relational table, since history is written once and rarely read", ok: false, why: "Reads are about as frequent as writes, and one table won't scale to this volume." },
+      ],
       recall: [
         {
           id: "chat.kv",
@@ -129,7 +154,13 @@ export default {
       ],
     },
     "flows": {
-      attempt: "Bob has a phone and a laptop, and the laptop was off for a day. When it reconnects, how does it figure out exactly which messages it missed?",
+      attempt: "Bob's laptop was off for a day. When it reconnects, how does it know which messages it missed?",
+      attemptOptions: [
+        { t: "It remembers the highest message id it has seen and asks for anything newer", ok: true, why: "Sortable ids let each device catch up on its own." },
+        { t: "The server keeps one read position for Bob shared by all his devices", ok: false, why: "The phone's progress would make the laptop skip messages it never saw." },
+        { t: "It asks for everything sent after its clock time when it went offline", ok: false, why: "Device clocks drift; message ids are the reliable ordering." },
+        { t: "Bob's phone forwards everything it received to the laptop", ok: false, why: "That depends on the phone being online and adds a needless hop." },
+      ],
       recall: [
         {
           id: "chat.sync",
@@ -160,7 +191,13 @@ export default {
       ],
     },
     "online-presence": {
-      attempt: "A user's phone briefly loses signal in a tunnel every few minutes. How would you show them as online or offline without the indicator flickering constantly?",
+      attempt: "A phone loses signal in a tunnel every few minutes. How do you keep the online indicator from flickering?",
+      attemptOptions: [
+        { t: "The client sends a heartbeat every few seconds, and it goes offline only after a longer silence", ok: true, why: "Brief drops are absorbed; only a sustained gap flips the status." },
+        { t: "Mark the user offline the moment the connection drops", ok: false, why: "Every brief drop would flip the status, which is the flicker." },
+        { t: "Change status only when the user logs in or logs out", ok: false, why: "A dead phone that never logs out would show online forever." },
+        { t: "Show online if the user sent a message in the last hour", ok: false, why: "Someone reading silently looks offline, and someone gone looks online." },
+      ],
       recall: [
         {
           id: "chat.heartbeat",
@@ -191,7 +228,13 @@ export default {
       ],
     },
     "wrap-up-extras": {
-      attempt: "A chat server holding 100,000 connections dies. What must the clients and the system do so that no message is lost and users reconnect quickly?",
+      attempt: "A chat server holding 100,000 connections dies. What keeps messages from being lost and users reconnecting quickly? (select all that apply)",
+      attemptOptions: [
+        { t: "Service discovery assigns the affected clients a new chat server", ok: true, why: "Clients get a healthy server instead of waiting." },
+        { t: "Clients reconnect on their own and resend messages that weren't acknowledged", ok: true, why: "Retry with a queue means nothing sent is dropped." },
+        { t: "In-flight messages are safe because the dead server held them in memory", ok: false, why: "Memory dies with the server; only resends save them." },
+        { t: "Clients wait for that server to be repaired and reconnect to it", ok: false, why: "That leaves 100,000 users offline for the whole outage." },
+      ],
       recall: [
         {
           id: "chat.failover",

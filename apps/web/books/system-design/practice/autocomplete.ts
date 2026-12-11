@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements-and-numbers": {
-      attempt: "A search box should suggest the top 5 popular queries after every keystroke. With 10 M daily users doing 10 searches of about 20 characters each, estimate the request rate and the time you can spend on each one.",
+      attempt: "A search box suggests the top 5 popular queries after every keystroke. With 10 M daily users doing 10 searches of about 20 characters each, roughly how many suggestion requests per second does the backend serve on average?",
+      attemptOptions: [
+        { t: "About 24,000, because every typed character sends its own request", ok: true, why: "10 M x 10 x 20 spread over 86,400 seconds comes to about 24,000 per second." },
+        { t: "About 1,200, because each finished search is one request", ok: false, why: "That counts searches, but suggestions are fetched per keystroke, so it is 20 times too low." },
+        { t: "About 100, because the browser caches nearly every keystroke", ok: false, why: "Caching helps repeat prefixes, but you size the backend for the keystroke rate first." },
+        { t: "About 200,000, because every user may be typing at once", ok: false, why: "Daily users are spread across the day; averaging over 86,400 seconds gives far less." },
+      ],
       recall: [
         {
           id: "ac.qps",
@@ -34,7 +40,13 @@ export default {
       ],
     },
     "two-services": {
-      attempt: "You could store every query with its count in a SQL table and run a LIKE query per keystroke. Why does that fall apart, and how would you split the work instead?",
+      attempt: "You could keep every query and its count in a SQL table and run LIKE 'prefix%' ORDER BY count on each keystroke. How should the work be split instead? (select all that apply)",
+      attemptOptions: [
+        { t: "Count query frequencies in a separate gathering step that can run offline", ok: true, why: "Aggregating counts is heavy but does not need to happen while the user waits." },
+        { t: "Have a query service that only answers prefixes from data built ahead of time", ok: true, why: "Keeping the serving path read-only is what makes it fast enough per keystroke." },
+        { t: "Keep the SQL query but move it to a much bigger database server", ok: false, why: "Each keystroke would still scan and sort many rows, which does not scale to tens of thousands per second." },
+        { t: "Update the frequency counts inside the same request that serves each keystroke", ok: false, why: "Mixing writes into the hot read path slows every lookup; counting belongs offline." },
+      ],
       recall: [
         {
           id: "ac.split",
@@ -64,7 +76,13 @@ export default {
       ],
     },
     "the-trie": {
-      attempt: "You store queries in a prefix tree. A user types a single letter. How much of the tree would you have to visit to find the top 5, and how could you avoid visiting it at all?",
+      attempt: "You store queries in a prefix tree and a user types a single letter. What makes returning the top 5 fast? (select all that apply)",
+      attemptOptions: [
+        { t: "Store each node's own top 5 completions on the node itself", ok: true, why: "Then a lookup just reads one list instead of searching below the node." },
+        { t: "Cap the prefix length so reaching the node takes bounded time", ok: true, why: "People rarely type very long queries, so a cap of about 50 characters costs little." },
+        { t: "Walk the subtree under that letter and sort what you find", ok: false, why: "A one letter prefix sits above a huge subtree, so walking and sorting it is the slow part." },
+        { t: "Keep the top 5 lists only on leaf nodes to save memory", ok: false, why: "Lookups land on the prefix node, not a leaf, so the list has to live there." },
+      ],
       recall: [
         {
           id: "ac.naive-trie",
@@ -96,7 +114,13 @@ export default {
       ],
     },
     "data-gathering-done-offline": {
-      attempt: "Updating the trie on every search would cost too much. Design a pipeline that turns raw search activity into a fresh trie the servers can use.",
+      attempt: "Updating the prefix tree on every search would cost too much. How should fresh search activity reach the servers?",
+      attemptOptions: [
+        { t: "Log queries, roll them up per time window, rebuild the tree on a schedule and load it into memory", ok: true, why: "Batching the work offline keeps serving cheap and the tree reasonably fresh." },
+        { t: "Have each search write its count straight into the live serving tree", ok: false, why: "Every count change ripples up through cached ancestor lists, which is too slow per search." },
+        { t: "Have the query service count matching queries in the raw logs per request", ok: false, why: "Scanning logs at request time is far too slow for a 100 ms budget." },
+        { t: "Let each server rebuild its own tree from the raw logs whenever it restarts", ok: false, why: "Rebuilding from raw logs is slow; a stored tree lets servers reload quickly and consistently." },
+      ],
       recall: [
         {
           id: "ac.pipeline",
@@ -128,7 +152,14 @@ export default {
       ],
     },
     "query-service": {
-      attempt: "Your servers already answer from an in-memory trie. Name ways to cut latency or load further, starting from the browser.",
+      attempt: "Your servers already answer from an in-memory prefix tree. Which further changes cut latency or load? (select all that apply)",
+      attemptOptions: [
+        { t: "Let the browser cache results per prefix for about an hour", ok: true, why: "Suggestions for a prefix change rarely, so many keystrokes never reach the server." },
+        { t: "Fetch suggestions with background requests so the page never reloads", ok: true, why: "A small async request per keystroke is far cheaper than reloading the page." },
+        { t: "Log only a sample of queries instead of every one", ok: true, why: "Frequency rankings stay accurate from a sample while processing drops a lot." },
+        { t: "Send no-cache headers so users always get the newest suggestions", ok: false, why: "The tree only changes on rebuild, so skipping the cache adds load for no fresher answers." },
+        { t: "Move the tree into one shared SQL database so all servers read the same copy", ok: false, why: "That puts a network round trip and a query back on every keystroke." },
+      ],
       recall: [
         {
           id: "ac.speedups",
@@ -146,7 +177,13 @@ export default {
       ],
     },
     "trie-operations": {
-      attempt: "A suggestion turns out to be offensive and must disappear now, but the next trie rebuild is days away. What would you do?",
+      attempt: "A suggestion turns out to be offensive and must disappear now, but the next prefix tree rebuild is days away. What should you do?",
+      attemptOptions: [
+        { t: "Put a filter in front of the cache that drops it at once, then remove it in the next rebuild", ok: true, why: "The filter works immediately and the rebuild cleans up the data later." },
+        { t: "Start an emergency full rebuild and wait for it to finish", ok: false, why: "A rebuild takes far too long to be the immediate fix." },
+        { t: "Delete the query from the logs so its count falls to zero", ok: false, why: "That only changes future builds; the live tree keeps serving it." },
+        { t: "Edit the node and every ancestor's cached list in place on all servers", ok: false, why: "In-place edits ripple up the tree on every server, which is slow and easy to get wrong." },
+      ],
       recall: [
         {
           id: "ac.update",
@@ -175,7 +212,13 @@ export default {
       ],
     },
     "scaling-storage": {
-      attempt: "The trie no longer fits on one machine. If you split it by first letter, what goes wrong, and how would you pick the split points instead?",
+      attempt: "The prefix tree no longer fits on one machine. How should you choose where to split it?",
+      attemptOptions: [
+        { t: "Look at the historical query distribution and assign ranges so each shard holds about the same data", ok: true, why: "Prefixes are very uneven, so balanced ranges come from real data, not the alphabet." },
+        { t: "Give each first letter its own shard, 26 in total", ok: false, why: "Far more queries start with some letters than others, so shards end up badly skewed." },
+        { t: "Hash the full query string to pick a shard", ok: false, why: "A prefix lookup would then need to ask every shard, losing the locality the tree relies on." },
+        { t: "Shard by the user who typed the query", ok: false, why: "Suggestions are global, so every lookup would fan out to all shards." },
+      ],
       recall: [
         {
           id: "ac.shard",
@@ -192,7 +235,14 @@ export default {
       ],
     },
     "wrap-up": {
-      attempt: "Breaking news happens and everyone starts searching a brand-new phrase, but your trie is rebuilt weekly. How would you get it into suggestions within minutes?",
+      attempt: "Breaking news hits and everyone searches a brand-new phrase, but your prefix tree is rebuilt weekly. What gets it into suggestions within minutes? (select all that apply)",
+      attemptOptions: [
+        { t: "Give recent queries more weight than older ones", ok: true, why: "A fresh spike then outranks long-standing queries quickly." },
+        { t: "Use stream processing to update counts in near real time", ok: true, why: "Tools like Kafka or Flink process new searches as they arrive instead of waiting for the batch." },
+        { t: "Split data by time window so recent activity is handled on its own", ok: true, why: "A small recent window can be processed often without touching the full history." },
+        { t: "Rebuild the whole tree every minute instead of every week", ok: false, why: "A full rebuild is far too heavy to run that often." },
+        { t: "Turn off browser caching for all suggestions", ok: false, why: "That adds load everywhere but does nothing until the new phrase is in the tree." },
+      ],
       recall: [
         {
           id: "ac.trending",

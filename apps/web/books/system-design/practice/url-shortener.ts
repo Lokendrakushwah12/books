@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements-and-numbers": {
-      attempt: "A service will create 100 million short links a day and keep them for 10 years. Before reading: estimate write and read requests per second and total storage, and say what those numbers tell you about the design.",
+      attempt: "A service creates 100 million short links a day, keeps them for 10 years, and serves about 10 reads per write. Which estimate is closest?",
+      attemptOptions: [
+        { t: "About 1,200 writes/s, 12,000 reads/s, and roughly 365 billion records", ok: true, why: "100 M over 86,400 s is about 1,160/s, and 100 M x 365 x 10 is 365 billion." },
+        { t: "About 100,000 writes/s, 1 million reads/s, and roughly 1 billion records", ok: false, why: "A day has 86,400 seconds, so 100 M a day is only about 1,160/s." },
+        { t: "About 1,200 writes/s, 12,000 reads/s, and roughly 36 billion records", ok: false, why: "Ten years of 100 M a day is 365 billion, not 36." },
+        { t: "About 12,000 writes/s, 1,200 reads/s, and roughly 365 billion records", ok: false, why: "Reads outnumber writes 10 to 1, not the other way round." },
+      ],
       recall: [
         {
           id: "url.estimates",
@@ -33,7 +39,13 @@ export default {
       ],
     },
     "api": {
-      attempt: "Sketch the two HTTP endpoints a URL shortener needs: what each takes, and what each returns.",
+      attempt: "Which endpoints belong in a URL shortener's API? (select all that apply)",
+      attemptOptions: [
+        { t: "A POST that takes the long URL and returns the short URL", ok: true, why: "Creating a link needs the long URL in and the short one back." },
+        { t: "A GET on the short code that answers with an HTTP redirect to the long URL", ok: true, why: "Browsers follow redirects on their own, so the link just works." },
+        { t: "A GET on the short code that returns the long URL as JSON", ok: false, why: "A browser opening a link won't act on JSON; it needs a redirect." },
+        { t: "A PUT that changes where an existing short code points", ok: false, why: "Codes are fixed in this design, which keeps it and its caching simple." },
+      ],
       recall: [
         {
           id: "url.endpoints",
@@ -51,7 +63,13 @@ export default {
       ],
     },
     "301-vs-302": {
-      attempt: "When someone opens a short link, your server answers with a redirect. If browsers remembered that redirect, what would you save and what would you lose?",
+      attempt: "If browsers cached your redirect (a permanent 301) instead of asking you each time (a temporary 302), what changes? (select all that apply)",
+      attemptOptions: [
+        { t: "Repeat clicks skip your server, cutting its load", ok: true, why: "The browser goes straight to the long URL from its cache." },
+        { t: "You can no longer count every click", ok: true, why: "Clicks served from the browser cache never reach you." },
+        { t: "The very first click gets faster", ok: false, why: "The first click always has to reach your server; caching only helps repeats." },
+        { t: "You no longer need to store the mapping", ok: false, why: "New visitors still need your server to look the code up." },
+      ],
       recall: [
         {
           id: "url.redirect-choice",
@@ -69,7 +87,13 @@ export default {
       ],
     },
     "how-long-must-the-code-be": {
-      attempt: "Codes use digits plus upper and lower case letters, and you need room for 365 billion of them. How would you work out the shortest length that fits?",
+      attempt: "Codes use digits plus upper and lower case letters, and you need room for 365 billion of them. What is the shortest length that fits?",
+      attemptOptions: [
+        { t: "7, since 62 to the 7th is about 3.5 trillion", ok: true, why: "It is the smallest length whose count of codes passes 365 billion." },
+        { t: "6, since 62 to the 6th is plenty", ok: false, why: "62 to the 6th is about 56.8 billion, well short of 365 billion." },
+        { t: "12, the number of digits in 365 billion", ok: false, why: "Each position has 62 choices, not 10, so far fewer positions are needed." },
+        { t: "32, to match the length of an MD5 hash", ok: false, why: "Length is set by how many codes you need, not by any hash." },
+      ],
       recall: [
         {
           id: "url.code-length",
@@ -86,7 +110,13 @@ export default {
       ],
     },
     "two-ways-to-make-the-code": {
-      attempt: "Think of two different ways to turn a long URL into a 7-character code. For each, what happens when two different long URLs would end up with the same code?",
+      attempt: "You can hash the long URL and keep 7 characters, or convert a unique ID to base 62. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "Hashing can give two different URLs the same code, so you must check and retry", ok: true, why: "Cutting a hash to 7 characters makes collisions a real case." },
+        { t: "Base-62 of a unique ID can never collide", ok: true, why: "Distinct numbers always convert to distinct codes." },
+        { t: "Base-62 codes of IDs are hard to guess", ok: false, why: "Sequential IDs give sequential codes, so the next one is easy to guess." },
+        { t: "Hashing needs a distributed ID generator", ok: false, why: "The hash comes from the URL itself; no ID is involved." },
+      ],
       recall: [
         {
           id: "url.hash-approach",
@@ -117,7 +147,13 @@ export default {
       ],
     },
     "shortening-flow-base-62": {
-      attempt: "Someone submits a long URL that was already shortened last month. What should the service do, and what are the steps for a URL it has never seen?",
+      attempt: "Someone submits a long URL that was already shortened last month. What should the service do?",
+      attemptOptions: [
+        { t: "Look it up and return the existing short code", ok: true, why: "It saves a code and a row, and the user gets a working link." },
+        { t: "Make a fresh code so each submitter has their own", ok: false, why: "That wastes codes and storage for the same destination." },
+        { t: "Reject the request as a duplicate", ok: false, why: "The user just wants a short link, and you already have one." },
+        { t: "Replace the old code with a new one", ok: false, why: "Codes never change here, and replacing it would break links already shared." },
+      ],
       recall: [
         {
           id: "url.shorten-flow",
@@ -135,7 +171,13 @@ export default {
       ],
     },
     "redirect-flow": {
-      attempt: "At 11,600 redirects a second, most clicks go to a small set of popular links. How would you serve a redirect so the database barely notices that traffic?",
+      attempt: "At 11,600 redirects a second, most clicks go to a small set of popular links. Which steps keep the database quiet? (select all that apply)",
+      attemptOptions: [
+        { t: "Keep a short code to long URL cache in memory and check it first", ok: true, why: "Popular links are served without touching the database." },
+        { t: "On a cache miss, read the database and put the result in the cache", ok: true, why: "The next click on that link becomes a cache hit." },
+        { t: "Add a database index on the long URL column", ok: false, why: "Redirects look up by short code, not by long URL." },
+        { t: "Load every link into the cache at startup", ok: false, why: "Hundreds of billions of records won't fit, and only the hot ones need to." },
+      ],
       recall: [
         {
           id: "url.redirect-flow",
@@ -165,7 +207,13 @@ export default {
       ],
     },
     "wrap-up": {
-      attempt: "Your shortener is live. List what you'd add to protect it from abuse, to let it scale, and to count clicks without slowing down redirects.",
+      attempt: "Your shortener is live and you want click counts without slowing redirects down. Which approach fits?",
+      attemptOptions: [
+        { t: "Answer with a 302 and drop a click event on a queue to count later", ok: true, why: "Every click reaches you, and the counting happens off the hot path." },
+        { t: "Answer with a 301 and count clicks from the server logs", ok: false, why: "Browsers cache a 301, so repeat clicks never show up in your logs." },
+        { t: "Increment a counter row in the database before sending each redirect", ok: false, why: "It adds a write to every redirect and turns popular links into hot rows." },
+        { t: "Ask the destination page to report the click back", ok: false, why: "You don't control the sites your links point to." },
+      ],
       recall: [
         {
           id: "url.scale-out",

@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "requirements": {
-      attempt: "You open an app and see recent posts from the people you follow. Before reading: where in the system does the work of combining posts with your follow list happen, and when?",
+      attempt: "You open an app and see recent posts from people you follow. What is the central design question?",
+      attemptOptions: [
+        { t: "When to do the work of joining posts with who follows whom", ok: true, why: "Doing it at post time or at read time is the decision the whole design turns on." },
+        { t: "Which database can hold the largest number of posts", ok: false, why: "Storage matters, but it isn't what shapes the feed design." },
+        { t: "How to rank posts by relevance with a learned model", ok: false, why: "Reverse chronological order is enough; the hard part is assembling the feed." },
+        { t: "How to compress images and video so posts load fast", ok: false, why: "A CDN handles media; the core question is the join." },
+      ],
       recall: [
         {
           id: "nf.core-question",
@@ -34,7 +40,13 @@ export default {
       ],
     },
     "apis": {
-      attempt: "Design the smallest API that lets a signed-in user post and read their feed. What does each call take and return?",
+      attempt: "What is the smallest API that lets a signed-in user publish a post and read their feed?",
+      attemptOptions: [
+        { t: "A POST to publish content and a GET to read the feed, both carrying an auth token", ok: true, why: "Two calls cover both operations, and the token says who \"me\" is." },
+        { t: "One GET per friend, with the client merging the results itself", ok: false, why: "That pushes the join onto the client and costs hundreds of calls." },
+        { t: "A single POST that publishes and also returns the updated feed", ok: false, why: "Reading the feed shouldn't require posting something." },
+        { t: "A GET that takes a user id in the URL, so any client can fetch any feed", ok: false, why: "The auth token identifies the reader; a raw id lets anyone read anyone's feed." },
+      ],
       recall: [
         {
           id: "nf.api",
@@ -52,7 +64,13 @@ export default {
       ],
     },
     "two-flows": {
-      attempt: "Split the feed into the work done when someone posts and the work done when someone reads. What does each side do with the post?",
+      attempt: "Split the feed into work done when someone posts and work done when someone reads. Which belong where? (select all that apply)",
+      attemptOptions: [
+        { t: "On post: save the post, then push its id to friends' feeds", ok: true, why: "Publishing stores the post and fans out a reference." },
+        { t: "On read: get the list of post ids, then fill in the full posts", ok: true, why: "Reading fetches ids and hydrates them into posts." },
+        { t: "On post: copy the full post body into every friend's feed", ok: false, why: "Only ids are fanned out; copying bodies wastes memory." },
+        { t: "On read: scan every post in the database for ones by friends", ok: false, why: "A full scan per feed load would never keep up." },
+      ],
       recall: [
         {
           id: "nf.flows",
@@ -70,7 +88,14 @@ export default {
       ],
     },
     "fan-out-the-central-decision": {
-      attempt: "A user with 10 million followers posts. Compare writing that post into every follower's feed right now versus building each follower's feed only when they open the app. Which hurts more, and for whom?",
+      attempt: "A user with 10 million followers posts. Which statements hold? (select all that apply)",
+      attemptOptions: [
+        { t: "Writing into every follower's feed now means 10 million writes for one post", ok: true, why: "That is the celebrity, or hot key, problem of fan-out on write." },
+        { t: "Building feeds at read time makes each load slow, since it queries many sources", ok: true, why: "Fan-out on read trades cheap writes for expensive reads." },
+        { t: "Pushing for most users and pulling only celebrities keeps reads fast without the write storm", ok: true, why: "The hybrid avoids the worst case of each approach." },
+        { t: "Fan-out on write costs nothing for followers who never open the app", ok: false, why: "Their feeds are still written, which is wasted work." },
+        { t: "Fan-out on read is at its most expensive for celebrity posts", ok: false, why: "Pulling has no hot key problem; one post is just read when needed." },
+      ],
       recall: [
         {
           id: "nf.push-vs-pull",
@@ -102,7 +127,13 @@ export default {
       ],
     },
     "fan-out-service-step-by-step": {
-      attempt: "A post was just published. List the steps needed to get its reference into each friend's feed, including who should not receive it.",
+      attempt: "A post was just published. What do the fan-out workers write into each friend's feed cache?",
+      attemptOptions: [
+        { t: "Just the post id and user id, keeping only the latest entries per user", ok: true, why: "IDs keep the cache small, and most users only scroll recent posts." },
+        { t: "The full post with its images, so reads need nothing else", ok: false, why: "Copying full posts per friend would blow up memory." },
+        { t: "Every post that friend has ever been shown, kept forever", ok: false, why: "Old entries are rarely read and can come from the database." },
+        { t: "Nothing; each friend reads straight from the poster's timeline", ok: false, why: "That is fan-out on read, not the fan-out workers' job." },
+      ],
       recall: [
         {
           id: "nf.fanout-steps",
@@ -135,7 +166,13 @@ export default {
       ],
     },
     "reading-the-feed": {
-      attempt: "The feed cache gives you a list of post IDs for a user. What else must you fetch to show a usable feed, and where should images and video come from?",
+      attempt: "The feed cache gives you a list of post ids for a user. What else is needed to show a usable feed? (select all that apply)",
+      attemptOptions: [
+        { t: "Fetch post contents from the post cache", ok: true, why: "IDs alone have nothing to display." },
+        { t: "Fetch author names and avatars from the user cache", ok: true, why: "Each post needs its author shown." },
+        { t: "Point images and video at a CDN", ok: true, why: "Media is served from the CDN, not through the feed service." },
+        { t: "Stream the video bytes through the feed service inside the JSON", ok: false, why: "That makes the API slow and heavy; the JSON should carry URLs only." },
+      ],
       recall: [
         {
           id: "nf.hydrate",
@@ -153,7 +190,13 @@ export default {
       ],
     },
     "cache-layers": {
-      attempt: "You have like counts, post bodies and follow relationships to cache. Would you put them in one cache? Explain what differs between them.",
+      attempt: "You need to cache like counts, post bodies and follow relationships. How should you lay out the caches?",
+      attemptOptions: [
+        { t: "Split them by access pattern, since tiny hot counters and large unchanging posts need different handling", ok: true, why: "Different update rates and sizes call for different eviction and invalidation." },
+        { t: "One big shared cache, since a single eviction policy is simplest to run", ok: false, why: "Constant counter churn would evict large posts that rarely change." },
+        { t: "One cache per database table, mirroring the schema exactly", ok: false, why: "Tables don't reflect how data is read or how often it changes." },
+        { t: "Skip caching counters entirely because they change too often", ok: false, why: "Counters are read constantly and are tiny, so they are ideal to cache." },
+      ],
       recall: [
         {
           id: "nf.split-caches",
@@ -185,7 +228,13 @@ export default {
       ],
     },
     "wrap-up": {
-      attempt: "Your dashboard shows a total-likes number that is recomputed with COUNT(*) on every page view. When would you switch to storing a running counter, and why is that the same question as fan-out?",
+      attempt: "A dashboard recomputes total likes with COUNT(*) on every page view. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "A stored running counter pays off when reads far outnumber writes", ok: true, why: "You pay a little per like instead of a full count per view." },
+        { t: "It is the same choice as fan-out on write versus fan-out on read", ok: true, why: "Both ask whether to precompute on write or compute on read." },
+        { t: "COUNT(*) per view is always fine because databases cache query results", ok: false, why: "Counts over growing tables get slower and caches go stale on every write." },
+        { t: "Precomputing is right even when writes vastly outnumber reads", ok: false, why: "Then you pay on every write for results almost nobody reads." },
+      ],
       recall: [
         {
           id: "nf.precompute",

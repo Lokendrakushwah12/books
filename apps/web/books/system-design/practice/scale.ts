@@ -3,7 +3,13 @@ import type { ChapterPractice } from "@/books/practice-types"
 export default {
   sections: {
     "split-the-database-out": {
-      attempt: "Your app runs web code, database and cache on one server and it is starting to struggle. Before reading: list the different ways a single box can fail you, and say what the very first piece you would move off it is, and why.",
+      attempt: "Your app runs web code, database and cache on one server and it is starting to struggle. What is the usual first piece to move onto its own machine?",
+      attemptOptions: [
+        { t: "The database", ok: true, why: "It holds the state, so separating it lets the cheap web tier and the precious data tier scale on their own." },
+        { t: "The static images and scripts", ok: false, why: "That helps a little, but the key split is stateful data versus stateless code." },
+        { t: "Nothing yet; switch to a NoSQL database first", ok: false, why: "Relational is the default; switch only when you can name the limit you hit." },
+        { t: "Break the app into many microservices", ok: false, why: "A big rewrite that still leaves the data and code fighting over one box." },
+      ],
       recall: [
         {
           id: "sc.four-pressures",
@@ -34,7 +40,14 @@ export default {
       ],
     },
     "vertical-vs-horizontal-scaling": {
-      attempt: "Your database server is at 90% CPU. You could buy a machine four times bigger or add three more machines. What does each option cost you now, and what does each leave you exposed to later?",
+      attempt: "Your database server is at 90% CPU. You could buy a machine four times bigger or add three more machines. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "The bigger machine needs no code changes", ok: true, why: "Scaling up is just more CPU and memory under the same software." },
+        { t: "The bigger machine is still one point of failure with a hard ceiling", ok: true, why: "There is a largest box you can buy, and it can still die." },
+        { t: "More machines need something to spread traffic and manage shared state", ok: true, why: "Scaling out brings load balancing and distributed problems with it." },
+        { t: "More machines remove failure risk entirely", ok: false, why: "They survive single failures but add network partitions and distributed bugs." },
+        { t: "The bigger machine can keep scaling as far as you need", ok: false, why: "Hardware tops out, and the top tier is very expensive." },
+      ],
       recall: [
         {
           id: "sc.up-vs-out",
@@ -51,7 +64,13 @@ export default {
       ],
     },
     "load-balancer": {
-      attempt: "You now have two web servers. How do users reach them, and what should happen when one of them crashes in the middle of the day?",
+      attempt: "You now have two web servers. How should users reach them so one can crash without an outage?",
+      attemptOptions: [
+        { t: "Through one public address on a load balancer that forwards to servers on private addresses", ok: true, why: "It stops sending traffic to a dead server, and users never see the change." },
+        { t: "List both server addresses in DNS and let clients pick one", ok: false, why: "Clients cache addresses and keep hitting the dead server." },
+        { t: "Send everything to server A, which forwards overflow to server B", ok: false, why: "A is still the single way in; if it dies, so does the site." },
+        { t: "Assign each user to a fixed server when they sign up", ok: false, why: "A crash takes all of that server's users down with it." },
+      ],
       recall: [
         {
           id: "sc.lb-benefits",
@@ -68,7 +87,13 @@ export default {
       ],
     },
     "database-replication": {
-      attempt: "Your app does 50 reads for every write and the database is overloaded. How could extra database machines help, and what new bug might users report afterwards?",
+      attempt: "Your app does 50 reads for every write and the database is overloaded. You add read replicas that copy from the main database. Which are true afterwards? (select all that apply)",
+      attemptOptions: [
+        { t: "Read capacity grows with each replica you add", ok: true, why: "Reads spread across copies, and reads are most of the load." },
+        { t: "A user may not see a change they just saved", ok: true, why: "Replicas lag the primary, so a read right after a write can be stale." },
+        { t: "Write capacity grows with each replica too", ok: false, why: "Every write still goes through the one primary." },
+        { t: "Every replica always holds exactly the same data as the primary", ok: false, why: "Copying takes time, so replicas are briefly behind." },
+      ],
       recall: [
         {
           id: "sc.replication",
@@ -99,7 +124,14 @@ export default {
       ],
     },
     "cache": {
-      attempt: "Your product page runs an expensive database query on every view, but the product data changes a few times a day. Design a way to avoid most of those queries, and list what could go wrong with it.",
+      attempt: "Your product page runs an expensive query on every view, but the data changes only a few times a day. You add a cache. Which practices are sound? (select all that apply)",
+      attemptOptions: [
+        { t: "Check the cache first and fill it from the database on a miss", ok: true, why: "Repeat views are served from memory and only misses cost a query." },
+        { t: "Delete the cached entry when the product is updated", ok: true, why: "The next read refills it with fresh data, with only a short stale window." },
+        { t: "Give entries an expiry time", ok: true, why: "Stale or unused entries age out instead of living forever." },
+        { t: "Treat the cache as the only copy so the database can be skipped", ok: false, why: "Caches are volatile; losing one must not lose data." },
+        { t: "Use a one-month expiry since the data rarely changes", ok: false, why: "Without other invalidation, users could see old data for weeks." },
+      ],
       recall: [
         {
           id: "sc.cache-aside",
@@ -130,7 +162,13 @@ export default {
       ],
     },
     "cdn": {
-      attempt: "Users in Australia complain that your images and JavaScript load slowly from your US servers. What would you do, and how would you ship a new version of a JS file without users getting the old one?",
+      attempt: "Your images and JavaScript now sit on a CDN near users. What is the most reliable way to ship a new version of a JS file so nobody gets the old one?",
+      attemptOptions: [
+        { t: "Put a version in the file name, like app.v42.js, and point pages at the new name", ok: true, why: "A new name is a new cache entry, so no edge can serve the old file for it." },
+        { t: "Ask the CDN to purge the file after each deploy", ok: false, why: "Purges take time to reach every edge and are easy to forget." },
+        { t: "Set a very long expiry so the CDN fetches less often", ok: false, why: "That makes the old file stick around even longer." },
+        { t: "Overwrite the file on your server and let the CDN notice", ok: false, why: "Edges keep serving their cached copy until it expires." },
+      ],
       recall: [
         {
           id: "sc.cdn-how",
@@ -160,7 +198,13 @@ export default {
       ],
     },
     "stateless-web-tier": {
-      attempt: "Each web server keeps logged-in users' sessions in its own memory. What breaks when you autoscale from 3 servers to 10 and back down to 3?",
+      attempt: "Each web server keeps logged-in users' sessions in its own memory. What goes wrong when you autoscale from 3 servers to 10 and back to 3?",
+      attemptOptions: [
+        { t: "Users get bounced or logged out, because their session lives only on one server", ok: true, why: "New servers don't have it, and removed servers take it with them." },
+        { t: "Sessions get copied to every server and waste memory", ok: false, why: "In-memory sessions aren't shared at all; that is the problem." },
+        { t: "Nothing, as long as the load balancer uses round robin", ok: false, why: "Round robin sends users to servers that don't hold their session." },
+        { t: "The database gets overloaded with session writes", ok: false, why: "The sessions never reach the database in this setup." },
+      ],
       recall: [
         {
           id: "sc.stateless",
@@ -177,7 +221,14 @@ export default {
       ],
     },
     "multiple-data-centers": {
-      attempt: "You want to serve users from both Europe and the US, and survive one region going dark. What three problems will you have to solve?",
+      attempt: "You want to serve users from both Europe and the US, and survive one region going dark. Which problems must you solve? (select all that apply)",
+      attemptOptions: [
+        { t: "Route each user to a nearby, healthy region", ok: true, why: "Location and health aware DNS sends traffic away from a dead region." },
+        { t: "Keep data in sync across regions, which may briefly disagree", ok: true, why: "Replication between regions is usually asynchronous." },
+        { t: "Ship the same version to every region", ok: true, why: "Regions that drift apart behave differently when traffic shifts." },
+        { t: "Make every write wait until both regions have stored it", ok: false, why: "That adds a cross-ocean round trip to every write; async replication is the norm." },
+        { t: "Buy much bigger machines in each region", ok: false, why: "Bigger boxes don't help with routing, sync or a whole region failing." },
+      ],
       recall: [
         {
           id: "sc.multi-dc",
@@ -195,7 +246,13 @@ export default {
       ],
     },
     "message-queue": {
-      attempt: "Users upload photos that need resizing, which takes a few seconds each. Traffic spikes at lunch. How would you keep uploads fast and avoid failures during the spike?",
+      attempt: "Users upload photos that take a few seconds each to resize, and traffic spikes at lunch. How do you keep uploads fast?",
+      attemptOptions: [
+        { t: "Put a resize job on a queue, reply right away, and let workers process jobs", ok: true, why: "The upload returns at once, and the queue grows during spikes instead of requests failing." },
+        { t: "Resize inside the request, and add web servers before lunch", ok: false, why: "Each upload still waits seconds, and you must guess the spike." },
+        { t: "Start a background thread on the web server for each upload", ok: false, why: "Work is lost if the server dies, and a spike still swamps that box." },
+        { t: "Raise the request timeout so slow uploads don't fail", ok: false, why: "Users still wait, and held connections make the spike worse." },
+      ],
       recall: [
         {
           id: "sc.queue-why",
@@ -226,7 +283,13 @@ export default {
       ],
     },
     "logging-metrics-automation": {
-      attempt: "You now run 40 servers and something is intermittently slow. How do you find out what is wrong without logging into each machine?",
+      attempt: "You run 40 servers and something is intermittently slow. What do you need to find the cause? (select all that apply)",
+      attemptOptions: [
+        { t: "Logs from every server collected in one searchable place", ok: true, why: "You can search across all machines at once." },
+        { t: "Metrics such as CPU, memory and per-tier latency over time", ok: true, why: "Graphs show where and when things slowed down." },
+        { t: "SSH into each server and read its log", ok: false, why: "Too slow across 40 boxes, and you may miss the moment it happened." },
+        { t: "Turn on verbose logging on every server and wait", ok: false, why: "More text scattered over 40 machines is still unsearchable." },
+      ],
       recall: [
         {
           id: "sc.observability",
@@ -243,7 +306,13 @@ export default {
       ],
     },
     "sharding-the-database": {
-      attempt: "Your single primary database can no longer keep up with writes, and replicas don't help. How would you split the data across several databases, and how would you decide which rows go where?",
+      attempt: "Your single primary database can no longer keep up with writes. You split rows across several databases. What matters most in deciding which rows go where?",
+      attemptOptions: [
+        { t: "A key that spreads data evenly and keeps most queries on one database", ok: true, why: "Even spread avoids hot spots, and single-shard queries stay cheap." },
+        { t: "Putting each table on its own database", ok: false, why: "The busiest table still lands on one machine." },
+        { t: "Splitting by creation date so new rows go together", ok: false, why: "All new writes hit the newest shard, so it becomes the bottleneck." },
+        { t: "Placing rows randomly", ok: false, why: "Data spreads evenly, but every lookup has to ask every shard." },
+      ],
       recall: [
         {
           id: "sc.shard-key",
@@ -285,7 +354,14 @@ export default {
       ],
     },
     "the-checklist": {
-      attempt: "Without looking back, list the moves you would expect a system to have made by the time it serves millions of users.",
+      attempt: "Which moves would you expect a system serving millions of users to have made? (select all that apply)",
+      attemptOptions: [
+        { t: "Web servers hold no session state of their own", ok: true, why: "Then any server can handle any request and scaling is easy." },
+        { t: "Static files are served from a CDN", ok: true, why: "Nearby copies cut latency and take load off your servers." },
+        { t: "Every tier has redundancy", ok: true, why: "No single box failing should take the system down." },
+        { t: "Sticky sessions pin each user to one web server", ok: false, why: "That ties users to machines and makes scaling painful." },
+        { t: "Everything runs on one very large server for simplicity", ok: false, why: "One box has a ceiling and is a single point of failure." },
+      ],
       recall: [
         {
           id: "sc.checklist",

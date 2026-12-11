@@ -29,13 +29,18 @@ console.log("srs ok")
 // Every section of every chapter that has practice must have an entry, and card ids must be unique.
 const { readdirSync } = await import("node:fs")
 const dir = new URL("../books/system-design/practice/", import.meta.url)
-const practice: Record<string, { sections: Record<string, { recall: { id: string; q: string; options?: { ok: boolean; why?: string }[] }[] }> }> = {}
+const practice: Record<string, { sections: Record<string, { attempt: string; attemptOptions?: { ok: boolean; why?: string }[]; recall: { id: string; q: string; options?: { ok: boolean; why?: string }[] }[] }> }> = {}
 for (const f of readdirSync(dir).filter((f) => f.endsWith(".ts") && !["index.ts", "scenarios.ts"].includes(f)))
   practice[f.slice(0, -3)] = (await import(new URL(f, dir).href)).default
 const ids = new Set<string>()
 for (const [chapter, p] of Object.entries(practice)) {
   const slugs = readdirSync(new URL(`../content/system-design/${chapter}`, import.meta.url)).map((f) => f.replace(/^\d+-/, "").replace(/\.mdx$/, ""))
   for (const s of slugs) assert.ok(p.sections[s], `${chapter}/${s} has no practice`)
+  for (const [slug, sec] of Object.entries(p.sections)) {
+    const o = sec.attemptOptions ?? [], right = o.filter((x) => x.ok).length
+    assert.ok(o.length >= 4 && o.length <= 5 && right >= 1 && right < o.length, `${chapter}/${slug}: guess needs 4-5 options, some right, some wrong`)
+    assert.ok(o.every((x) => x.why), `${chapter}/${slug}: every guess option needs a why`)
+  }
   for (const sec of Object.values(p.sections)) for (const r of sec.recall) {
     assert.ok(!ids.has(r.id), `duplicate card id ${r.id}`); ids.add(r.id)
     const o = r.options ?? [], right = o.filter((x) => x.ok).length
