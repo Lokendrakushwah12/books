@@ -6,14 +6,13 @@ import { useEffect, useRef, useState } from "react"
 import { useTheme } from "next-themes"
 import { Popover } from "@base-ui/react/popover"
 import { Bars3Icon, MoonIcon, SunIcon, XMarkIcon } from "@heroicons/react/20/solid"
+import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
 import { LogoMark } from "@/components/logo"
 import { getBook } from "@/books"
 import type { Book } from "@/books/types"
 import { chapterLabel, locate, sectionHref, sectionsOf } from "@/lib/chapters"
 import { cn } from "@/lib/utils"
-
-const iconButton =
-  "inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-[var(--fluid-accent)]"
 
 export function TopBar() {
   const params = useParams<{ book?: string; chapter?: string; section?: string }>()
@@ -61,18 +60,20 @@ export function TopBar() {
         )}
 
         <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            className={iconButton}
-            aria-label="Toggle light and dark"
-            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-          >
-            <SunIcon className="hidden size-[18px] dark:block" />
-            <MoonIcon className="size-[18px] dark:hidden" />
-          </button>
+          <Tooltip content="Light or dark">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Toggle light and dark"
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            >
+              <SunIcon className="hidden dark:block" />
+              <MoonIcon className="dark:hidden" />
+            </Button>
+          </Tooltip>
           {book && <Popover.Root open={open} onOpenChange={setOpen}>
-            <Popover.Trigger className={cn(iconButton, open && "bg-hover text-foreground")} aria-label="Contents">
-              {open ? <XMarkIcon className="size-[18px]" /> : <Bars3Icon className="size-[18px]" />}
+            <Popover.Trigger render={<Button variant="ghost" size="icon" active={open} aria-label="Contents" />}>
+              {open ? <XMarkIcon /> : <Bars3Icon />}
             </Popover.Trigger>
             <Popover.Portal>
               <Popover.Positioner side="bottom" align="end" sideOffset={10} className="z-50">

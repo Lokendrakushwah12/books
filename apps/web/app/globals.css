@@ -1071,18 +1071,6 @@ body, .prose, input, button { font-variant-numeric: tabular-nums; }
   background-size: 12px 12px;
 }
 .knob [role="slider"], .knob { min-width: 0; }
-.run-button {
-  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
-  border-radius: 10px; font-size: 14px; color: white; background: var(--fluid-accent);
-  font-variation-settings: 'wght' 560, 'opsz' 14, 'ROND' 15; transition: filter .15s;
-}
-.run-button:hover { filter: brightness(1.08); }
-.ghost-button {
-  display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px;
-  font-size: 14px; color: var(--muted-foreground); border: 1px solid var(--border);
-}
-.ghost-button:hover { color: var(--foreground); background: var(--muted); }
-
 .cover {
   background:
     radial-gradient(rgba(255,255,255,.22) 1px, transparent 1px) 0 0 / 14px 14px,

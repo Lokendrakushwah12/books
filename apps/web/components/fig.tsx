@@ -1,6 +1,9 @@
 "use client"
 
-import { PlayIcon, ArrowPathIcon, AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid"
+import { AdjustmentsHorizontalIcon } from "@heroicons/react/20/solid"
+import { Button } from "@/components/ui/button"
+import { Tabs, TabsItem } from "@/components/ui/tabs"
+import { heroIcons } from "@/lib/icons-hero"
 import { Slider as FluidSlider } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"
 
@@ -126,18 +129,9 @@ export function Knob({ label, value, min, max, step = 1, onChange, format = Stri
 
 export function RunButton({ running, onClick, label = "Run" }: { running?: boolean; onClick: () => void; label?: string }) {
   return (
-    <button type="button" onClick={onClick} className="run-button">
-      {running ? <ArrowPathIcon className="size-4 animate-spin [animation-duration:1.4s]" /> : <PlayIcon className="size-4" />}
+    <Button variant="primary" size="default" onClick={onClick} disabled={running} leadingIcon={running ? heroIcons.loader : heroIcons.play}>
       {running ? "Running" : label}
-    </button>
-  )
-}
-
-export function GhostButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="ghost-button">
-      {children}
-    </button>
+    </Button>
   )
 }
 
@@ -145,23 +139,9 @@ export function Segmented<T extends string>({ value, options, onChange }: {
   value: T; options: { value: T; label: string }[]; onChange: (v: T) => void
 }) {
   return (
-    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1" role="tablist">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="tab"
-          aria-selected={o.value === value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "h-8 rounded-lg px-2 text-[13px] transition-colors",
-            o.value === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <Tabs selectedIndex={options.findIndex((o) => o.value === value)} onSelect={(i) => onChange(options[i].value)} size="default">
+      {options.map((o, i) => <TabsItem key={o.value} index={i} label={o.label} />)}
+    </Tabs>
   )
 }
 

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowRightIcon } from "@heroicons/react/20/solid"
+import { LinkButton } from "@/components/link-button"
 import { books } from "@/books"
 import { BookCover } from "@/components/book-cover"
 import { ContinueReading } from "@/components/progress"
@@ -56,10 +56,8 @@ export default function Library() {
                 </dl>
 
                 <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-5">
-                  <ContinueReading bookSlug={book.slug} className="inline-flex h-10 items-center gap-2 rounded-xl bg-foreground px-4 text-[14px] text-background transition-opacity hover:opacity-90" />
-                  <Link href={`/${book.slug}#contents`} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-background px-4 text-[14px] text-foreground transition-colors hover:bg-muted">
-                    Contents <ArrowRightIcon className="size-4 text-muted-foreground" />
-                  </Link>
+                  <ContinueReading bookSlug={book.slug} />
+                  <LinkButton href={`/${book.slug}#contents`} trailingIcon="arrow-right">Contents</LinkButton>
                 </div>
               </div>
             </li>

@@ -1,13 +1,11 @@
 import Link from "next/link"
-import { ArrowUpRightIcon, BookOpenIcon, ListBulletIcon } from "@heroicons/react/20/solid"
+import { ArrowUpRightIcon } from "@heroicons/react/20/solid"
+import { LinkButton } from "@/components/link-button"
 import { notFound } from "next/navigation"
 import { books, getBook } from "@/books"
 import { appendices, chapterLabel, partsOf, sectionHref, sectionsOf } from "@/lib/chapters"
 import { ContinueReading } from "@/components/progress"
 import { BookCover } from "@/components/book-cover"
-
-const sideButton =
-  "flex h-10 items-center justify-center gap-2 rounded-xl border border-border text-[14px] text-foreground transition-colors hover:bg-muted"
 
 export const dynamicParams = false
 
@@ -29,16 +27,16 @@ export default async function BookHome({ params }: { params: Promise<{ book: str
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <BookCover book={book} className="max-h-[420px] max-lg:mx-auto max-lg:w-[240px]" />
         <div className="mx-auto mt-4 grid max-w-[240px] gap-2">
-          <ContinueReading bookSlug={book.slug} className="flex h-10 items-center justify-center gap-2 rounded-xl bg-foreground text-[14px] text-background transition-opacity hover:opacity-90" />
+          <ContinueReading bookSlug={book.slug} className="w-full" />
           {appendices(book).map((c) => (
-            <Link key={c.slug} href={sectionHref(book, c, sectionsOf(book, c)[0])} className={sideButton}>
-              {c.slug === "glossary" ? <ListBulletIcon className="size-4 text-muted-foreground" /> : <BookOpenIcon className="size-4 text-muted-foreground" />} {c.title}
-            </Link>
+            <LinkButton key={c.slug} href={sectionHref(book, c, sectionsOf(book, c)[0])} icon={c.slug === "glossary" ? "tag" : "file"} className="w-full">
+              {c.title}
+            </LinkButton>
           ))}
           {book.source?.url && (
-            <a href={book.source.url} target="_blank" rel="noreferrer" className={sideButton}>
-              The source book <ArrowUpRightIcon className="size-4 text-muted-foreground" />
-            </a>
+            <LinkButton href={book.source.url} external variant="tertiary" trailingIcon="link" className="w-full">
+              The source book
+            </LinkButton>
           )}
         </div>
       </aside>

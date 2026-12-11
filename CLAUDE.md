@@ -30,6 +30,10 @@ Available in every section (registered in `apps/web/mdx-components.tsx`):
 
 ## Conventions
 
+- Use Fluid components from `apps/web/components/ui` for every control: `Button` (links too, via
+  `LinkButton` in `components/link-button.tsx`), `Tabs`, `Tooltip`, `Breadcrumb`, `Slider`. Never
+  hand-roll a button or toggle: Fluid's carry the press effect, focus ring and size ladder.
+
 - Font is Allo with roundness 15: every `font-variation-settings` string carries `'ROND' 15`.
 - Icons are Heroicons 20/solid. Numbers are tabular.
 - Series colours are `--series-amber|sky|green|rose` and `--fluid-accent`, via `C` in `fig.tsx`.

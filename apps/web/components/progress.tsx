@@ -1,8 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useSyncExternalStore } from "react"
-import { PlayIcon } from "@heroicons/react/20/solid"
+import { LinkButton } from "@/components/link-button"
 import { getBook } from "@/books"
 import { firstHref, locate, sectionHref } from "@/lib/chapters"
 
@@ -23,9 +22,8 @@ export function ContinueReading({ bookSlug, className }: { bookSlug: string; cla
   const [, , chapter, section] = last?.split("/") ?? []
   const here = chapter && section ? locate(book, chapter, section) : null
   return (
-    <Link href={here ? sectionHref(book, here.chapter, here.section) : firstHref(book)} className={className}>
-      <PlayIcon className="size-4" />
+    <LinkButton variant="primary" icon="play" href={here ? sectionHref(book, here.chapter, here.section) : firstHref(book)} className={className}>
       {here ? `Continue reading · ${here.section.n}` : "Start reading"}
-    </Link>
+    </LinkButton>
   )
 }

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeftIcon, ArrowRightIcon, ChevronRightIcon } from "@heroicons/react/20/solid"
+import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/20/solid"
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "@/components/ui/breadcrumb"
 import { books, getBook } from "@/books"
 import { chapterLabel, locate, sectionHref, sectionsOf } from "@/lib/chapters"
 import { RememberPlace } from "@/components/progress"
@@ -32,18 +33,29 @@ export default async function SectionPage({ params }: Params) {
     <main className="px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
       <RememberPlace book={slug} path={path} />
       <article className="prose mx-auto">
-        <nav className="not-prose mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]" aria-label="Breadcrumb">
-          <Link href={`/${slug}#contents`} className="text-muted-foreground transition-colors hover:text-foreground">Contents</Link>
-          <ChevronRightIcon className="size-3.5 text-muted-foreground/60" />
-          <Link href={sectionHref(book, here.chapter, here.sections[0])} className="text-[var(--fluid-accent)]">
-            {chapterLabel(here.chapter)} · {here.chapter.title}
-          </Link>
+        <div className="not-prose mb-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href={`/${slug}#contents`} />}>Contents</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbItem>
+                {single ? (
+                  <BreadcrumbPage>{chapterLabel(here.chapter)} · {here.chapter.title}</BreadcrumbPage>
+                ) : (
+                  <BreadcrumbLink render={<Link href={sectionHref(book, here.chapter, here.sections[0])} />}>
+                    {chapterLabel(here.chapter)} · {here.chapter.title}
+                  </BreadcrumbLink>
+                )}
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           {!single && (
-            <span className="border-l border-border pl-2 text-muted-foreground">
+            <span className="border-l border-border pl-3 font-mono text-[12px] text-muted-foreground">
               {here.section.index + 1} of {here.sections.length}
             </span>
           )}
-        </nav>
+        </div>
         <p className="section-number">{here.section.n}</p>
         <h1>{here.section.title}</h1>
         {here.section.index === 0 && <p className="lede">{here.chapter.blurb}</p>}
