@@ -21,7 +21,7 @@ export function SystemDesignArt({ layer }: { layer: 0 | 1 }) {
       <path d={`M ${at(-20).join(" ")} A ${r} ${r} 0 0 1 ${at(35).join(" ")} L ${cx} ${cy} Z`} stroke="none" opacity=".85" />
       {nodes.map((d) => { const [x, y] = at(d); return <circle key={d} cx={x} cy={y} r="8" stroke="none" /> })}
       {[12, 62, 128, 190, 250, 300].map((d) => { const [x, y] = at(d); return <circle key={d} cx={x} cy={y} r="3" stroke="none" /> })}
-      <text x="150" y="128" stroke="none" fontSize="64" transform="rotate(-6 150 128)" style={{ fontFamily: "var(--font-script)" }}>design</text>
+      <text x="62" y="132" stroke="none" fontSize="60" letterSpacing="-2" transform="skewX(-10)" style={{ fontFamily: "var(--font-sans)", fontVariationSettings: "'wght' 250, 'opsz' 48, 'ROND' 15" }}>design</text>
       <text x="282" y="378" stroke="none" fontSize="9" letterSpacing="1.6" textAnchor="end" style={{ fontFamily: "var(--font-mono)" }}>ONE TO MILLIONS</text>
     </g>
   )

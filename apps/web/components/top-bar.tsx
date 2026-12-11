@@ -8,7 +8,7 @@ import { Popover } from "@base-ui/react/popover"
 import { Bars3Icon, MoonIcon, SunIcon, XMarkIcon } from "@heroicons/react/20/solid"
 import { Button } from "@/components/ui/button"
 import { Tooltip } from "@/components/ui/tooltip"
-import { Wordmark } from "@/components/logo"
+import { RibbonGlyph, Wordmark } from "@/components/logo"
 import { getBook } from "@/books"
 import type { Book } from "@/books/types"
 import { chapterLabel, locate, sectionHref, sectionsOf } from "@/lib/chapters"
@@ -27,7 +27,7 @@ export function TopBar() {
         <Link href="/" className="flex shrink-0 items-center" aria-label="books, the library"><Wordmark /></Link>
         {book && !here && (
           <>
-            <Link href={`/${book.slug}`} className="-ml-1 truncate pt-0.5 text-[22px] leading-none hover:opacity-80" style={{ fontFamily: "var(--font-script)", color: book.cover.inks[1] }}>{book.short}</Link>
+            <Link href={`/${book.slug}`} className="flex items-center gap-1.5 truncate font-mono text-[12px] uppercase tracking-[0.1em] text-muted-foreground hover:text-foreground"><RibbonGlyph color={book.cover.inks[1]} />{book.short}</Link>
           </>
         )}
 

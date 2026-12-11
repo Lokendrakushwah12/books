@@ -46,14 +46,16 @@ export/import on the book home.
 ## Brand
 
 - Wordmark: the hardback-with-ribbon mark plus "books" in Allo (`components/logo.tsx`). Each book is
-  a sub-brand: "books" + its `short` name hand-lettered in Caveat, the one accent face, used only
-  for hand lettering and margin notes.
+  a sub-brand: its `short` name in mono caps after a bookmark-ribbon glyph in the book's bright ink.
+  Margin notes use the same glyph. Display emphasis is `<Overprint>`: the words printed twice in two
+  inks, a hair out of register, as on the covers. Allo is the only typeface besides mono: no script
+  faces, no hand-drawn underlines.
 - Every book is the same physical object (`components/book-cover.tsx`): a clothbound hardback with
   spine hinge, page block, paper grain and a cloth ribbon whose length shows how much of the book
   you've mastered. What changes per book is the print: a `board` colour and two riso `inks`
   (overprinted with multiply, a hair out of register), and a bespoke `Art` plate drawn on a 300×400
-  viewBox, once per ink layer, with its own subject-specific picture and lettering
-  (`books/<book>/cover.tsx`). Don't reuse another book's plate recoloured: the art is the identity.
+  viewBox, once per ink layer, with its own subject-specific picture and lettering set in Allo's
+  weights (skew it for an oblique) (`books/<book>/cover.tsx`). Don't reuse another book's plate recoloured: the art is the identity.
 - Library cards are tinted from the book's inks; meta is a mono pill; highlights are `+` lines.
 
 ## MDX building blocks

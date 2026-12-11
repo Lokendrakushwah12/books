@@ -4,6 +4,7 @@ import { DueBadge } from "@/components/learn/today"
 import { Card, CardGroup } from "@/components/ui/card"
 import { books } from "@/books"
 import { BookCover } from "@/components/book-cover"
+import { Overprint, RibbonGlyph } from "@/components/logo"
 import { ContinueReading } from "@/components/progress"
 import { cardsOf, statsOf } from "@/lib/chapters"
 
@@ -14,18 +15,13 @@ export default function Library() {
       <header className="max-w-[44rem]">
         <h1 className="text-[clamp(40px,6.4vw,72px)] leading-[0.98] tracking-[-0.035em]" style={{ fontVariationSettings: "'wght' 640, 'opsz' 48, 'ROND' 15" }}>
           Learn it once.{" "}
-          <span className="relative inline-block">
-            Keep it.
-            <svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden className="absolute -bottom-2 left-0 h-[0.28em] w-full text-[#ff4f9a]">
-              <path d="M3 12c40-7 98-9 140-7 28 1 50 3 74 1" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-            </svg>
-          </span>
+          <Overprint>Keep it.</Overprint>
         </h1>
         <p className="mt-6 max-w-[36rem] text-[18px] leading-[1.6] text-muted-foreground">
           Books to practise, not to read. Every section makes you guess first, answer with the page hidden, and come back on a schedule.
         </p>
-        <p className="mt-4 -rotate-1 text-[24px] leading-none text-[var(--fluid-accent)]" style={{ fontFamily: "var(--font-script)" }}>
-          ↳ {cards} cards, spaced out over 180 days
+        <p className="mt-4 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-muted-foreground">
+          <RibbonGlyph color="#ff4f9a" /> {cards} cards, spaced out over 180 days
         </p>
         <div className="mt-6"><LinkButton href="/method" variant="secondary" icon="lightbulb">Why it works this way</LinkButton></div>
       </header>
@@ -52,7 +48,7 @@ export default function Library() {
                 <Link href={`/${book.slug}`} tabIndex={-1} aria-hidden className="block w-[62%] max-w-[240px]">
                   <BookCover book={book} className="transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:-rotate-[1.5deg]" />
                 </Link>
-                <p className="mt-3 text-[24px] leading-none" style={{ fontFamily: "var(--font-script)", color: inks[1] }}>{book.short}</p>
+                <p className="mt-3 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground"><RibbonGlyph color={inks[1]} />{book.short}</p>
                 <h2 className="mt-1 text-[24px] leading-tight tracking-[-0.015em]" style={{ fontVariationSettings: "'wght' 650, 'opsz' 26, 'ROND' 15" }}>
                   <Link href={`/${book.slug}`} className="hover:underline decoration-1 underline-offset-4">{book.title}</Link>
                 </h2>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import localFont from "next/font/local"
-import { Caveat, Geist_Mono } from "next/font/google"
+import { Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { Providers } from "@/components/providers"
@@ -14,8 +14,6 @@ const allo = localFont({
   display: "swap",
 })
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
-// The one accent face: hand lettering on covers and margin notes.
-const script = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-script" })
 
 export const metadata: Metadata = {
   title: { default: "Books", template: "%s · Books" },
@@ -27,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${allo.variable} ${mono.variable} ${script.variable} font-sans antialiased`}
+      className={`${allo.variable} ${mono.variable} font-sans antialiased`}
       style={{ "--fluid-accent": "light-dark(#7F22FE, #A684FF)" } as React.CSSProperties}
     >
       <body>
