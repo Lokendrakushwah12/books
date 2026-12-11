@@ -21,7 +21,7 @@ export function ShortCode() {
   const digits: number[] = []
   for (let n = id; ; n = Math.floor(n / 62)) { digits.unshift(n % 62); if (n < 62) break }
   return (
-    <Figure n="8.1" title="How long must the short code be?" caption="Each character is one of 62 symbols, so n characters give 62ⁿ codes. Base-62 encoding turns a unique numeric ID straight into a code with no collisions to check.">
+    <Figure predict={"How many characters does a short code need to hold 100 million new URLs a day for 10 years, using letters and digits?"} n="8.1" title="How long must the short code be?" caption="Each character is one of 62 symbols, so n characters give 62ⁿ codes. Base-62 encoding turns a unique numeric ID straight into a code with no collisions to check.">
       <Body>
         <Stage>
           <Panel title="Base-62 of an ID" meta={`id ${id.toLocaleString()}`}>

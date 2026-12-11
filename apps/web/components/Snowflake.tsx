@@ -33,7 +33,7 @@ export function Snowflake() {
   const bits = latest === undefined ? "0".repeat(64) : latest.toString(2).padStart(64, "0")
   const starts = FIELDS.map((_, i) => FIELDS.slice(0, i).reduce((a, f) => a + f.bits, 0))
   return (
-    <Figure n="7.1" title="Snowflake IDs." caption="64 bits: time first, so sorting by ID sorts by creation; machine fields make every generator unique; the sequence separates IDs made in the same millisecond.">
+    <Figure predict={"If you sort Snowflake IDs numerically, what order do the records come out in, and why?"} n="7.1" title="Snowflake IDs." caption="64 bits: time first, so sorting by ID sorts by creation; machine fields make every generator unique; the sequence separates IDs made in the same millisecond.">
       <Body>
         <Stage>
           <Panel title="Latest ID" status={running ? { label: "Generating", color: C.green } : undefined} meta={latest?.toString() ?? "press Run"}>

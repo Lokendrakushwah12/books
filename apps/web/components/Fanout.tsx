@@ -20,7 +20,7 @@ export function Fanout() {
   const max = Math.log10(Math.max(...rows.flatMap((r) => [r.write, r.read]), 10))
   const w = (v: number) => `${Math.max(2, (Math.log10(Math.max(1, v)) / max) * 100)}%`
   return (
-    <Figure n="11.1" title="Push vs pull feeds." caption="Push precomputes every follower's feed when you post; pull assembles yours when you open the app. Bars are operations per day on a log scale.">
+    <Figure predict={"An account with 50 million followers posts once. Should the system copy that post into every follower's feed right away? What breaks if it does?"} n="11.1" title="Push vs pull feeds." caption="Push precomputes every follower's feed when you post; pull assembles yours when you open the app. Bars are operations per day on a log scale.">
       <Body>
         <Stage>
           {rows.map((r) => (

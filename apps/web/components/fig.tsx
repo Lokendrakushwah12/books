@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsItem } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardGroup, CardHeader, CardTitle } from "@/components/ui/card"
 import { CardGrid } from "@/components/cards"
+import { PredictGate } from "@/components/learn/predict"
 import { heroIcons } from "@/lib/icons-hero"
 import { Slider as FluidSlider } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"
@@ -18,12 +19,12 @@ export const C = {
   muted: "var(--muted-foreground)",
 }
 
-export function Figure({ n, title, caption, note, children }: {
-  n: string; title: string; caption?: React.ReactNode; note?: string; children: React.ReactNode
+export function Figure({ n, title, caption, note, predict, children }: {
+  n: string; title: string; caption?: React.ReactNode; note?: string; predict?: string; children: React.ReactNode
 }) {
   return (
     <figure className="figure not-prose">
-      <div className="figure-card">{children}</div>
+      <div className="figure-card">{predict ? <PredictGate id={`fig:${n}`} question={predict}>{children}</PredictGate> : children}</div>
       <figcaption className="mt-3 max-w-[44rem] text-[14px] leading-[1.55] text-muted-foreground">
         <b className="text-foreground" style={{ fontWeight: 600 }}>Figure {n}.</b>{" "}
         <span className="text-foreground">{title}</span> {caption}

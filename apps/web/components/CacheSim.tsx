@@ -24,7 +24,7 @@ export function CacheSim() {
   const avg = (hit / 100) * cacheMs + (1 - hit / 100) * (cacheMs + dbMs)
   const maxLat = (cacheMs + dbMs) * 1.3
   return (
-    <Figure n="1.5" title="Cache-aside under load." caption="Each bar is one request: blue bars hit the cache, amber bars missed and paid the database round trip too. Watch what the hit ratio does to both latency and database load.">
+    <Figure predict={"Cache hits take 1ms, database reads 25ms. Going from an 80% to a 99% hit ratio: how much does database load drop, 20% or 20×?"} n="1.5" title="Cache-aside under load." caption="Each bar is one request: blue bars hit the cache, amber bars missed and paid the database round trip too. Watch what the hit ratio does to both latency and database load.">
       <Body>
         <Stage>
           <Panel title="Request trace" status={running ? { label: "Streaming", color: C.sky } : { label: "Done", color: C.green }} meta={`${shown} / ${N} requests`}>

@@ -22,7 +22,7 @@ export function Availability() {
   const down = dur((1 - total) * YEAR_MIN)
   const downOne = dur((1 - a) * YEAR_MIN)
   return (
-    <Figure n="2.3" title="How availability composes." caption="Dependencies in a chain multiply: the whole is less available than any part. Redundant copies in parallel only fail together, which is how you claw the nines back.">
+    <Figure predict={"Three services each at 99.9% sit in a chain; a request needs all three. Is the whole thing more or less available than 99.9%, and by how much?"} n="2.3" title="How availability composes." caption="Dependencies in a chain multiply: the whole is less available than any part. Redundant copies in parallel only fail together, which is how you claw the nines back.">
       <Body>
         <Stage>
           <Panel title="Request path" meta={`${chain} hops × ${copies} cop${copies > 1 ? "ies" : "y"}`}>

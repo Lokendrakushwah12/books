@@ -1,9 +1,10 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { PagerCards } from "@/components/cards"
+import { SectionLoop } from "@/components/learn/section-loop"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "@/components/ui/breadcrumb"
 import { books, getBook } from "@/books"
-import { chapterLabel, locate, sectionHref, sectionsOf } from "@/lib/chapters"
+import { chapterLabel, locate, sectionHref, sectionKey, sectionsOf } from "@/lib/chapters"
 import { RememberPlace } from "@/components/progress"
 
 export const dynamicParams = false
@@ -29,6 +30,11 @@ export default async function SectionPage({ params }: Params) {
   const { default: Content } = await import(`@/content/${slug}/${chapter}/${here.section.file}.mdx`)
   const path = sectionHref(book, here.chapter, here.section)
   const single = here.sections.length === 1
+  const chapterPractice = book.practice[chapter]
+  const drill = chapterPractice?.drill && !single
+    ? here.section.index === 0 ? { spec: chapterPractice.drill, at: "start" as const }
+      : here.section.index === here.sections.length - 1 ? { spec: chapterPractice.drill, at: "end" as const } : undefined
+    : undefined
   return (
     <main className="px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
       <RememberPlace book={slug} path={path} />
@@ -59,7 +65,16 @@ export default async function SectionPage({ params }: Params) {
         <p className="section-number">{here.section.n}</p>
         <h1>{here.section.title}</h1>
         {here.section.index === 0 && <p className="lede">{here.chapter.blurb}</p>}
-        <Content />
+        <SectionLoop
+          book={slug}
+          chapter={chapter}
+          sectionKey={sectionKey(here.chapter, here.section)}
+          practice={chapterPractice?.sections[here.section.slug]}
+          drill={drill}
+          next={here.next ? { href: sectionHref(book, here.next.chapter, here.next.section), title: here.next.section.title } : undefined}
+        >
+          <Content />
+        </SectionLoop>
         <div className="not-prose mt-16 border-t border-border pt-8">
           <PagerCards
             prev={here.prev ? { href: sectionHref(book, here.prev.chapter, here.prev.section), title: here.prev.section.title } : undefined}

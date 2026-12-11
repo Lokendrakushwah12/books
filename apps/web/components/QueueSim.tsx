@@ -28,7 +28,7 @@ export function QueueSim() {
   const last = shown.at(-1)!
   const drain = series.findIndex((p, i) => i >= 30 && p.depth === 0)
   return (
-    <Figure n="1.9" title="A queue absorbs a spike." caption="Traffic triples for 15 seconds. Without a queue, everything above worker capacity is dropped; with one, it waits and drains once the spike passes." note="Simulated over 60 seconds">
+    <Figure predict={"Traffic triples for 15 seconds while workers keep their normal capacity. With a queue in front, what happens to those extra requests, and when does the backlog clear?"} n="1.9" title="A queue absorbs a spike." caption="Traffic triples for 15 seconds. Without a queue, everything above worker capacity is dropped; with one, it waits and drains once the spike passes." note="Simulated over 60 seconds">
       <Body>
         <Stage>
           <Panel title="Incoming vs capacity" status={running ? { label: "Running", color: C.sky } : { label: "Done", color: C.green }} meta={`${last.s + 1}s / ${SECONDS}s`}>

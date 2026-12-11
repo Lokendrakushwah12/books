@@ -43,7 +43,7 @@ export function TokenBucket() {
   const lastEvent = seen.at(-1)
   const tokensNow = lastEvent ? Math.min(capacity, lastEvent.tokens + ((t - lastEvent.t) / 1000) * refill) : capacity
   return (
-    <Figure n="4.1" title="Token bucket under load." caption="Requests arrive on the trace; each takes a token or is rejected with a 429. Bursty traffic shows what the bucket size forgives." note="Simulated over 10 seconds">
+    <Figure predict={"Bucket of 5 tokens, refilling 2 per second, hit by bursts of 8 requests every 2 seconds. Roughly what share of requests get rejected?"} n="4.1" title="Token bucket under load." caption="Requests arrive on the trace; each takes a token or is rejected with a 429. Bursty traffic shows what the bucket size forgives." note="Simulated over 10 seconds">
       <Body>
         <Segmented value={pattern} onChange={setPattern} options={[{ value: "steady", label: "Steady traffic" }, { value: "bursty", label: "Bursty traffic" }]} />
         <Stage>

@@ -14,7 +14,7 @@ export function Quorum() {
   const readSet = Array.from({ length: n }, (_, i) => i).filter((i) => i < up).slice(-R)
   const overlap = readSet.some((i) => wrote(i))
   return (
-    <Figure n="6.1" title="Quorum reads and writes." caption="A write waits for W acks (amber), a read asks R replicas (blue). The read sees the latest write only if the two sets overlap, which W + R > N guarantees." note={undefined}>
+    <Figure predict={"With 3 replicas, writes waiting for 2 acks and reads asking 2 replicas: can a read ever miss the latest write? What if one replica dies?"} n="6.1" title="Quorum reads and writes." caption="A write waits for W acks (amber), a read asks R replicas (blue). The read sees the latest write only if the two sets overlap, which W + R > N guarantees." note={undefined}>
       <Body>
         <Stage>
           <Panel title="Replicas" status={overlap ? { label: "Read sees latest write", color: C.green } : { label: readOk && writeOk ? "Read may be stale" : "Unavailable", color: C.rose }} meta={`N=${n} W=${W} R=${R}`}>

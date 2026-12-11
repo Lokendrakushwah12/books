@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowUpRightIcon } from "@heroicons/react/20/solid"
 import { LinkButton } from "@/components/link-button"
 import { CardList, LinkRow } from "@/components/cards"
+import { Today } from "@/components/learn/today"
 import { notFound } from "next/navigation"
 import { books, getBook } from "@/books"
 import { appendices, chapterLabel, partsOf, sectionHref, sectionsOf } from "@/lib/chapters"
@@ -43,7 +44,9 @@ export default async function BookHome({ params }: { params: Promise<{ book: str
       </aside>
 
       <div className="prose max-w-none">
-        <h2 className="!mt-0">{book.intro.heading}</h2>
+        <Today bookSlug={book.slug} />
+
+        <h2>{book.intro.heading}</h2>
         {book.intro.body.map((p, i) => <p key={i} className="text-muted-foreground">{p}</p>)}
         {book.source && (
           <p className="text-[15px] text-muted-foreground">

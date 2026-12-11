@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { LinkButton } from "@/components/link-button"
 import { StatTiles } from "@/components/cards"
+import { DueBadge } from "@/components/learn/today"
 import { Card, CardGroup } from "@/components/ui/card"
 import { books } from "@/books"
 import { BookCover } from "@/components/book-cover"
@@ -13,11 +14,12 @@ export default function Library() {
       <header className="max-w-[40rem]">
         <p className="font-mono text-[13px] text-[var(--fluid-accent)]">Library</p>
         <h1 className="mt-2 text-[clamp(34px,5vw,48px)] leading-[1.05] tracking-[-0.025em]" style={{ fontVariationSettings: "'wght' 680, 'opsz' 32, 'ROND' 15" }}>
-          Books worth reading slowly
+          Learn it once. Keep it.
         </h1>
         <p className="mt-4 text-[18px] leading-[1.6] text-muted-foreground">
-          Long books, cut down to what you use at work and rebuilt from first principles, with simulators where a slider teaches faster than a paragraph.
+          Not books to read: books to practise. Every section makes you guess first, recall with the page hidden, and come back on a schedule, because that's what makes knowledge last.
         </p>
+        <div className="mt-5"><LinkButton href="/method" variant="secondary" icon="lightbulb">Why it works this way</LinkButton></div>
       </header>
 
       <p className="mt-14 mb-4 flex items-center gap-3 text-[13px] text-muted-foreground">
@@ -54,6 +56,7 @@ export default function Library() {
                 </div>
 
                 <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+                  <DueBadge bookSlug={book.slug} />
                   <ContinueReading bookSlug={book.slug} />
                   <LinkButton href={`/${book.slug}#contents`} trailingIcon="arrow-right">Contents</LinkButton>
                 </div>

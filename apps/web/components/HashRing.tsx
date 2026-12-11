@@ -43,7 +43,7 @@ export function HashRing({ n = "5.1" }: { n?: string }) {
   }, [servers, vnodes])
   const maxLoad = Math.max(...r.load)
   return (
-    <Figure n={n} title="Consistent hashing with virtual nodes." caption="Each dot is a position a server owns on the ring; a key belongs to the next dot clockwise. More dots per server evens the load." note="20,000 keys, real hashes">
+    <Figure predict={"With 4 servers and one point each on the ring, how uneven do you expect the load to be? And when you add a 5th server, what share of keys move?"} n={n} title="Consistent hashing with virtual nodes." caption="Each dot is a position a server owns on the ring; a key belongs to the next dot clockwise. More dots per server evens the load." note="20,000 keys, real hashes">
       <Body>
         <Stage className="sm:grid-cols-[minmax(0,240px)_1fr]">
           <Panel title="Hash ring" meta={`${r.points.length} points`} bodyClassName="flex items-center justify-center">

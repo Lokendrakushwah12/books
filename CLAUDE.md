@@ -16,7 +16,25 @@ section, contents menu, progress strip, interactive figures.
    `Book` fields (`books/types.ts` documents each one): chapters in reading order with a `part` each
    (numbered `n` for chapters, letters for appendices), cover colours, intro, optional featured
    figure. Then add it to the array in `books/index.ts`.
-4. `pnpm build` and check `/`, `/<book>` and a few section pages in the browser.
+4. **Write the practice** (the site is a learning loop, not a reader; see `/method`). For each
+chapter add `books/<book>/practice/<chapter>.ts` (schema in `books/practice-types.ts`, example
+`books/system-design/practice/rate-limiter.ts`) and list it in `practice/index.ts`. Every section gets
+an `attempt` (asked before the section unlocks) and 1–3 `recall` cards: why/how/when questions with a
+model answer and key points, never definitions or multiple choice. Card `id`s are permanent: review
+history is keyed to them, so never rename or reuse one. Design chapters also get a `drill`. Add
+cross-chapter "which one fits?" items to `practice/scenarios.ts`.
+5. `node --experimental-strip-types scripts/check.ts` (scheduler + practice coverage), `pnpm build`,
+and check `/`, `/<book>`, a section's full attempt → read → recall loop, and `/<book>/review?now=<a date
+a few days ahead>` in the browser.
+
+## Learning loop
+
+- Section pages run `components/learn/section-loop.tsx`: attempt → read → closed-book recall → summary.
+- Cards are scheduled by `lib/srs.ts` (successive relearning on a 1/3/7/16/35/90/180-day ladder); misses
+repeat inside the session until recalled. Progress lives in `localStorage` (`lib/learn-store.ts`), with
+export/import on the book home.
+- `<Figure predict="...">` and every `<Tradeoff>` hide their content until the reader commits a prediction.
+- `?now=YYYY-MM-DD` on any page overrides the clock, for testing schedules.
 
 ## MDX building blocks
 

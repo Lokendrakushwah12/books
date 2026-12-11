@@ -1,6 +1,8 @@
 import type { Book, Chapter } from "@/books/types"
 import { HashRing } from "@/components/HashRing"
 import sections from "./sections.json"
+import { practice } from "./practice"
+import { scenarios } from "./practice/scenarios"
 
 const chapters: Chapter[] = [
   { part: "Foundations", slug: "scale", n: "1", title: "Scale from zero to millions", blurb: "Every big system is a small one that hit a wall. The walls, in order, and the move that gets past each." },
@@ -40,5 +42,7 @@ export const systemDesign: Book = {
       "This companion follows the book's chapters, rewritten from first principles for day-to-day engineering, with simulators for the ideas you grasp faster by dragging a slider than by reading a paragraph.",
     ],
   },
+  practice,
+  scenarios,
   featured: { from: "Chapter 5", caption: "Add servers and virtual nodes, and watch how evenly keys spread and how many move.", Figure: HashRing },
 }

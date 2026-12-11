@@ -49,3 +49,16 @@ export function locate(book: Book, chapterSlug: string, sectionSlug: string) {
     : nextChapter ? { chapter: nextChapter, section: sectionsOf(book, nextChapter)[0] } : null
   return { chapter, section: secs[si], sections: secs, prev, next }
 }
+
+export type CardRef = { id: string; q: string; a: string; points: string[]; chapter: Chapter; section: Section }
+
+/** Every recall card in the book, in reading order. */
+export function cardsOf(book: Book): CardRef[] {
+  return book.chapters.flatMap((c) =>
+    sectionsOf(book, c).flatMap((s) =>
+      (book.practice[c.slug]?.sections[s.slug]?.recall ?? []).map((r) => ({ ...r, chapter: c, section: s })),
+    ),
+  )
+}
+
+export const sectionKey = (c: Chapter, s: { slug: string }) => `${c.slug}/${s.slug}`

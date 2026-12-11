@@ -37,7 +37,7 @@ export function LatencyLadder() {
   const [scale, setScale] = useState<"real" | "human">("real")
   const max = Math.log10(150_000_000 / 0.5)
   return (
-    <Figure n="2.2" title="Latency numbers, to scale." caption="Bars are on a log scale: each gridline is 10× slower. Switch to human scale to feel the gaps: if an L1 read took one second, a cross-continent round trip would take almost five years.">
+    <Figure predict={"Order these from fastest to slowest: a datacenter round trip, reading 1 MB from memory, a disk seek, an L2 cache read."} n="2.2" title="Latency numbers, to scale." caption="Bars are on a log scale: each gridline is 10× slower. Switch to human scale to feel the gaps: if an L1 read took one second, a cross-continent round trip would take almost five years.">
       <Body>
         <Segmented value={scale} onChange={setScale} options={[{ value: "real", label: "Real time" }, { value: "human", label: "If 1 ns were 1 second" }]} />
         <Stage>

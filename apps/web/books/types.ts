@@ -1,4 +1,5 @@
 import type { ComponentType } from "react"
+import type { ChapterPractice, Scenario } from "./practice-types"
 
 export type Chapter = { slug: string; n: string; title: string; blurb: string; part: string }
 
@@ -18,4 +19,8 @@ export type Book = {
   sections: Record<string, { slug: string; file: string; title?: string }[]>
   intro: { heading: string; body: string[] }
   featured?: { from: string; caption: string; Figure: ComponentType }
+  /** chapter slug → practice (attempt-first prompts, recall cards, design drill). Reference chapters may omit it. */
+  practice: Record<string, ChapterPractice>
+  /** Mixed "which idea fits?" cards, drawn from across the book. */
+  scenarios: Scenario[]
 }

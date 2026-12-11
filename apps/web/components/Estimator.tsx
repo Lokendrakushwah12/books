@@ -25,7 +25,7 @@ export function Estimator() {
   const max = Math.log10(Math.max(1e6, rq * 2)) 
   const pos = (v: number) => `${Math.max(1, (Math.log10(Math.max(1, v)) / max) * 100)}%`
   return (
-    <Figure n="2.1" title="Back-of-the-envelope estimate." caption="Each row is requests per second on a log scale. The dashed line is what one well-indexed database comfortably serves." note="Illustrative numbers">
+    <Figure predict={"A service has 10 million daily users who each write twice a day. Roughly how many writes per second is that on average: 20, 200, 2,000 or 20,000?"} n="2.1" title="Back-of-the-envelope estimate." caption="Each row is requests per second on a log scale. The dashed line is what one well-indexed database comfortably serves." note="Illustrative numbers">
       <Body>
         <Stage>
           <Panel title="Load" meta={`${compact(dau)} DAU`}>
