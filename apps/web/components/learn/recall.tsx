@@ -35,7 +35,9 @@ export function RecallCard({ item, onGraded, retry }: {
   onGraded: (grade: Grade, conf: Confidence) => void
   retry?: boolean
 }) {
-  const options = useMemo(() => shuffled(item.options, item.id), [item])
+  // a fresh order each time the card is shown, so position can't be memorised
+  const [seed] = useState(() => `${item.id}:${Math.random()}`)
+  const options = useMemo(() => shuffled(item.options, seed), [item, seed])
   const multi = isMulti(options)
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [conf, setConf] = useState<Confidence>(1)
