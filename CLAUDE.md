@@ -23,7 +23,8 @@ an `attempt` with 4–5 `attemptOptions` (a guess picked before the section unlo
 after reading) and 1–3 `recall` cards: why/how/when questions with a
 model answer, key points and 4–6 auto-graded `options` (one right = pick one; several = select all,
 ending the question with " (select all that apply)"). Wrong options are plausible misconceptions, each
-with a `why`. No definition questions. Card `id`s are permanent: review
+with a `why`. Length must not give the answer away: the right option is neither usually the longest
+nor usually the shortest (`check.ts` fails a book above 35% either way). No definition questions. Card `id`s are permanent: review
 history is keyed to them, so never rename or reuse one. Design chapters also get a `drill`: a brief
 plus 5 design decisions asked as choices before the chapter and graded after its last section. Add
 cross-chapter "which one fits?" items to `practice/scenarios.ts`. Every `<Figure predict>` and
