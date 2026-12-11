@@ -1,38 +1,41 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeftIcon, ArrowRightIcon, ChevronRightIcon } from "@heroicons/react/20/solid"
-import { chapterLabel, chapters, locate, sectionHref, sectionsOf } from "@/lib/chapters"
+import { books, getBook } from "@/books"
+import { chapterLabel, locate, sectionHref, sectionsOf } from "@/lib/chapters"
 import { RememberPlace } from "@/components/progress"
 
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return chapters.flatMap((c) => sectionsOf(c).map((s) => ({ chapter: c.slug, section: s.slug })))
+  return books.flatMap((b) => b.chapters.flatMap((c) => sectionsOf(b, c).map((s) => ({ book: b.slug, chapter: c.slug, section: s.slug }))))
 }
 
-type Params = { params: Promise<{ chapter: string; section: string }> }
+type Params = { params: Promise<{ book: string; chapter: string; section: string }> }
 
 export async function generateMetadata({ params }: Params) {
-  const { chapter, section } = await params
-  const here = locate(chapter, section)
-  return here ? { title: `${here.section.title} · ${here.chapter.title}` } : {}
+  const { book: slug, chapter, section } = await params
+  const book = getBook(slug)
+  const here = book && locate(book, chapter, section)
+  return here ? { title: `${here.section.title} · ${here.chapter.title} · ${book.title}` } : {}
 }
 
 export default async function SectionPage({ params }: Params) {
-  const { chapter, section } = await params
-  const here = locate(chapter, section)
-  if (!here) notFound()
-  const { default: Content } = await import(`@/content/${chapter}/${here.section.file}.mdx`)
-  const path = sectionHref(here.chapter, here.section)
+  const { book: slug, chapter, section } = await params
+  const book = getBook(slug)
+  const here = book && locate(book, chapter, section)
+  if (!book || !here) notFound()
+  const { default: Content } = await import(`@/content/${slug}/${chapter}/${here.section.file}.mdx`)
+  const path = sectionHref(book, here.chapter, here.section)
   const single = here.sections.length === 1
   return (
     <main className="px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
-      <RememberPlace path={path} />
+      <RememberPlace book={slug} path={path} />
       <article className="prose mx-auto">
         <nav className="not-prose mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]" aria-label="Breadcrumb">
-          <Link href="/#contents" className="text-muted-foreground transition-colors hover:text-foreground">Contents</Link>
+          <Link href={`/${slug}#contents`} className="text-muted-foreground transition-colors hover:text-foreground">Contents</Link>
           <ChevronRightIcon className="size-3.5 text-muted-foreground/60" />
-          <Link href={sectionHref(here.chapter, here.sections[0])} className="text-[var(--fluid-accent)]">
+          <Link href={sectionHref(book, here.chapter, here.sections[0])} className="text-[var(--fluid-accent)]">
             {chapterLabel(here.chapter)} · {here.chapter.title}
           </Link>
           {!single && (
@@ -47,10 +50,10 @@ export default async function SectionPage({ params }: Params) {
         <Content />
         <nav className="not-prose mt-16 grid grid-cols-2 gap-3 border-t border-border pt-8">
           {here.prev ? (
-            <Pager href={sectionHref(here.prev.chapter, here.prev.section)} label="Previous" title={here.prev.section.title} />
+            <Pager href={sectionHref(book, here.prev.chapter, here.prev.section)} label="Previous" title={here.prev.section.title} />
           ) : <span />}
           {here.next ? (
-            <Pager href={sectionHref(here.next.chapter, here.next.section)} label="Next" title={here.next.section.title} next />
+            <Pager href={sectionHref(book, here.next.chapter, here.next.section)} label="Next" title={here.next.section.title} next />
           ) : <span />}
         </nav>
       </article>

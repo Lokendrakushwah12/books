@@ -1,6 +1,8 @@
-export type Chapter = { slug: string; n: string; title: string; blurb: string; part: string };
+import type { Book, Chapter } from "@/books/types"
+import { HashRing } from "@/components/HashRing"
+import sections from "./sections.json"
 
-export const chapters: Chapter[] = [
+const chapters: Chapter[] = [
   { part: "Foundations", slug: "scale", n: "1", title: "Scale from zero to millions", blurb: "Every big system is a small one that hit a wall. The walls, in order, and the move that gets past each." },
   { part: "Foundations", slug: "estimation", n: "2", title: "Back-of-the-envelope estimation", blurb: "Five numbers and a calculator decide most architecture arguments before they start." },
   { part: "Foundations", slug: "framework", n: "3", title: "A framework for any design", blurb: "Scope, sketch, dive, wrap. How to think about a design problem at work or in an interview." },
@@ -20,41 +22,23 @@ export const chapters: Chapter[] = [
   { part: "Reference", slug: "glossary", n: "B", title: "Glossary", blurb: "Every term, defined once, in plain words." },
 ];
 
-import sections from "@/content/sections.json"
-
-export type Section = { slug: string; file: string; title: string; n: string; index: number }
-
-const manifest = sections as Record<string, { slug: string; file: string; title?: string }[]>
-
-export function sectionsOf(c: Chapter): Section[] {
-  return manifest[c.slug].map((s, i) => ({
-    ...s,
-    title: s.title ?? c.title,
-    n: /^\d/.test(c.n) ? `${c.n}.${i + 1}` : c.n,
-    index: i,
-  }))
+export const systemDesign: Book = {
+  slug: "system-design",
+  title: "Learn System Design",
+  coverTitle: ["Learn", "System", "Design"],
+  tagline: "From one server to millions of users",
+  source: { title: "System Design Interview, Vol. 1", author: "Alex Xu" },
+  blurb:
+    "The dozen parts every large system is built from, why each exists, and what each costs you. Rewritten from first principles for day-to-day engineering, with simulators you can drag.",
+  cover: { from: "#8f3cff", to: "#5b12d6" },
+  chapters,
+  sections,
+  intro: {
+    heading: "Everything before the first outage",
+    body: [
+      "Every large system is built from the same dozen parts: load balancers, caches, queues, replicas, shards, hashes and IDs. Each one fixes a specific wall a small system hits, and each one costs you something (latency, consistency, money, or complexity).",
+      "This companion follows the book's chapters, rewritten from first principles for day-to-day engineering, with simulators for the ideas you grasp faster by dragging a slider than by reading a paragraph.",
+    ],
+  },
+  featured: { from: "Chapter 5", caption: "Add servers and virtual nodes, and watch how evenly keys spread and how many move.", Figure: HashRing },
 }
-
-export const chapterLabel = (c: Chapter) => (/^\d/.test(c.n) ? `Chapter ${c.n}` : `Appendix ${c.n}`)
-
-export const sectionHref = (c: Chapter, s: { slug: string }) => `/ch/${c.slug}/${s.slug}`
-
-export function locate(chapterSlug: string, sectionSlug: string) {
-  const ci = chapters.findIndex((c) => c.slug === chapterSlug)
-  if (ci < 0) return null
-  const chapter = chapters[ci]
-  const secs = sectionsOf(chapter)
-  const si = secs.findIndex((s) => s.slug === sectionSlug)
-  if (si < 0) return null
-  const prevChapter = chapters[ci - 1]
-  const nextChapter = chapters[ci + 1]
-  const prev = si > 0
-    ? { chapter, section: secs[si - 1] }
-    : prevChapter ? { chapter: prevChapter, section: sectionsOf(prevChapter).at(-1)! } : null
-  const next = si < secs.length - 1
-    ? { chapter, section: secs[si + 1] }
-    : nextChapter ? { chapter: nextChapter, section: sectionsOf(nextChapter)[0] } : null
-  return { chapter, section: secs[si], sections: secs, prev, next }
-}
-
-export const parts = [...new Set(chapters.map((c) => c.part))];

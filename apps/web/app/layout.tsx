@@ -16,8 +16,8 @@ const allo = localFont({
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
-  title: { default: "Learn System Design", template: "%s · Learn System Design" },
-  description: "System design from first principles: the building blocks, the tradeoffs and the numbers you use at work.",
+  title: { default: "Books", template: "%s · Books" },
+  description: "Long books cut down to what you use at work, rebuilt from first principles, with interactive figures.",
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
