@@ -1,0 +1,25 @@
+The system: a customer opens a chat about an order. The agent looks up their account, answers questions, and takes actions under company policy: change an address, cancel an order, issue a refund. When it can't or shouldn't act, it hands over to a person.
+
+This is the opposite of the research agent in chapter 17. It reads little and writes a lot, the writes touch money, and the person on the other side is both the user and untrusted input.
+
+Pin these down:
+
+- **Actions, not answers.** Success is the account ending in the right state. A polite reply that cancelled the wrong order is a failure.
+- **Policy is the spec.** Refund windows, which fees are waived, when identity must be checked. The agent applies written rules; it does not invent goodwill.
+- **Consistency.** Thousands of customers each get one try. Doing it right on average is not enough.
+- **Escalation.** Some cases must go to a person by rule, not by the model's judgement.
+
+The benchmark built for this shape is τ-bench: a simulated customer talks to an agent that has API tools and a policy document, and grading compares the final database with the expected one [taubench]. Its numbers set expectations (as of Jun 2024):
+
+| Measure | Value |
+|---|---|
+| Tasks | 115 retail, 50 airline [taubench] |
+| gpt-4o, function calling, success on a single try | 61.2 retail, 35.2 airline [taubench] |
+| State-of-the-art agents overall | under 50% of tasks [taubench] |
+| Retail, all 8 of 8 tries succeed | under 25% [taubench] |
+
+That last row is the one to stare at. An agent that solves most tasks once can still fail most customers who ask it the same thing on different days.
+
+<Note>
+A support agent is judged by its worst consistent behaviour, not its best. Nobody gets to pick the best of several runs, so the metric that matches the product is the chance that the same request is handled right every time, not the chance that one run gets it right.
+</Note>

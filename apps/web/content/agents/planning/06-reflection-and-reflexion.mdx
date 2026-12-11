@@ -1,0 +1,15 @@
+Reflection means asking the model to look at what it produced, or at what happened when it acted, and critique it. Reflexion turns this into a learning loop without changing weights: after a failed attempt, the agent writes a short verbal lesson about what went wrong, stores it in an episodic memory, and reads those lessons on the next attempt [reflexion]. On HumanEval this reached 91% pass@1 against 80% for the previous state of the art, GPT-4 (as of 2023) [reflexion].
+
+### Reflection needs a signal
+
+Reflexion works on coding because there is a test to fail. The lesson is grounded in a real error, not in the model's opinion of its own work. Voyager made the same move in Minecraft: execution errors, environment feedback and self-verification drove each retry [voyager]. Without such a signal, self-critique degrades into the model re-reading its output and approving it, or inventing problems to look busy. Anthropic's Claude Code guidance notes that a reviewer told to find problems will always report something, and suggests telling it to skip style [cc-bp].
+
+The worst version is an agent that judges its own completion. Anthropic's long-running harness saw later sessions declare the project done too early and mark features complete without end-to-end testing [harness-long]. Its fix was external: browser automation to actually exercise each feature [harness-long].
+
+### What it costs
+
+Every reflection is at least one more call, so it adds latency and cost [huyen-agents]. A rule of thumb: reflect after a failure signal, not after every step. A test that fails, a tool that errors, a validator that rejects output: those are the triggers.
+
+<Work>
+Before adding a "now review your work" step, ask what the reviewer will check against. If you can name a test, a schema, a linter or a tool result, wire that in and let the model reflect on its output. If you can't, the reflection step is mostly cost. Chapter 3 covers verification in depth, and chapter 12 covers the evaluator-optimizer loop.
+</Work>

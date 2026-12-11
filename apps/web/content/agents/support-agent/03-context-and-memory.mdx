@@ -1,0 +1,13 @@
+The context of a support conversation has three layers, and each has a different lifetime.
+
+**Stable prefix: instructions and policy.** The same for every customer, so cache it (chapter 8). Keep anything that changes per conversation out of it. Manus's example is a timestamp at the start of the system prompt, which breaks the cache on every request [manus]. Put the date, the customer's name and their tier after the stable block.
+
+**Per-conversation state: the customer and the thread.** Load the customer's account just in time when the conversation starts: profile, recent orders, open tickets. Persist the thread so a customer who returns an hour later continues where they left off. LangGraph's version of this is a checkpointer keyed by a thread id, which saves the conversation state at each step (as of 2026-12-11) [lg-persist].
+
+**Cross-conversation memory: little and structured.** A long-term store sits beside the threads in LangGraph's model [lg-persist]. Use it for facts the business already tracks ("prefers email", "refund given on 12 May under the late-delivery rule"), written by code after an action succeeds, not by the model summarising chat. Free-text memory of past conversations is where PII sprawls and where a customer's own words can come back later as instructions.
+
+Policy documents grow. If the full policy no longer fits comfortably, retrieve the relevant section with `policy_lookup` and keep a short summary of the rules that apply to every case in the prompt. Put the most critical rules near the start, where long-context models use information best [lim].
+
+<Work>
+Run your current policy document past a new support hire and ask which sections contradict each other. Every contradiction they find is a case where the agent will be inconsistent, and no prompt will fix it. Fixing the document is the cheapest improvement you will make.
+</Work>

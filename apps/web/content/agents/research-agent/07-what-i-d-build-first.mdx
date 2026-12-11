@@ -1,0 +1,14 @@
+In order, with the reason for each:
+
+1. **A single agent with search and fetch**, effort rules in the prompt and a hard cap of tool calls in code. Fact-finding questions need only one agent and a handful of calls [anth-mars], so start there and let the eval show when breadth runs out.
+2. **Truncated, cleaned fetch** with a token limit and URL echo. This one tool decides context cost more than anything else.
+3. **A source store.** Every fetched passage saved with its URL, so citations can be checked later.
+4. **The citation pass** as a separate step before the report is returned.
+5. **Twenty real questions** and a rubric judge, calibrated on one batch of human labels.
+6. **Parallel workers** only once the eval shows the single agent running out of breadth on comparison questions. Then measure the gain against the roughly 15x token bill [anth-mars].
+
+Postpone asynchronous workers, cross-session memory of past research, and private-data tools. Each adds a failure mode, and the last one opens the trifecta.
+
+<Work>
+Before building, hand-run five real questions from your team through a chat model with web search and save the transcripts. Mark each claim as supported, unsupported or wrong. That marking sheet is your first grader, and the pattern of wrong claims tells you whether to fix search, fetch or citation first.
+</Work>

@@ -1,0 +1,14 @@
+The τ-bench numbers in the first section show the core problem. Success on one try and success on every try are different metrics, and they diverge fast as tries increase [taubench]. Anthropic's example: an agent that succeeds 75% of the time on a task succeeds three times in a row only about 42% of the time [anth-evals].
+
+<PassK />
+
+The figure (from chapter 3) uses the simplest model, one success rate `p` for every task and `p^k` for k clean runs. Real tasks differ in difficulty, so measured pass^k falls more slowly than that curve, but the direction holds. For support, read k as the same request arriving k times: a customer who writes back, a colleague with the same problem, Tuesday's case on Friday. Each should end the same way. pass^k at small k is the product metric.
+
+Inconsistency comes from a few places, and each has a design answer:
+
+- **Ambiguous policy.** If two readings of a rule are possible, the model will pick each sometimes. Rewrite the rule.
+- **Too much freedom in the order of steps.** "Verify identity, check eligibility, confirm, act" should be enforced by the action gate, not hoped for. A tool that refuses until the previous step is recorded removes a whole class of variance.
+- **Missing information.** When the customer hasn't said which order, the agent should ask, not guess the most recent one. Put "ask when more than one order matches" in the prompt, and make `orders_search` return the match count so the case is visible.
+- **Long conversations.** Late in a long chat, early facts sit in the middle of the context, where models use them least [lim]. Restate the confirmed facts (customer, order, request) in a short state block that the harness rewrites on each turn.
+
+Measure all of this by running each eval task several times and reporting pass^k alongside the single-try rate (chapter 15). A change that raises single-try success but lowers pass^k makes the product worse.

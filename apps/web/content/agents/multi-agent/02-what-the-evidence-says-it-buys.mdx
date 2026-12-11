@@ -1,0 +1,16 @@
+The most detailed public account of a production multi-agent system is Anthropic's research feature. Its numbers are worth knowing, and so are their limits.
+
+- With a stronger model as lead and smaller models as subagents, the system beat a single agent running the strong model by 90.2% on an internal research eval (as of Jun 2025) [anth-mars].
+- Running 3 to 5 subagents in parallel, each calling several tools in parallel, cut research time by up to 90% on complex queries (as of Jun 2025) [anth-mars].
+
+The more interesting finding is *why* it works. On the BrowseComp benchmark, token usage alone explained 80% of the variance in performance, and tokens plus number of tool calls plus model choice explained 95% (as of Jun 2025) [anth-mars]. In other words, for search-heavy tasks, the system that reads more tends to answer better. A multi-agent design is a way to spend more tokens usefully: each subagent gets its own window to fill, so the total reading capacity scales with the number of workers instead of being capped by one context.
+
+The same source adds a caution that cuts the other way: moving to a better model gained more than doubling the token budget on the older one (as of Jun 2025) [anth-mars]. Spending more tokens is one lever, not the only one.
+
+### Reading these numbers honestly
+
+- The eval is internal, so you can't reproduce it.
+- The task is **research**: breadth-first, read-heavy, with subtasks that rarely depend on each other.
+- "Beat by 90.2%" is measured on their own scoring, not a pass rate.
+
+So the claim that transfers is narrow and useful: for tasks that are wide, parallel and read-mostly, multiple agents let you buy more reading per minute. It says nothing about tasks where the pieces must fit together, which is where the next sections go.

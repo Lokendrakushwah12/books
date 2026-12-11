@@ -1,0 +1,21 @@
+Strip away the marketing and an agent is a language model that chooses its own next action, sees the result, and chooses again, until it decides it is done. Three things have to be present:
+
+- **A model** that reads the situation and decides what to do.
+- **Tools**: functions it can call to read the world (search, read a file, query a database) or change it (write a file, send a refund).
+- **A loop** in your code that runs the tool the model asked for, hands the result back, and calls the model again.
+
+OpenAI's guide lists the components as a model, tools and instructions, with guardrails counted as part of the instructions [oai-guide]. The loop is what runs them. Anthropic draws the line by who controls the path: in an agent, the model directs its own process and tool use rather than following a route you wrote down [bea].
+
+That last point is the one to hold on to. Calling an LLM does not make an agent. Calling it ten times does not either. What makes an agent is that **the model, not your code, decides what happens next and when to stop.**
+
+### What it is not
+
+- A chatbot that answers from its weights is a single call. No tools, no loop.
+- A RAG pipeline that always retrieves, then always answers, is a fixed two-step program.
+- A script that asks the model to classify a ticket and then branches in code is a workflow. The model fills in a value; your code still owns the route.
+
+All three are useful, and all three are easier to test than an agent. The rest of this chapter is about telling which one a problem needs.
+
+<Note>
+An agent is defined by control flow, not by model size or tool count. If you can draw the full flowchart before the program runs, you have a workflow. If the model draws it as it goes, you have an agent.
+</Note>

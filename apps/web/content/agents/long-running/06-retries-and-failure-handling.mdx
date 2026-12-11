@@ -1,0 +1,20 @@
+Not every failure is a crash. Long runs hit rate limits, flaky tools, timeouts and the model making a bad call. Each needs a different response.
+
+| Failure | Example | Response |
+|---|---|---|
+| Transient infrastructure | 429, 503, network timeout | Retry the same call with backoff and jitter |
+| Bad tool input | Invalid argument, file not found | Return the error to the model so it can fix the call |
+| Model stuck | Same failing action repeated | Stop, summarise, escalate |
+| Environment change | A deploy mid-run | Resume on the version the run started with, or migrate deliberately |
+
+**Transient errors belong to the harness.** Retry them below the model, with exponential backoff and a cap, so the model never sees them.
+
+**Tool errors belong to the model.** A clear error message is information the agent can act on. Keeping failures in context helps the model avoid repeating them [manus]. Chapter 4 covers writing them.
+
+**Loops need a limit.** OpenAI's guide lists exceeding failure thresholds, such as retry or action limits, as one of two standard triggers for handing over to a human [oai-guide]. Claude Code builds a similar backstop into its Stop hook: a hook can send the agent back to work, but after 8 consecutive blocks without a tool call the harness overrides it (as of December 2026) [cc-bp]. Whatever the mechanism, cap retries per step and per run, and make "I am stuck" a legitimate exit.
+
+**Deploys are failures too.** If you ship new agent code while runs are in flight, a resumed run may find state shaped for the old version. Anthropic's research system used rainbow deployments, shifting traffic gradually between versions so running agents were not broken mid-task (as of June 2025) [anth-mars]. The simpler version: store the harness version in each checkpoint, and let old runs finish on the old code.
+
+<Work>
+Tag every failure in your traces with one of the four classes above. If "model stuck" is the largest bucket, more retries will not help; fix the tools or the task definition.
+</Work>

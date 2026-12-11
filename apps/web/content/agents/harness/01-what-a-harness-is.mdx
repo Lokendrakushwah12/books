@@ -1,0 +1,26 @@
+The model only turns text into text. Everything else an agent does is done by the code around it: running the loop, executing tools, deciding what goes into the context, asking permission, saving state. Anthropic's Claude Code docs call this layer the agentic harness: the part that supplies the tools and manages the context around the model [cc-how].
+
+The harness is not a thin wrapper. It changes results:
+
+- Anthropic's eval guide points out that when you evaluate "an agent" you are evaluating a harness and a model together [anth-evals].
+- METR found that switching evaluation scaffolds (Vivaria to Inspect) changed some models' measured time horizons (as of Jan 2026) [metr-th11].
+- The SWE-agent paper argued that language-model agents are a new kind of user that needs interfaces built for it, the way programmers need IDEs. Its custom agent-computer interface reached 12.5% on SWE-bench (as of 2024) [sweagent].
+- Manus rebuilt its agent framework four times [manus].
+
+### The parts
+
+| Part | Job | Chapter |
+|---|---|---|
+| Loop | Call the model, run tools, decide when to stop | 2, and below |
+| Tool registry | Which tools exist, how they are described and loaded | 4 |
+| Permissions and sandbox | What the agent may touch without asking | 10 |
+| Hooks | Code that runs on every event, no matter what the model thinks | below |
+| Context manager | What is in the window, compaction, memory files | 5, 6 |
+| Sessions and checkpoints | Saving, resuming, rolling back | 11 |
+| Subagents | Fresh contexts for side tasks | 13 |
+
+This chapter walks through each part as it appears in a real harness, mostly Claude Code and Codex, because their docs describe these choices openly. The goal is that you could build a small harness yourself, or read a framework's source and know what each piece is for.
+
+<Note>
+An agent's behaviour comes from the model plus the harness. Swapping the harness can move results as much as swapping the model, so treat the harness as product code: versioned, tested and evaluated.
+</Note>

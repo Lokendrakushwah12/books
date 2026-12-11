@@ -1,0 +1,32 @@
+Chapter 2 built the basic loop. A production harness adds the parts that decide when to stop and where outside code gets to intervene. Claude Code describes its loop as three blended phases (gather context, take action, verify results) repeated until the task is done, with the user able to interrupt at any point [cc-how].
+
+OpenAI's guide lists the exit conditions a run loop needs: the model calls a final-output tool, the model replies with no tool calls, an error occurs, or a maximum number of turns is reached [oai-guide]. Leave out any one and you get a familiar failure: an agent that stops mid-task, loops forever, or burns budget after a fatal error.
+
+```ts
+async function run(task: string, h: Harness) {
+  const ctx = h.context.start(task)
+  for (let turn = 0; turn < h.maxTurns; turn++) {
+    const reply = await h.model(ctx.messages(), h.tools.visible())
+    ctx.append(reply)
+    if (reply.toolCalls.length === 0) {
+      const verdict = await h.hooks.onStop(ctx)        // may send it back to work
+      if (verdict.done) return reply.text
+      ctx.append(verdict.feedback); continue
+    }
+    for (const call of reply.toolCalls) {
+      const ok = await h.permissions.check(call)       // ask, allow or deny
+      const result = ok ? await h.tools.run(call) : h.denied(call)
+      ctx.append(result)
+    }
+    await h.context.maybeCompact(ctx)
+  }
+  return h.giveUp(ctx)                                 // max turns: say so, don't pretend
+}
+```
+
+### The interesting lines
+
+- **The stop check is not the model's alone.** A stop hook can reject "I'm done" and send feedback. Claude Code lets a stop hook send the agent back to work, and overrides the hook after 8 consecutive blocks with no tool call in between, so a broken hook cannot trap the agent (as of 2026-12-11) [cc-bp].
+- **Permissions sit between the model's request and the tool's execution.** The model proposes; the harness disposes.
+- **Compaction happens inside the loop**, not as a separate job.
+- **Giving up is an explicit outcome** that the caller can see, not a silent truncation.

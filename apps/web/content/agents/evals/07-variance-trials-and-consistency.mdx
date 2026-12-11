@@ -1,0 +1,26 @@
+An agent's score varies for two reasons: tasks differ in difficulty, and the same task gives different results on different runs. Good evals handle both.
+
+### Multiple trials per task
+
+Running each task several times does two jobs. It shrinks the noise from the agent's own randomness (the previous section), and it exposes inconsistency. A task that passes 3 times out of 5 is not "60% solved"; it is a task where your agent is unreliable, and users will see both outcomes.
+
+This is where pass^k from chapter 3 earns its place in an eval report. pass@k asks whether any of k trials succeeded and rises with k. pass^k asks whether all k did and falls with k [anth-evals]. At 75% per trial, pass^3 is about 42% [anth-evals]. On τ-bench's retail tasks, pass^8 fell below 25% (as of Jun 2024) [taubench]. For an agent that acts on a customer's account, pass^k is the honest number: it is the chance the agent gets it right every time the same request comes in.
+
+### Don't hide variance with temperature
+
+It is tempting to lower the sampling temperature so runs agree more. The eval-statistics paper advises against reducing temperature to cut variance [errorbars]. You would be measuring a configuration you don't ship, and you'd be hiding the inconsistency you need to see. Use more trials instead.
+
+### Clustered tasks look more certain than they are
+
+If your suite has 10 variants of each of 20 scenarios, you don't have 200 independent tasks. Variants of one scenario tend to pass or fail together. Treating them as independent can make the standard error about 3x too small [errorbars]. Compute the error over scenarios (clusters), and report how many clusters there are [errorbars].
+
+### What to put in the report
+
+- Pass rate with its 95% interval.
+- pass^k at the k that matches how often users repeat a task.
+- Number of tasks, clusters and trials per task.
+- Cost and steps per task, with the same intervals where you can.
+
+<Tradeoff title="More trials per task vs more tasks"
+  gain={["More trials: measures consistency (pass^k) directly", "More trials: reuses tasks you already have", "More tasks: covers more of the real input space"]}
+  cost={["More trials: multiplies run cost per task", "More trials: can't fix a suite missing whole categories", "More tasks: each new task needs a check and review"]} />

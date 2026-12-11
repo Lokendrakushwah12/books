@@ -1,0 +1,264 @@
+The whole book on one page. Source ids in brackets match the References; every price and benchmark was read on 11 December 2026.
+
+## Foundations
+
+**An agent** is a model that picks its own next action, sees the result, and picks again until it decides it's done. Model + tools + a loop. If you can draw the whole flowchart before the program runs, it's a workflow [bea].
+
+| | Workflow | Agent |
+|---|---|---|
+| Who picks the next step | Your code | The model |
+| Model calls | Known in advance | Varies per input |
+| Testing | Each step like a function | Outcomes over many runs |
+| Cost | Predictable | A distribution with a long tail |
+
+**The autonomy slider:** single call → fixed chain → router → tool-using step (read-only) → agent with write tools → long-running agent. Two questions set the notch: how bad is a wrong action and can you undo it, and can you check the result?
+
+**Build an agent when** decisions need judgement, rules have got hard to maintain, or inputs are unstructured [oai-guide]. **Don't** when the happy path is always the same, nothing can grade the output, actions are irreversible, latency is tight, or you need an audit trail of why.
+
+**The loop:** call the model with messages and tools → if no tool calls, return → run each call in your code, append results → repeat, under a turn cap. `messages` is the agent's whole memory.
+
+**Stop conditions** [oai-guide]: final-output tool · reply with no tool calls · error · max turns. Strongest: an external check the model doesn't control (a Stop hook; Claude Code overrides it after 8 consecutive blocks with no tool call [cc-bp]).
+
+**ReAct** [react]: thought → action → observation. Beat imitation and RL baselines by 34 and 10 points on ALFWorld and WebShop with one or two examples.
+
+**Steering:** tool choice `required` / `none` / `auto` [huyen-agents]; validate arguments against reality; hard rules go in `runTool`, not the prompt.
+
+### Reliability numbers
+
+| Fact | Number |
+|---|---|
+| 95% per step, 10 steps | about 60% [huyen-agents] |
+| 95% per step, 100 steps | about 0.6% [huyen-agents] |
+| 95% per step, 20 steps (fig. 3.1) | about 36%; 50% horizon = 13 steps |
+| 99% per step | 50% horizon about 68 steps |
+| pass@k | 1 − (1 − p)^k: at least one of k succeeds |
+| pass^k | p^k: all k succeed [taubench] |
+| 70%, k = 8 (fig. 3.2) | pass@8 essentially 100%, pass^8 under 6% |
+| 75% per trial, 3 trials | pass^3 about 42% [anth-evals] |
+| τ-bench retail | gpt-4o 61.2 pass^1; pass^8 for the agents tested below 25% [taubench] |
+| METR 50% horizon, Claude 3.7 Sonnet | about 50 min (Mar 2025) [mlh] |
+| Horizon doubling | roughly every 7 months since 2019 [mlh] |
+| Highest 50% horizon | Claude Opus 4.5, about 320 min, CI 170 to 729 (Jan 2026) [metr-th11] |
+
+**Checkers, strongest first:** ground truth from the environment → schema and rule checks → a second model → the model's own say-so.
+
+**Retries help** when the failure was transient, informative, or the output varies. **They hurt** on the same input (same mistake; after two failed corrections, clear the context [cc-bp]), on side effects (do it twice), and when they hide a broken tool.
+
+**Rules of thumb:** check the constraint, not the claim · grade the end state, not the transcript · pass^k for unsupervised agents, pass@k when someone picks the winner · break long jobs into checked chunks.
+
+## Building blocks
+
+### Tools (the agent-computer interface)
+
+- A tool is a name, a description and a schema; the model never sees your code.
+- **Fewer tools that do more:** `search_contacts`, not `list_contacts`; consolidate steps done together [tools].
+- **Namespace** by service and resource (`asana_projects_search`); test prefix vs suffix [tools].
+- **Poka-yoke** arguments: absolute paths, enums, required fields [bea].
+- **Return less:** paginate, filter, truncate and say how to get more; concise mode 72 tokens vs 206 detailed [tools].
+- **Return names, not ids** [tools]. **Errors suggest the fix** [tools]; keep failures in context [manus].
+- **Don't edit the toolset mid-run:** mask, don't remove [manus]. Long tail behind a **tool search** [cc-how].
+- **Test tools with agent runs:** accuracy, runtime, tool calls, tokens, tool errors [tools]. Rewriting flawed descriptions cut task time 40% [anth-mars].
+
+| Overhead | Tokens |
+|---|---|
+| Tool-use system prompt | 286 to 804 [anth-pricing] |
+| Browser toolset | about 6,600 [anth-pricing] |
+| Computer toolset | about 4,500 [anth-pricing] |
+| Claude Code tool response cap | 25,000 (Sep 2025) [tools] |
+| 10 kB web page | about 2,500 [anth-pricing] |
+| 500 kB PDF | about 125,000 [anth-pricing] |
+
+### Context
+
+- **Context engineering:** the smallest set of high-signal tokens that maximises the chance of the outcome [ctxeng].
+- Every request re-sends the whole conversation [cc-bp]: context at turn t ≈ S + t·Δ; total input ≈ T·S + Δ·T(T+1)/2, **quadratic**.
+- Fig. 5.1 defaults (12k fixed, 4k per turn, 200k window): full at turn 47.
+- Most current Claude models: 1M-token window [cc-bp].
+- **Context rot:** recall degrades gradually as tokens rise [ctxeng]. **Lost in the middle:** best at the start or end [lim].
+- **Order:** tools and system prompt → project instructions → append-only conversation → current goal and plan at the end. No timestamp at the top [manus].
+- **Recitation:** rewrite a `todo.md` to keep the goal at the end [manus].
+- **System prompt altitude:** between brittle if-then rules and vague exhortation; start minimal, add only for observed failures, prefer a few canonical examples [ctxeng].
+- **Just-in-time retrieval:** keep references, load content when needed; restorable compression (keep the URL, drop the page) [manus].
+- **Pruning:** clear old tool results, keep errors, batch the edits for the cache; push noisy work into a subagent that returns 1,000 to 2,000 tokens [ctxeng].
+
+### Memory
+
+| Kind | Answers | Mechanism |
+|---|---|---|
+| Working | What am I doing now? | Context, scratchpad, todo list |
+| Episodic | What happened before? | Session summaries, progress notes, logs |
+| Semantic | What is true here? | Instruction files, a fact store |
+| Procedural | How do I do this? | Saved skills, scripts, examples |
+
+- **Compaction** keeps architectural decisions, unresolved bugs and the five most recently accessed files (Sep 2025) [ctxeng]; tune for recall, then precision. Breaks the cache once. Thrashing: stops after a few attempts [cc-how].
+- **Compaction for long back-and-forth, notes for milestone work** [ctxeng].
+- **Long-running notes design** [harness-long]: initializer writes setup script, progress file, first commit, feature list of over 200 items in JSON, all failing; the agent may only flip `passes`.
+- **Instruction files:** `CLAUDE.md` / `AGENTS.md`; `MEMORY.md` loads its first 200 lines or 25KB [cc-how]. Keep short; add what you corrected twice [cc-bp].
+- **Preferences in memory, invariants in the harness.**
+- Research patterns: record, reflect, retrieve [genagents] · tiered memory [memgpt] · skill library [voyager] · stored reflections [reflexion].
+- LangGraph: **checkpointers** resume a thread; **stores** hold long-term data across threads [lg-persist].
+- Memory failure modes: stale · wrong and reinforced · poisoned (injection that persists) · sensitive.
+
+### Planning and reflection
+
+| Technique | Extra cost | Needs | Result cited |
+|---|---|---|---|
+| Chain of thought | Output tokens, one call | Nothing | SOTA on GSM8K with 8 examples, 540B model [cot] |
+| Self-consistency | k calls | Comparable answer | +17.9% GSM8K [sc] |
+| Tree of thoughts | Many calls + evaluator | Cheap check, cheap backtracking | Game of 24: 4% → 74% [tot] |
+| Plan-then-act | One planning call | A tool registry to validate against | Plans as data |
+| Reflexion | One call per failure | A real failure signal | HumanEval 91% vs 80% pass@1 [reflexion] |
+
+- Voting model: p = 0.7, k = 5 → majority right about 84%; at p = 0.4 voting makes it worse.
+- Output costs five times input on Opus 5.5 and Sonnet 5.5 [anth-pricing].
+- Reflect after a failure signal, not after every step.
+
+### Cost and latency
+
+- Agents read far more than they write: input to output about 100:1, about 50 tool calls a task [manus]. Agents about 4x the tokens of chat, multi-agent about 15x [anth-mars].
+- Worked example: 10k start, 3k per turn, 40 turns → about 2.7M input tokens, about $5.50 at Sonnet 5.5's $2 per million [anth-pricing].
+
+| Prompt caching (Anthropic) [anth-cache] | Value |
+|---|---|
+| Cached unit | Prefix: tools → system → messages |
+| Match | 100% identical |
+| Lifetime | 5 min default, refreshed on use; 1 h optional |
+| Minimum length | 512 to 4,096 tokens by model |
+| Write price | 1.25x (5 min), 2x (1 h) |
+| Read price | 0.1x; 0.05x on Opus 5.5 and Sonnet 5.5 |
+| Break-even | 1 read (5 min), 2 reads (1 h) [anth-pricing] |
+| OpenAI | automatic, up to 95% off cached input [oai-cache] |
+
+- Fig. 8.1: at 90% hits a run costs about 26% of uncached; 100% → about 15%; 0% → 125%; break-even about 22%.
+- Fig. 8.2 (79k prompt): append keeps 97%; edit an old turn 22%; timestamp in system 10%; change a tool 0.
+- **Cache breakers:** timestamps and ids early · unsorted JSON keys · rewriting history · changing tools or `tool_choice` [manus] [anth-cache].
+- **Where caches expire:** human approvals, slow tools, subagent waits, scheduled jobs. `prompt_cache_key` about 15 requests per minute [oai-cache].
+- **Routing:** Opus 5.5 $4, Haiku 4.5 $1, Haiku 5.5 $0.10 per million input [anth-pricing]. Fig. 8.3 defaults: about 41% of the cost, about 97.9% solved. Hit quality with the big model first, then downsize [oai-guide]. Measure cost per completed task.
+- **Parallelism** cuts wall clock, not tokens: sequential L + Σtᵢ + Y vs parallel L + max(tᵢ) + Y.
+- **Batch API:** 50% off, stacks with caching. Claude 4.7 and later: about 30% more tokens for the same text [anth-pricing].
+- Track steps per task, cost per task, time per action [huyen-agents], plus cache hit rate.
+
+## The harness
+
+| Part | Job |
+|---|---|
+| Loop | Call model, run tools, decide when to stop |
+| Tool registry | Which tools exist and when they load |
+| Permissions and sandbox | What the agent may touch without asking |
+| Hooks | Code run on every event |
+| Context manager | Window, compaction, memory files |
+| Sessions and checkpoints | Save, resume, roll back |
+| Subagents | Fresh contexts for side tasks |
+
+- The harness moves results: SWE-agent's interface reached 12.5% on SWE-bench [sweagent]; METR's scaffold switch changed horizons [metr-th11]; Manus rebuilt its framework four times [manus].
+- **Prompt is a request; harness is a guarantee.** Hooks, deny rules and managed settings run every time [cc-bp].
+- **Permissions:** Claude Code modes manual, accept edits, plan, auto [cc-how]. **Sandbox:** Codex `read-only`, `workspace-write`, `danger-full-access` [codex-sandbox]. Denying web fetch doesn't stop `curl` without the sandbox [cc-bp].
+- **Checkpoints** undo files, not remote side effects [cc-how].
+- **Subagents** are for context hygiene: read-only tools for reviewers, cheaper models for search [cc-bp]; pass references [anth-mars].
+- **Build order:** loop with four exits + log → tool registry → sandbox and deny list → stop hook → context management → resumable sessions → subagents last.
+- **Before running unattended** [cc-bp]: what does it need to know, can it check its work, what may it touch?
+
+### Security
+
+- LLMs have no line between code and data [greshake]. Indirect injection plants text the agent will read.
+- **Lethal trifecta** [trifecta]: private data + untrusted content + a way out. Remove any leg and theft fails. Links, images and HTTP requests are outbound channels.
+- **Filters lose:** 95% catch rate, 20 tries → about 64% chance of one success. Willison: 95% is a failing grade [trifecta].
+- **Dual LLM** [dualllm]: privileged model plans with tools, quarantined model reads untrusted text, a controller passes `$VAR1` names.
+- **CaMeL** [camel]: control and data flow from the trusted query; capability policies at tool-call time. AgentDojo 77% vs 84% undefended.
+- **Monday procedure:** draw the trifecta → cut a leg → deterministic rules → gate high-risk tools → dual LLM or CaMeL if all three legs are needed → classifiers last → treat MCP servers as code.
+
+### Long-running agents
+
+- Failure modes [harness-long]: one-shotting · premature victory · unverified "done".
+- Fig. 11.1: 200 steps at 1% crash → finishing in one go about 13%, expected about 646 steps; checkpoint every 10 → about 211.
+
+| LangGraph durability [lg-persist] | Persisted | Risk |
+|---|---|---|
+| `sync` | Before the next step | Slowest, nothing lost |
+| `async` | In the background | May lose the latest step |
+| `exit` | Only on exit | A crash loses the run |
+
+- **Idempotency:** key from run and step (`run_9f2:step_12`) · check then act · record intent before acting · prefer reversible actions.
+- **Failure classes:** transient (harness retries with backoff) · bad tool input (return to model) · model stuck (stop, escalate) · environment change (pin harness version).
+- **Human pause:** checkpoint, end the process, notify, resume on decision. Show the exact action, allow edits, record, expire.
+- **Resume routine:** check directory → read git log and progress → pick next failing feature → run `init.sh` → end-to-end test before new work.
+
+## Orchestration
+
+| Pattern [bea] | Use when | Latency | Tokens | Main failure |
+|---|---|---|---|---|
+| Single call | One prompt does it | 1 call | 1x | Prompt doing too much |
+| Prompt chaining | Fixed, ordered steps | Sum of steps | About 1x | Errors carried between steps |
+| Routing | Distinct kinds of input | Router + handler | Slightly over 1x | Silent misroutes |
+| Sectioning | Independent parts | Slowest part | About 1x | Parts that should have talked |
+| Voting | One call unreliable | Slowest sample | k times | Correlated errors |
+| Orchestrator-workers | Subtasks unknown until runtime | Plan + slowest + synthesis | Higher | Vague briefs |
+| Evaluator-optimizer | Clear, checkable criteria | Rounds × 2 calls | Rounds × 2 | Never-satisfied loops |
+
+- **Decision path:** one call → chain → router → section or vote → orchestrator-workers → evaluator loop → only then an agent.
+- **Voting rules:** majority (classification) · any flags (safety) · all agree (auto-approve).
+
+### Multi-agent
+
+- Multi-agent is context management first, parallelism second.
+- Opus 4 lead + Sonnet 4 subagents beat single-agent Opus 4 by 90.2% (internal eval); up to 90% faster [anth-mars].
+- BrowseComp: token usage explains 80% of variance; with tool calls and model, 95% [anth-mars].
+- Fig. 13.1 defaults: 8 minutes instead of 30, at about 1.4x the input tokens.
+- Subagent returns 1,000 to 2,000 tokens [ctxeng].
+- **Read in parallel, write in one place** [cognition].
+- **Topologies:** manager (agents as tools) · handoff (`transfer_to_refund_agent`, input filter) [oai-handoffs] · debate [debate].
+- **Effort table** [anth-mars]: fact-finding 1 agent, 3 to 10 calls · comparison 2 to 4 subagents, 10 to 15 calls each · complex research more than 10. Early versions spawned 50 for simple queries.
+- **Production:** synchronous lead is the bottleneck · checkpoints and retries · rainbow deployments · plan saved to external memory [anth-mars].
+
+### MCP
+
+- Hosts, clients, servers; JSON-RPC 2.0; stateful connections with capability negotiation [mcp]. Spec version 2025-11-25.
+- **Servers offer:** tools (model decides), resources (host or user attaches), prompts (user picks). **Clients offer:** sampling, roots, elicitation [mcp].
+- Turns agents × systems into agents + systems; doesn't make a tool good or a server safe.
+- Tools are arbitrary code execution; descriptions are untrusted; consent flows are the host's job [mcp].
+- Inventory legs, not servers · pin and review servers · gate writes · scope credentials.
+
+## Making it good
+
+- **Vocabulary** [anth-evals]: task · trial · transcript · outcome · grader · evaluation harness. You evaluate model + harness together.
+- **Suite:** a few dozen tasks from real failures [anth-evals]; about 20 real queries to start [anth-mars]; test should-act and shouldn't-act cases.
+- **Capability** suites start low; **regression** suites sit near 100%. SWE-bench Verified went from about 30% to above 80% in a year [anth-evals]. Annotators filtered out 68.3% of screened SWE-bench samples [swebv].
+
+| Grader | Strength | Weakness |
+|---|---|---|
+| Code | Fast, cheap, objective | Brittle with free-form output |
+| Model | Handles nuance | Non-deterministic, needs calibration |
+| Human | Reference standard | Slow, expensive |
+
+- **LLM judges** agree with people over 80% of the time; biases: position, verbosity, self-enhancement [mtbench]. Calibrate on 25 to 50 labels, use precision and recall on fails [hamel].
+- **Error analysis:** read 30 to 50 failed trials, one line each, group, count, fix the biggest category.
+
+| Eval statistics [errorbars] | Number |
+|---|---|
+| Standard error | √(p(1−p)/n); 95% interval ≈ ±1.96 SE |
+| 70% on 50 tasks | ±13 points (57% to 83%) |
+| Smallest detectable difference (fig. 15.1) | about 26 points |
+| Tasks to detect 5 points | over 1,300 per version |
+| Paired, correlation 0.5 | variance 1/6 → 1/9 |
+| 198 questions, 1 → 10 trials | detectable effect 13.2% → 7.5% |
+| Detect 3 points, paired | about 969 questions; aim for about 1,000 |
+| Clustered tasks treated as independent | SE about 3x too small |
+
+- Don't lower temperature to cut variance [errorbars]. Report rate ± interval, pass^k, tasks/clusters/trials, cost per task.
+- **Three levels** [hamel]: assertions on every change → human and model review of traces on a cadence → A/B tests.
+- **CI:** regression suite on every PR · capability suite nightly · transcript review weekly.
+
+## Systems
+
+| | Coding agent | Research agent | Support agent |
+|---|---|---|---|
+| Shape | One thread, writes code | Lead + parallel readers | One agent, gated writes |
+| Done | Checks pass, incl. a new failing test | Every claim cited | Account in the right state |
+| Metric | Hidden tests on final repo | Rubric judge, 0 to 1 + pass | Final database vs goal; pass^k |
+| Biggest risk | Saying "done" when it isn't | Bad sources, injected pages | Wrong or repeated money moves |
+| Trifecta leg to cut | Outbound network | Private data on web readers | Customer-id arguments on tools |
+
+- **Coding:** SWE-bench 2,294 issues from 12 repos; 1.96% at launch [swebench]; GPT-4o 16% vs 33.2% on Verified [swebv]. Four tools: search, ranged read, exact-replace edit, run. Stop gate = typecheck + tests as a hook.
+- **Research:** web search $10 per 1,000 searches [anth-pricing]; workers return summaries plus references; separate citation pass; humans caught the SEO content-farm bias [anth-mars].
+- **Support:** τ-bench 115 retail and 50 airline tasks; gpt-4o 61.2 retail, 35.2 airline single try [taubench]. Action gate: ownership from the session → policy in code → approval by rule → confirmation → idempotency key.
+- **Launch order:** sandbox and read-only first, then the eval, then one low-risk action, then the risky ones behind approval.

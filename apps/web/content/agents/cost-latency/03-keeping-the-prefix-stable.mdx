@@ -1,0 +1,22 @@
+A cache matches a prefix, so the first changed token decides everything. Manus puts it bluntly: a one-token difference invalidates the cache from that point onward [manus]. Every token after the change is processed again at full price and full latency.
+
+<PrefixBreak />
+
+The figure is a 79k-token prompt in the order Anthropic's API caches it: tools, then system, then messages [anth-cache]. Appending a new message reuses 97% of it. Editing an old turn reuses only what came before that turn, here 22%. A timestamp in the system prompt keeps only the tool definitions, 10%. Changing a tool definition invalidates everything after it, including the system prompt [anth-cache], so nothing is reused. Changing `tool_choice` or images invalidates the message level [anth-cache].
+
+### What breaks caches in practice
+
+- **Timestamps and request ids early in the prompt.** Put dynamic values at the end, or leave them out [manus], [oai-cache].
+- **Non-deterministic serialisation.** If you build a JSON tool result from a map whose key order varies, two logically identical prompts differ byte for byte. Manus names JSON key order as a silent cache breaker [manus]. Serialise with sorted keys.
+- **Rewriting history.** Trimming, re-summarising or re-rendering earlier turns breaks reuse from that turn onward. Keep the context append-only [manus]. Compaction and truncation break prefix reuse too [oai-cache]; that is a cost you accept when you compact, not a reason to avoid it (chapter 6).
+- **Changing the tool list mid-task.** Adding or removing tools as the task evolves rewrites the very top of the prompt. Manus masks tools it wants to disallow instead of removing them [manus]. OpenAI suggests keeping definitions stable and restricting with `allowed_tools` [oai-cache].
+
+```ts
+// stable first, volatile last, append only
+const prompt = [tools, systemPrompt, projectNotes, ...history, newMessage]
+const toolResult = JSON.stringify(sortKeys(raw)) // deterministic bytes
+```
+
+<Work>
+Log the cached-token count every API response reports, per turn, and chart the hit rate per run. A sudden drop after a deploy usually means someone put a timestamp, a random id or an unsorted map into the prompt. It shows up on the bill before anyone notices it in latency.
+</Work>

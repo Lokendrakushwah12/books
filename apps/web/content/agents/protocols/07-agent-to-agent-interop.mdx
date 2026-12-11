@@ -1,0 +1,22 @@
+MCP connects an agent to tools and data. A different question is how one agent works with another, possibly built by a different team.
+
+### Agents as tools
+
+The simplest answer reuses what you already have: wrap an agent behind a tool interface. The caller sends a task, the wrapped agent runs its own loop, and a result comes back as a tool result. This is the manager pattern from chapter 13, where edges between agents are tool calls [oai-guide]. Exposed through an MCP server, the wrapped agent is reachable from any host, and the caller can't tell it apart from any other tool except by how long it takes. That is the main thing to design for: a tool call that may run for minutes needs progress reporting and cancellation, which MCP provides as utilities [mcp].
+
+### Handoffs
+
+The other shape transfers control instead of calling and returning. In the OpenAI Agents SDK a handoff is still presented to the model as a tool, such as `transfer_to_refund_agent`, with a filter that decides how much history the receiving agent gets [oai-handoffs]. Within one framework this is a function call. Across teams or vendors, a handoff becomes a question of what conversation state crosses the boundary, in what format, and who is allowed to see it.
+
+### What a cross-agent boundary has to define
+
+Whatever protocol you use, crossing between independently built agents forces the same decisions:
+
+- **The brief:** what the caller must say for the callee to act without the caller's history (chapter 13).
+- **The result shape:** a summary, a structured object, or a reference to stored output.
+- **Long-running status:** progress, cancellation and resumption.
+- **Trust:** the callee's output is untrusted input to the caller, exactly like a web page.
+
+### Monday's default
+
+Inside one codebase, keep agents in-process and call them as functions. Expose an agent over a protocol when another team or product needs it, and design its interface as carefully as a public API, because that is what it has become.

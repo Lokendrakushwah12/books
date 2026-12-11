@@ -1,0 +1,19 @@
+When the window fills, the blunt fix is to summarise. Compaction replaces most of the conversation history with a summary and continues from there [ctxeng]. The ContextBudget figure in chapter 5 shows the resulting sawtooth: context climbs, drops to the size of the summary, and climbs again.
+
+The hard part is the summary. It has to keep whatever the agent will need later and drop the rest, without knowing yet what later will bring. As of Sep 2025, Claude Code's compaction kept architectural decisions, unresolved bugs and the five most recently accessed files [ctxeng]. Anthropic's advice for building a compactor is to tune for recall first, so nothing important is lost, and only then for precision, cutting what is not needed [ctxeng].
+
+### What compaction loses
+
+- **Early instructions.** A detailed request from the start of the session may not survive. That is why persistent rules belong in an instruction file that is reloaded every session, not in the chat [cc-how].
+- **Nuance.** Cognition argues that compressing history into key details, events and decisions is the right idea for long tasks, and also hard to get right; they suggest it may need a dedicated model [cognition].
+- **The cache.** Rewriting history breaks prefix reuse [oai-cache], so the turn after a compaction pays full price for its input.
+
+### When it stops working
+
+Compaction can fail outright. Claude Code's docs (as of 2026-12-11) describe "thrashing": if one huge tool output keeps refilling the window, compaction stops after a few attempts [cc-how]. Compaction cannot rescue a tool that returns too much. Fix the tool (chapter 4).
+
+<Tradeoff title="Compacting in place vs starting a fresh session from notes"
+  gain={["Compaction: automatic, no task restructuring", "Compaction: keeps conversational nuance a note file might miss", "Fresh session: clean window, no accumulated drift"]}
+  cost={["Compaction: lossy in ways you only notice later", "Compaction: early instructions can silently vanish", "Fresh session: only as good as the notes left behind"]} />
+
+Anthropic's own guidance is to use compaction for long back-and-forth conversations, and structured notes for work that moves through clear milestones [ctxeng]. That is the next section.

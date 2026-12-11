@@ -1,0 +1,29 @@
+Every agent, from a weekend script to a commercial coding assistant, has the same core. Here it is in TypeScript-flavoured pseudocode:
+
+```ts
+const messages = [system, { role: "user", content: task }]
+for (let turn = 0; turn < MAX_TURNS; turn++) {
+  const reply = await model.generate({ messages, tools })
+  messages.push(reply)
+  if (reply.toolCalls.length === 0) return reply.text   // done
+  for (const call of reply.toolCalls) {
+    const result = await runTool(call)                  // your code
+    messages.push({ role: "tool", id: call.id, content: result })
+  }
+}
+throw new Error("turn limit reached")
+```
+
+Read it slowly, because each line is a design decision.
+
+- **`messages` is the agent's entire memory.** The model is stateless between calls. Whatever is not in this array does not exist for it.
+- **`model.generate` sees the tool list on every call.** The model chooses between answering in text and asking for one or more tool calls.
+- **`runTool` is your code, not the model's.** The model only proposes a call. Your harness decides whether to run it, runs it, and turns the result into text. This is where permissions, sandboxes and timeouts live.
+- **The result is appended, not summarised.** By default, everything the tool returned goes back in. That is why context grows.
+- **There are two exits.** The model answers without a tool call, or you hit the turn limit.
+
+OpenAI's agent guide describes the run the same way: a loop that keeps going until an exit condition fires [oai-guide]. Claude Code's docs describe the user-facing version as three blended phases (gather context, act, verify) repeating until the job is done (as of 2026-12-11) [cc-how]. Those phases are not separate code paths. They are what the model chooses to do inside this one loop.
+
+<Note>
+Everything people call agent behaviour (planning, searching, recovering from errors, checking work) happens inside this loop as a sequence of tool calls the model chooses. There is no separate planner unless you build one.
+</Note>

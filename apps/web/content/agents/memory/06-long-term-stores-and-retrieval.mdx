@@ -1,0 +1,24 @@
+Files work while memory fits in a few pages. An agent that must remember every past conversation with a customer has a retrieval problem instead.
+
+### Three patterns from research
+
+- **Record, reflect, retrieve.** The Generative Agents work stored a complete natural-language record of each agent's experiences, periodically synthesised those records into higher-level reflections, and retrieved relevant memories when planning. Ablations found that observation, planning and reflection each mattered [genagents].
+- **Tiered memory.** MemGPT borrowed from operating systems: data moves between a small fast tier (the context) and a large slow tier, giving the illusion of a bigger window. It used this to work with documents far larger than the context and to support chat agents that remember across sessions [memgpt].
+- **Memory as skills.** Voyager kept a growing library of executable code: skills it had learned and verified, reused on later tasks [voyager]. Reflexion stored the agent's own written reflections on past failures in an episodic buffer used on later attempts [reflexion].
+
+### Design choices
+
+Whatever the store, you decide four things:
+
+| Decision | Options | Watch for |
+|---|---|---|
+| What to write | Raw events, summaries, distilled facts | Raw is complete but noisy; facts are compact but lossy |
+| When to write | Every turn, end of session, on explicit "remember" | Writing too eagerly fills the store with trivia |
+| When to read | Always at start, on demand via a tool | Always-loaded memory costs tokens every turn |
+| How to forget | Expiry, overwrite on conflict, manual review | Stale facts that contradict the present |
+
+LangGraph, for example, uses **checkpointers** to save one thread's state so it can resume, and **stores** for long-term data shared across threads [lg-persist]. Resuming a task and remembering a user are different problems; keep them apart.
+
+<Tradeoff title="Memory always loaded vs memory behind a search tool"
+  gain={["Always loaded: the agent can't forget to look", "Always loaded: simple, predictable behaviour", "Behind search: scales to large stores at little cost per turn"]}
+  cost={["Always loaded: costs tokens on every turn and grows over time", "Behind search: the agent must think to search and pick good queries", "Behind search: relevant memories can be missed silently"]} />

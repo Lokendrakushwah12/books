@@ -1,0 +1,13 @@
+**Start small and real.** Anthropic began with about 20 real queries, because early changes had large effects that 20 cases were enough to show [anth-mars]. As the system improves, effects shrink and you need more cases (chapter 15). A model to keep in mind, my arithmetic with the standard-error formula [errorbars]: at a 50% pass rate, 20 cases give a 95% interval of roughly plus or minus 22 points.
+
+**Grade with one rubric call.** A single LLM-judge call scoring factual accuracy, citation accuracy, completeness, source quality and tool efficiency, returning 0.0 to 1.0 and a pass/fail, is what Anthropic used [anth-mars]. Grade the final report, not the path. Two good runs can take very different routes.
+
+**Calibrate the judge.** Judges have position and verbosity biases, and favour their own outputs [mtbench]. Check the judge against human labels in batches of 25 to 50, and use precision and recall rather than raw agreement when most reports pass [hamel].
+
+**Keep humans in the loop for what judges miss.** The content-farm preference was found by people, not by the rubric [anth-mars].
+
+**Operations.** Research runs are long and stateful, so a crash should not restart them.
+
+- Checkpoint after each worker round and resume from the last one, with retries around flaky fetches [anth-mars].
+- Deploy new versions gradually while old runs finish on the old code. Anthropic calls this a rainbow deployment [anth-mars].
+- Monitor patterns (which tools, how many workers, how many tokens) rather than reading users' questions [anth-mars].

@@ -1,0 +1,27 @@
+Most multi-agent failures trace back to the lead, not the workers. The lead decides how much work to create and how well each worker understands its slice.
+
+### Write briefs like tickets
+
+A subagent knows only what its brief says. A one-line brief invites two workers to cover the same ground and leaves gaps nobody covers. The research team's lesson was to give each subagent a detailed description: an objective, an output format, which tools to use, and clear task boundaries [anth-mars]. A good brief looks more like a well-written ticket than a prompt:
+
+```text
+Objective: list pricing changes announced by vendor X in 2025.
+Out of scope: competitors, rumours, anything before 2025.
+Tools: web_search, web_fetch. Prefer primary sources.
+Return: markdown table (date, change, source URL), max 15 rows.
+If nothing found after 8 searches, say so and stop.
+```
+
+The last line matters. Without a stopping rule, a subagent keeps searching.
+
+### Scale effort to the question
+
+Early versions of the research system spawned 50 subagents for simple queries [anth-mars]. The fix was explicit guidance in the lead's prompt: roughly one agent and 3 to 10 tool calls for simple fact-finding, 2 to 4 subagents with 10 to 15 calls each for comparisons, and more than 10 subagents only for complex research (as of Jun 2025) [anth-mars]. A model left alone will not size its effort well; you have to tell it what "proportionate" means.
+
+### Choose models per role
+
+The lead plans and synthesises, which rewards the strongest model. Workers often do narrower jobs. Using a cheaper model for simple subagent work, and restricting a review-style subagent to read-only tools, are both standard moves [cc-bp].
+
+<Work>
+Put an effort table in the lead's system prompt, give every brief a stop condition, and log the subagent count per task. If simple questions regularly spawn more than one or two workers, fix the prompt before anything else.
+</Work>

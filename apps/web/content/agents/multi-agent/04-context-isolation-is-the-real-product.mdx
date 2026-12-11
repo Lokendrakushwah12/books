@@ -1,0 +1,17 @@
+If you keep one idea from this chapter, keep this: a subagent is a way to do a lot of messy reading without putting the mess in the lead's context.
+
+A subagent might spend tens of thousands of tokens searching, reading pages and discarding dead ends, then hand back a condensed summary of roughly 1,000 to 2,000 tokens [ctxeng]. The lead sees the conclusion, not the journey. In a coding harness the same mechanism applies: subagents run in their own context and only their summary comes back [cc-how].
+
+This changes how you should think about when to use one. Parallelism is optional. A single subagent, run in sequence, still earns its keep if the investigation would otherwise flood the main thread. One early critique noted that coding-tool subagents of the time mostly answered narrow questions rather than writing code, and that their value was keeping investigation out of the main history (as of Jun 2025) [cognition].
+
+### Pass references, not payloads
+
+Summaries are lossy. For outputs that must survive intact (a generated file, a table of results, a long draft), have the subagent write the output to storage and return a lightweight reference such as a path or an id [anth-mars]. The lead loads it only if it needs it. This is the same just-in-time idea from chapter 5, applied between agents.
+
+### What isolation costs
+
+The isolation is two-way. The subagent doesn't see the lead's history either: the user's earlier corrections, the constraints discovered in turn 12, the style chosen in turn 3. Whatever the subagent needs must be in the brief. Anything left out, it will decide for itself, and it may decide differently from the lead.
+
+<Work>
+Before adding parallelism, try one sequential subagent for your noisiest step (codebase search, log digging, web research). Have it return a fixed-format summary under a token cap, and write any large output to a file. Measure the lead's context size per task before and after.
+</Work>

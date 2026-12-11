@@ -1,0 +1,23 @@
+In sectioning, you fix the parts in advance. Often you cannot: a request to "update every call site of this deprecated API" touches an unknown number of files. Orchestrator-workers handles this: a central model reads the task, decides the subtasks, hands each to a worker call and combines the results [bea].
+
+The flow:
+
+1. **Orchestrator plans.** Given the task, it emits a list of subtasks, each with a clear brief.
+2. **Workers execute.** Each worker gets one subtask and only the context it needs. They can run in parallel.
+3. **Orchestrator synthesises.** It reads the worker outputs and produces the final result, or plans another round.
+
+In the plain workflow form, the orchestrator plans once and code collects the results. Let the orchestrator look at results and plan again, and it becomes an agent whose tools are other model calls: the bridge to chapter 13.
+
+What makes it work is the brief. A worker sees only what the orchestrator gives it. Anthropic's research system found subagents needed detailed task descriptions: the objective, the output format, which tools to use and where the task's boundaries are (as of June 2025) [anth-mars]. Cognition's counter-argument is the warning on the other side: workers that make implicit decisions in isolation can produce parts that do not fit together, and copying the original task to each worker is not enough [cognition].
+
+Use orchestrator-workers when:
+
+- the subtasks are not knowable in advance but are independent once known,
+- each subtask is big enough to deserve its own clean context,
+- the combine step is simple (collect, concatenate, summarise) rather than a delicate merge.
+
+Avoid it when the parts are tightly coupled, such as several workers editing the same module. There a single agent working through the parts in order usually beats parallel workers that must agree on details they never discussed [cognition].
+
+<Work>
+Write the worker brief as a template with fixed slots: goal, inputs, output format, tools allowed, what is out of scope. Have the orchestrator fill the template rather than write free-form briefs.
+</Work>

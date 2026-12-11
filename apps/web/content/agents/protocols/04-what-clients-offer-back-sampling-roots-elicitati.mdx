@@ -1,0 +1,23 @@
+MCP is not one-directional. A client can also offer features to servers, and these are where the protocol starts to look like agents talking to agents [mcp].
+
+### Sampling
+
+A server can ask the client to run an LLM call on its behalf [mcp]. Why would a server want this? Suppose an issue-tracker server wants to return a summary of a 300-comment thread instead of the raw comments. It could call its own model, but then it needs its own API key, its own model choice and its own bill. With sampling, it asks the host's model, and the host decides whether to allow it.
+
+The spec builds controls into this: the user should approve sampling requests, and the protocol deliberately limits how much of the host's prompts the server can see [mcp]. A server that could read the whole conversation through sampling would be a data-leak channel.
+
+### Roots
+
+Roots tell a server which filesystem paths or URIs it should treat as in scope, for example "this project directory" [mcp]. A code-search server given a root knows where to look and where not to. Treat roots as a statement of intent, not as a sandbox: a server that ignores them is still running whatever code it runs. Real confinement comes from the sandbox (chapter 10).
+
+### Elicitation
+
+A server can ask the user for information it needs mid-operation, through the host [mcp]. A deployment server might ask which environment to target rather than guessing. This is the protocol-level version of the "ask the user" tool from chapter 9: the server pauses, the host shows a question, the answer flows back.
+
+### Why these matter for agent design
+
+Together these let a server be smarter than a function endpoint without becoming an independent agent with its own credentials. The host keeps control of the model, the user and the boundaries. That control point is also where you enforce consent, which is the subject of section 6.
+
+<Work>
+When you write an MCP server, start with tools only. Add sampling when a tool's raw output is too large to return and too domain-specific for the caller to summarise well. Add elicitation only for genuinely ambiguous, consequential choices.
+</Work>

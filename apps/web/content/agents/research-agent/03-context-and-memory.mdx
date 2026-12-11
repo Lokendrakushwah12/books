@@ -1,0 +1,19 @@
+A research task reads far more text than it keeps. The context strategy is: read a lot in disposable contexts, keep a little in the durable one.
+
+**Keep references, not pages.** Once a page has been read and the useful facts pulled out, drop the text and keep the URL. Manus describes exactly this: the content can always be fetched again, so the reference is enough [manus]. The same goes for long internal documents: keep the path.
+
+**Store findings outside the context.** Workers write their full findings to storage and hand the lead a short summary plus a reference [anth-mars]. The lead reads the summary; the report writer pulls full text only for the claims it cites.
+
+**Write the plan down.** The lead saves its research plan to external memory early. Anthropic did this because contexts beyond 200,000 tokens were truncated in their system (as of Jun 2025) [anth-mars]. Windows have since grown, with most current models at 1M tokens (as of 2026-12-11) [cc-bp], but the reason still holds: compaction can drop the plan, and a file cannot.
+
+**Place what matters at the edges.** Models use information at the start and end of long input better than the middle [lim]. Put the question and plan near the top, and restate the open sub-questions near the end before each synthesis step. Rewriting a short todo list, as Manus does, has the same effect [manus].
+
+| Context | Holds | Lifetime |
+|---|---|---|
+| Worker | Raw search results and page text | One sub-question |
+| Lead | Plan, worker summaries, source list | The whole task |
+| Storage | Full findings, fetched text, the plan | Beyond the task |
+
+<Work>
+Log the token count of every tool result for a week. You will almost always find one or two tools (a PDF fetch, a full-page scrape) responsible for most of the context. Cap those first; prompt changes come second.
+</Work>

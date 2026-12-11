@@ -1,0 +1,716 @@
+{
+ "coding-agent": [
+  {
+   "slug": "requirements-and-the-numbers",
+   "title": "Requirements and the numbers",
+   "file": "01-requirements-and-the-numbers"
+  },
+  {
+   "slug": "the-loop-and-the-tools",
+   "title": "The loop and the tools",
+   "file": "02-the-loop-and-the-tools"
+  },
+  {
+   "slug": "context-and-memory",
+   "title": "Context and memory",
+   "file": "03-context-and-memory"
+  },
+  {
+   "slug": "deep-dive-making-it-check-its-own-work",
+   "title": "Deep dive: making it check its own work",
+   "file": "04-deep-dive-making-it-check-its-own-work"
+  },
+  {
+   "slug": "deep-dive-long-tasks-across-sessions",
+   "title": "Deep dive: long tasks across sessions",
+   "file": "05-deep-dive-long-tasks-across-sessions"
+  },
+  {
+   "slug": "evals-and-safety",
+   "title": "Evals and safety",
+   "file": "06-evals-and-safety"
+  },
+  {
+   "slug": "what-i-d-build-first",
+   "title": "What I'd build first",
+   "file": "07-what-i-d-build-first"
+  }
+ ],
+ "context": [
+  {
+   "slug": "context-is-everything-the-model-sees",
+   "title": "Context is everything the model sees",
+   "file": "01-context-is-everything-the-model-sees"
+  },
+  {
+   "slug": "the-window-is-a-budget",
+   "title": "The window is a budget",
+   "file": "02-the-window-is-a-budget"
+  },
+  {
+   "slug": "context-rot",
+   "title": "Context rot",
+   "file": "03-context-rot"
+  },
+  {
+   "slug": "ordering-what-goes-where",
+   "title": "Ordering: what goes where",
+   "file": "04-ordering-what-goes-where"
+  },
+  {
+   "slug": "the-system-prompt-at-the-right-altitude",
+   "title": "The system prompt at the right altitude",
+   "file": "05-the-system-prompt-at-the-right-altitude"
+  },
+  {
+   "slug": "just-in-time-retrieval",
+   "title": "Just-in-time retrieval",
+   "file": "06-just-in-time-retrieval"
+  },
+  {
+   "slug": "pruning-what-s-already-there",
+   "title": "Pruning what's already there",
+   "file": "07-pruning-what-s-already-there"
+  }
+ ],
+ "cost-latency": [
+  {
+   "slug": "where-the-money-goes",
+   "title": "Where the money goes",
+   "file": "01-where-the-money-goes"
+  },
+  {
+   "slug": "prompt-caching",
+   "title": "Prompt caching",
+   "file": "02-prompt-caching"
+  },
+  {
+   "slug": "keeping-the-prefix-stable",
+   "title": "Keeping the prefix stable",
+   "file": "03-keeping-the-prefix-stable"
+  },
+  {
+   "slug": "cache-lifetime-and-traffic-shape",
+   "title": "Cache lifetime and traffic shape",
+   "file": "04-cache-lifetime-and-traffic-shape"
+  },
+  {
+   "slug": "routing-to-smaller-models",
+   "title": "Routing to smaller models",
+   "file": "05-routing-to-smaller-models"
+  },
+  {
+   "slug": "parallel-calls-and-wall-clock-time",
+   "title": "Parallel calls and wall-clock time",
+   "file": "06-parallel-calls-and-wall-clock-time"
+  },
+  {
+   "slug": "fewer-and-cheaper-tokens",
+   "title": "Fewer and cheaper tokens",
+   "file": "07-fewer-and-cheaper-tokens"
+  }
+ ],
+ "evals": [
+  {
+   "slug": "why-agents-need-evals",
+   "title": "Why agents need evals",
+   "file": "01-why-agents-need-evals"
+  },
+  {
+   "slug": "building-the-task-suite",
+   "title": "Building the task suite",
+   "file": "02-building-the-task-suite"
+  },
+  {
+   "slug": "graders-code-model-human",
+   "title": "Graders: code, model, human",
+   "file": "03-graders-code-model-human"
+  },
+  {
+   "slug": "llm-as-judge",
+   "title": "LLM as judge",
+   "file": "04-llm-as-judge"
+  },
+  {
+   "slug": "read-the-transcripts",
+   "title": "Read the transcripts",
+   "file": "05-read-the-transcripts"
+  },
+  {
+   "slug": "how-many-tasks-you-need",
+   "title": "How many tasks you need",
+   "file": "06-how-many-tasks-you-need"
+  },
+  {
+   "slug": "variance-trials-and-consistency",
+   "title": "Variance, trials and consistency",
+   "file": "07-variance-trials-and-consistency"
+  },
+  {
+   "slug": "evals-in-the-development-loop",
+   "title": "Evals in the development loop",
+   "file": "08-evals-in-the-development-loop"
+  }
+ ],
+ "harness": [
+  {
+   "slug": "what-a-harness-is",
+   "title": "What a harness is",
+   "file": "01-what-a-harness-is"
+  },
+  {
+   "slug": "the-loop-and-its-exits",
+   "title": "The loop and its exits",
+   "file": "02-the-loop-and-its-exits"
+  },
+  {
+   "slug": "the-tool-registry",
+   "title": "The tool registry",
+   "file": "03-the-tool-registry"
+  },
+  {
+   "slug": "permissions-and-the-sandbox",
+   "title": "Permissions and the sandbox",
+   "file": "04-permissions-and-the-sandbox"
+  },
+  {
+   "slug": "hooks-making-things-happen-every-time",
+   "title": "Hooks: making things happen every time",
+   "file": "05-hooks-making-things-happen-every-time"
+  },
+  {
+   "slug": "context-sessions-and-checkpoints",
+   "title": "Context, sessions and checkpoints",
+   "file": "06-context-sessions-and-checkpoints"
+  },
+  {
+   "slug": "subagents",
+   "title": "Subagents",
+   "file": "07-subagents"
+  },
+  {
+   "slug": "building-your-own-harness",
+   "title": "Building your own harness",
+   "file": "08-building-your-own-harness"
+  }
+ ],
+ "long-running": [
+  {
+   "slug": "when-a-task-outlives-one-run",
+   "title": "When a task outlives one run",
+   "file": "01-when-a-task-outlives-one-run"
+  },
+  {
+   "slug": "checkpoint-or-start-over",
+   "title": "Checkpoint or start over",
+   "file": "02-checkpoint-or-start-over"
+  },
+  {
+   "slug": "what-to-save",
+   "title": "What to save",
+   "file": "03-what-to-save"
+  },
+  {
+   "slug": "durability-modes-and-what-a-checkpoint-costs",
+   "title": "Durability modes and what a checkpoint costs",
+   "file": "04-durability-modes-and-what-a-checkpoint-costs"
+  },
+  {
+   "slug": "side-effects-and-idempotency",
+   "title": "Side effects and idempotency",
+   "file": "05-side-effects-and-idempotency"
+  },
+  {
+   "slug": "retries-and-failure-handling",
+   "title": "Retries and failure handling",
+   "file": "06-retries-and-failure-handling"
+  },
+  {
+   "slug": "pausing-for-a-human",
+   "title": "Pausing for a human",
+   "file": "07-pausing-for-a-human"
+  },
+  {
+   "slug": "resuming-well",
+   "title": "Resuming well",
+   "file": "08-resuming-well"
+  }
+ ],
+ "memory": [
+  {
+   "slug": "why-agents-forget",
+   "title": "Why agents forget",
+   "file": "01-why-agents-forget"
+  },
+  {
+   "slug": "scratchpads-and-todo-lists",
+   "title": "Scratchpads and todo lists",
+   "file": "02-scratchpads-and-todo-lists"
+  },
+  {
+   "slug": "compaction",
+   "title": "Compaction",
+   "file": "03-compaction"
+  },
+  {
+   "slug": "notes-files-and-external-state",
+   "title": "Notes files and external state",
+   "file": "04-notes-files-and-external-state"
+  },
+  {
+   "slug": "instruction-memory",
+   "title": "Instruction memory",
+   "file": "05-instruction-memory"
+  },
+  {
+   "slug": "long-term-stores-and-retrieval",
+   "title": "Long-term stores and retrieval",
+   "file": "06-long-term-stores-and-retrieval"
+  },
+  {
+   "slug": "when-memory-goes-wrong",
+   "title": "When memory goes wrong",
+   "file": "07-when-memory-goes-wrong"
+  }
+ ],
+ "multi-agent": [
+  {
+   "slug": "when-one-agent-is-not-enough",
+   "title": "When one agent is not enough",
+   "file": "01-when-one-agent-is-not-enough"
+  },
+  {
+   "slug": "what-the-evidence-says-it-buys",
+   "title": "What the evidence says it buys",
+   "file": "02-what-the-evidence-says-it-buys"
+  },
+  {
+   "slug": "what-it-costs-tokens-and-time",
+   "title": "What it costs: tokens and time",
+   "file": "03-what-it-costs-tokens-and-time"
+  },
+  {
+   "slug": "context-isolation-is-the-real-product",
+   "title": "Context isolation is the real product",
+   "file": "04-context-isolation-is-the-real-product"
+  },
+  {
+   "slug": "the-case-against-conflicting-decisions",
+   "title": "The case against: conflicting decisions",
+   "file": "05-the-case-against-conflicting-decisions"
+  },
+  {
+   "slug": "topologies-manager-handoff-debate",
+   "title": "Topologies: manager, handoff, debate",
+   "file": "06-topologies-manager-handoff-debate"
+  },
+  {
+   "slug": "briefs-effort-and-the-lead-s-job",
+   "title": "Briefs, effort and the lead's job",
+   "file": "07-briefs-effort-and-the-lead-s-job"
+  },
+  {
+   "slug": "running-it-in-production",
+   "title": "Running it in production",
+   "file": "08-running-it-in-production"
+  }
+ ],
+ "planning": [
+  {
+   "slug": "why-an-agent-needs-to-think-first",
+   "title": "Why an agent needs to think first",
+   "file": "01-why-an-agent-needs-to-think-first"
+  },
+  {
+   "slug": "chain-of-thought",
+   "title": "Chain of thought",
+   "file": "02-chain-of-thought"
+  },
+  {
+   "slug": "self-consistency-sample-and-vote",
+   "title": "Self-consistency: sample and vote",
+   "file": "03-self-consistency-sample-and-vote"
+  },
+  {
+   "slug": "search-tree-of-thoughts",
+   "title": "Search: tree of thoughts",
+   "file": "04-search-tree-of-thoughts"
+  },
+  {
+   "slug": "plan-then-act",
+   "title": "Plan, then act",
+   "file": "05-plan-then-act"
+  },
+  {
+   "slug": "reflection-and-reflexion",
+   "title": "Reflection and Reflexion",
+   "file": "06-reflection-and-reflexion"
+  },
+  {
+   "slug": "choosing-how-much-reasoning-to-buy",
+   "title": "Choosing how much reasoning to buy",
+   "file": "07-choosing-how-much-reasoning-to-buy"
+  }
+ ],
+ "protocols": [
+  {
+   "slug": "why-agents-need-a-protocol",
+   "title": "Why agents need a protocol",
+   "file": "01-why-agents-need-a-protocol"
+  },
+  {
+   "slug": "hosts-clients-and-servers",
+   "title": "Hosts, clients and servers",
+   "file": "02-hosts-clients-and-servers"
+  },
+  {
+   "slug": "what-servers-offer-tools-resources-prompts",
+   "title": "What servers offer: tools, resources, prompts",
+   "file": "03-what-servers-offer-tools-resources-prompts"
+  },
+  {
+   "slug": "what-clients-offer-back-sampling-roots-elicitati",
+   "title": "What clients offer back: sampling, roots, elicitation",
+   "file": "04-what-clients-offer-back-sampling-roots-elicitati"
+  },
+  {
+   "slug": "designing-a-good-server",
+   "title": "Designing a good server",
+   "file": "05-designing-a-good-server"
+  },
+  {
+   "slug": "trust-consent-and-the-security-gap",
+   "title": "Trust, consent and the security gap",
+   "file": "06-trust-consent-and-the-security-gap"
+  },
+  {
+   "slug": "agent-to-agent-interop",
+   "title": "Agent-to-agent interop",
+   "file": "07-agent-to-agent-interop"
+  }
+ ],
+ "references": [
+  {
+   "slug": "references",
+   "file": "01-references"
+  }
+ ],
+ "reliability": [
+  {
+   "slug": "errors-compound",
+   "title": "Errors compound",
+   "file": "01-errors-compound"
+  },
+  {
+   "slug": "verification-bends-the-curve",
+   "title": "Verification bends the curve",
+   "file": "02-verification-bends-the-curve"
+  },
+  {
+   "slug": "retries-that-help-retries-that-hurt",
+   "title": "Retries that help, retries that hurt",
+   "file": "03-retries-that-help-retries-that-hurt"
+  },
+  {
+   "slug": "pass-k-and-pass-k",
+   "title": "pass@k and pass^k",
+   "file": "04-pass-k-and-pass-k"
+  },
+  {
+   "slug": "failures-that-look-like-success",
+   "title": "Failures that look like success",
+   "file": "05-failures-that-look-like-success"
+  },
+  {
+   "slug": "task-length-and-the-horizon",
+   "title": "Task length and the horizon",
+   "file": "06-task-length-and-the-horizon"
+  },
+  {
+   "slug": "a-reliability-checklist",
+   "title": "A reliability checklist",
+   "file": "07-a-reliability-checklist"
+  }
+ ],
+ "research-agent": [
+  {
+   "slug": "requirements-and-the-numbers",
+   "title": "Requirements and the numbers",
+   "file": "01-requirements-and-the-numbers"
+  },
+  {
+   "slug": "the-loop-and-the-tools",
+   "title": "The loop and the tools",
+   "file": "02-the-loop-and-the-tools"
+  },
+  {
+   "slug": "context-and-memory",
+   "title": "Context and memory",
+   "file": "03-context-and-memory"
+  },
+  {
+   "slug": "deep-dive-the-lead-and-its-workers",
+   "title": "Deep dive: the lead and its workers",
+   "file": "04-deep-dive-the-lead-and-its-workers"
+  },
+  {
+   "slug": "deep-dive-sources-citations-and-untrusted-pages",
+   "title": "Deep dive: sources, citations and untrusted pages",
+   "file": "05-deep-dive-sources-citations-and-untrusted-pages"
+  },
+  {
+   "slug": "evals-and-operations",
+   "title": "Evals and operations",
+   "file": "06-evals-and-operations"
+  },
+  {
+   "slug": "what-i-d-build-first",
+   "title": "What I'd build first",
+   "file": "07-what-i-d-build-first"
+  }
+ ],
+ "security": [
+  {
+   "slug": "why-agents-are-a-new-attack-surface",
+   "title": "Why agents are a new attack surface",
+   "file": "01-why-agents-are-a-new-attack-surface"
+  },
+  {
+   "slug": "prompt-injection-direct-and-indirect",
+   "title": "Prompt injection, direct and indirect",
+   "file": "02-prompt-injection-direct-and-indirect"
+  },
+  {
+   "slug": "the-lethal-trifecta",
+   "title": "The lethal trifecta",
+   "file": "03-the-lethal-trifecta"
+  },
+  {
+   "slug": "why-filters-are-not-enough",
+   "title": "Why filters are not enough",
+   "file": "04-why-filters-are-not-enough"
+  },
+  {
+   "slug": "least-privilege-and-sandboxing",
+   "title": "Least privilege and sandboxing",
+   "file": "05-least-privilege-and-sandboxing"
+  },
+  {
+   "slug": "the-dual-llm-pattern",
+   "title": "The dual LLM pattern",
+   "file": "06-the-dual-llm-pattern"
+  },
+  {
+   "slug": "camel-security-as-data-flow",
+   "title": "CaMeL: security as data flow",
+   "file": "07-camel-security-as-data-flow"
+  },
+  {
+   "slug": "securing-an-agent-on-monday",
+   "title": "Securing an agent on Monday",
+   "file": "08-securing-an-agent-on-monday"
+  }
+ ],
+ "support-agent": [
+  {
+   "slug": "requirements-and-the-numbers",
+   "title": "Requirements and the numbers",
+   "file": "01-requirements-and-the-numbers"
+  },
+  {
+   "slug": "the-loop-and-the-tools",
+   "title": "The loop and the tools",
+   "file": "02-the-loop-and-the-tools"
+  },
+  {
+   "slug": "context-and-memory",
+   "title": "Context and memory",
+   "file": "03-context-and-memory"
+  },
+  {
+   "slug": "deep-dive-actions-that-move-money",
+   "title": "Deep dive: actions that move money",
+   "file": "04-deep-dive-actions-that-move-money"
+  },
+  {
+   "slug": "deep-dive-consistency",
+   "title": "Deep dive: consistency",
+   "file": "05-deep-dive-consistency"
+  },
+  {
+   "slug": "evals-and-safety",
+   "title": "Evals and safety",
+   "file": "06-evals-and-safety"
+  },
+  {
+   "slug": "what-i-d-build-first",
+   "title": "What I'd build first",
+   "file": "07-what-i-d-build-first"
+  }
+ ],
+ "the-loop": [
+  {
+   "slug": "the-loop-in-a-dozen-lines",
+   "title": "The loop in a dozen lines",
+   "file": "01-the-loop-in-a-dozen-lines"
+  },
+  {
+   "slug": "one-task-turn-by-turn",
+   "title": "One task, turn by turn",
+   "file": "02-one-task-turn-by-turn"
+  },
+  {
+   "slug": "stop-conditions",
+   "title": "Stop conditions",
+   "file": "03-stop-conditions"
+  },
+  {
+   "slug": "thinking-between-actions-react",
+   "title": "Thinking between actions: ReAct",
+   "file": "04-thinking-between-actions-react"
+  },
+  {
+   "slug": "what-goes-back-into-the-context",
+   "title": "What goes back into the context",
+   "file": "05-what-goes-back-into-the-context"
+  },
+  {
+   "slug": "steering-the-loop",
+   "title": "Steering the loop",
+   "file": "06-steering-the-loop"
+  },
+  {
+   "slug": "your-own-loop-or-a-framework",
+   "title": "Your own loop or a framework",
+   "file": "07-your-own-loop-or-a-framework"
+  }
+ ],
+ "tools": [
+  {
+   "slug": "a-tool-is-an-interface-for-a-new-kind-of-user",
+   "title": "A tool is an interface for a new kind of user",
+   "file": "01-a-tool-is-an-interface-for-a-new-kind-of-user"
+  },
+  {
+   "slug": "fewer-tools-that-do-more",
+   "title": "Fewer tools that do more",
+   "file": "02-fewer-tools-that-do-more"
+  },
+  {
+   "slug": "names-and-namespaces",
+   "title": "Names and namespaces",
+   "file": "03-names-and-namespaces"
+  },
+  {
+   "slug": "schemas-and-descriptions-that-prevent-mistakes",
+   "title": "Schemas and descriptions that prevent mistakes",
+   "file": "04-schemas-and-descriptions-that-prevent-mistakes"
+  },
+  {
+   "slug": "what-tools-return",
+   "title": "What tools return",
+   "file": "05-what-tools-return"
+  },
+  {
+   "slug": "errors-are-instructions",
+   "title": "Errors are instructions",
+   "file": "06-errors-are-instructions"
+  },
+  {
+   "slug": "keep-the-toolset-stable-and-right-sized",
+   "title": "Keep the toolset stable and right-sized",
+   "file": "07-keep-the-toolset-stable-and-right-sized"
+  },
+  {
+   "slug": "test-tools-like-you-test-apis",
+   "title": "Test tools like you test APIs",
+   "file": "08-test-tools-like-you-test-apis"
+  }
+ ],
+ "what-is-an-agent": [
+  {
+   "slug": "a-definition-you-can-build-on",
+   "title": "A definition you can build on",
+   "file": "01-a-definition-you-can-build-on"
+  },
+  {
+   "slug": "workflows-and-agents",
+   "title": "Workflows and agents",
+   "file": "02-workflows-and-agents"
+  },
+  {
+   "slug": "the-autonomy-spectrum",
+   "title": "The autonomy spectrum",
+   "file": "03-the-autonomy-spectrum"
+  },
+  {
+   "slug": "what-an-agent-costs",
+   "title": "What an agent costs",
+   "file": "04-what-an-agent-costs"
+  },
+  {
+   "slug": "when-to-build-an-agent",
+   "title": "When to build an agent",
+   "file": "05-when-to-build-an-agent"
+  },
+  {
+   "slug": "when-not-to-build-one",
+   "title": "When not to build one",
+   "file": "06-when-not-to-build-one"
+  },
+  {
+   "slug": "the-harness-the-part-you-write",
+   "title": "The harness: the part you write",
+   "file": "07-the-harness-the-part-you-write"
+  }
+ ],
+ "workflows": [
+  {
+   "slug": "why-patterns-before-agents",
+   "title": "Why patterns before agents",
+   "file": "01-why-patterns-before-agents"
+  },
+  {
+   "slug": "prompt-chaining",
+   "title": "Prompt chaining",
+   "file": "02-prompt-chaining"
+  },
+  {
+   "slug": "routing",
+   "title": "Routing",
+   "file": "03-routing"
+  },
+  {
+   "slug": "parallelisation-sectioning-and-voting",
+   "title": "Parallelisation: sectioning and voting",
+   "file": "04-parallelisation-sectioning-and-voting"
+  },
+  {
+   "slug": "orchestrator-workers",
+   "title": "Orchestrator-workers",
+   "file": "05-orchestrator-workers"
+  },
+  {
+   "slug": "evaluator-optimizer",
+   "title": "Evaluator-optimizer",
+   "file": "06-evaluator-optimizer"
+  },
+  {
+   "slug": "choosing-and-combining-patterns",
+   "title": "Choosing and combining patterns",
+   "file": "07-choosing-and-combining-patterns"
+  }
+ ],
+ "cheat-sheet": [
+  {
+   "slug": "cheat-sheet",
+   "file": "01-cheat-sheet"
+  }
+ ],
+ "glossary": [
+  {
+   "slug": "glossary",
+   "file": "01-glossary"
+  }
+ ]
+}

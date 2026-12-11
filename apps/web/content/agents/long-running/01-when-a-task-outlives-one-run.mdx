@@ -1,0 +1,20 @@
+Most agent demos finish in a few minutes inside one context window. Real work often does not: migrating a codebase, building an app feature by feature, processing a backlog of thousands of tickets. These tasks run for hours or days, span many context windows and many processes, and will be interrupted by crashes, deploys, rate limits and people.
+
+Anthropic's write-up on harnesses for long-running agents starts from the core problem: every new session begins with no memory of the last, and compaction alone was not enough. A frontier model looping across context windows still fell short of a production-quality web app from a high-level prompt [harness-long]. They saw three failure modes [harness-long]:
+
+- **One-shotting.** The agent tries to build everything at once, runs out of context mid-feature and leaves half-built, undocumented work.
+- **Premature victory.** A later session looks around, sees a lot of code and declares the job done.
+- **Unverified "done".** Features get marked complete without an end-to-end test.
+
+None of these is a model bug you can prompt away. They are what happens when a process with no durable state is asked to do durable work. The fix is the same one distributed systems use for long jobs:
+
+- **Save progress** so a failure costs minutes, not the whole run (checkpoints).
+- **Make steps safe to repeat**, because resuming means some steps run twice (idempotency).
+- **Retry what is transient and stop on what is not** (retry policy).
+- **Pause for a human** when the next step needs one, without holding a process open (human-in-the-loop).
+
+Chapter 6 covered memory as notes the model reads. This chapter is about state the harness owns: what it saves, when, and how it resumes. Chapter 9 described the harness these mechanisms live in; here we work out their cost model and failure cases.
+
+<Note>
+A long-running agent is a distributed job that happens to have a model inside it. Treat its state the way you would treat a batch job's: outside the process, versioned and resumable.
+</Note>

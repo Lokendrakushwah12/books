@@ -1,0 +1,20 @@
+A bigger window does not mean you should fill it. Models get worse at using information as the context grows.
+
+Anthropic calls this context rot: the model's accuracy at recalling what is in its context degrades as the token count rises. There is no cliff at a particular size; it is a gradual slide [ctxeng]. They give two reasons [ctxeng]:
+
+- **Attention is a finite budget.** A transformer relates every token to every other, about n² pairwise relationships for n tokens. Each new token spreads that attention a little thinner.
+- **Long inputs are rarer in training.** Models have seen far fewer very long sequences than short ones, so they are less practised at them.
+
+Position matters as well as size. The "Lost in the Middle" study tested multi-document question answering and key-value retrieval and found performance was often best when the relevant item was at the beginning or end of the input, and dropped significantly when it sat in the middle. This held even for models built for long contexts [lim].
+
+Put together, the picture for an agent is uncomfortable. The task description is at the start. The latest tool result is at the end. Everything the agent learned along the way, the half-finished plan, the constraint the user mentioned on turn 4, drifts into the middle as the session grows. That is where recall is weakest.
+
+### What this means in practice
+
+- Treat the window size as a ceiling, not a target. A 1M window that is 90% full of stale tool output is worse than a 50k window of the right material.
+- Expect long sessions to degrade before they hit any limit. Symptoms: repeating actions already taken, forgetting stated constraints, drifting from the goal.
+- Measure it on your own tasks. Neither source gives a decay rate, and it varies by model and task.
+
+<Tradeoff title="Large context window vs curated small context"
+  gain={["Large: fewer decisions about what to drop", "Large: the agent can see everything it has touched", "Small: sharper recall and attention on what matters"]}
+  cost={["Large: recall degrades and cost grows with every turn", "Large: key facts get lost in the middle", "Small: you must build retrieval and pruning, and may drop something needed"]} />

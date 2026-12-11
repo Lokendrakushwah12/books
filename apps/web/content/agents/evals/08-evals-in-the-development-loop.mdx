@@ -1,0 +1,31 @@
+An eval suite pays off when it runs without anyone deciding to run it. That means levels, matched to cost and frequency.
+
+### Three levels
+
+Hamel Husain describes three levels of evaluation, ordered by cost [hamel]:
+
+1. **Assertions and unit tests:** cheap checks run on every change. The team in his case study had hundreds. For an agent: does the output parse, did it call a forbidden tool, did it stay under the step limit, do the regression tasks still pass.
+2. **Human and model evaluation of logged traces:** run on a cadence, not on every commit. The capability suite, judged outputs, transcript reading.
+3. **A/B tests in production:** for mature products with enough traffic to measure real user outcomes.
+
+Each level catches what the one below can't, at higher cost.
+
+### Wiring it into CI
+
+- **On every pull request:** the regression suite with code graders. Regression evals sit near 100% [anth-evals], so block the merge on any failure and investigate it.
+- **Nightly or on demand:** the full capability suite with several trials per task and the judge. Post pass rates with intervals and the diff against the last run.
+- **Weekly:** transcript review and adding new tasks from production failures.
+
+Most harnesses can run the agent headless from a script, which is what CI needs; Claude Code's `-p` mode is one example [cc-bp].
+
+### Evals drive the build order
+
+The OpenAI guide's recommended sequence is to set up evals first, reach the accuracy target with the most capable model, and only then optimise for cost and latency by trying smaller models [oai-guide]. Without the eval, the third step is a guess: you can't tell whether the cheaper model is good enough.
+
+### Evaluate your tools too
+
+Tools are part of what you're evaluating. Anthropic's process for writing tools is itself eval-driven: prototype, run realistic tasks, read transcripts and tool metrics, refine, and check against held-out tasks so the tools don't overfit the suite [tools].
+
+<Work>
+Monday plan: a regression suite of 20 tasks with code graders, run on every PR. A capability suite of 50 tasks with 3 trials each, run nightly, reporting pass rate ± interval and pass^3. One hour of transcript reading per week, feeding new tasks into both.
+</Work>

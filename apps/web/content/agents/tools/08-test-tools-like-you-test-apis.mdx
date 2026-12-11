@@ -1,0 +1,28 @@
+You would not ship an API without tests. Tools deserve the same, with one twist: the caller is a model, so the test is a set of agent runs.
+
+Anthropic describes a loop that works [tools]:
+
+1. **Prototype** the tools quickly, for example as a local MCP server.
+2. **Write an evaluation** of realistic, multi-step tasks with verifiable outcomes, and run them through a simple agent loop.
+3. **Read the transcripts** and the tool-call metrics.
+4. **Revise**, then re-run, keeping a held-out set of tasks so you don't overfit the descriptions to the cases you stared at.
+
+They also let the model itself propose the revisions: give it the failing transcripts and the tool definitions and ask what it misread.
+
+### What to measure
+
+The tool guide lists accuracy, runtime, number of tool calls, total tokens and tool errors [tools]. Each points at a different defect:
+
+| Symptom in the metrics | Likely cause |
+|---|---|
+| Many calls for a simple task | Tools too fine-grained; consolidate |
+| High tokens per task | Results too verbose; paginate or add a concise mode |
+| Frequent tool errors | Ambiguous parameters; tighten schema or description |
+| Right tool, wrong arguments | Missing example or format hint in the description |
+| Never calls a tool it needs | Name or description doesn't match how tasks are phrased |
+
+Realistic tasks matter. "Look up customer 42" tests the happy path. "A customer says they were double-charged last week; sort it out" tests whether the agent can find the customer, the charges and the right action from tools alone. Chapter 15 covers building task suites and graders properly; the point here is that tool quality is measurable, so measure it.
+
+<Work>
+Before adding a new tool, write five tasks it should help with and run them with and without it. If the numbers don't move, the tool is a cost with no benefit.
+</Work>

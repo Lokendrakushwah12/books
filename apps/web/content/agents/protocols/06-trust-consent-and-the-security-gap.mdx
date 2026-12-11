@@ -1,0 +1,22 @@
+The convenience of MCP is that you can plug in a server you didn't write. That is also its main risk.
+
+### The spec's own warnings
+
+The specification is direct about it: tools amount to arbitrary code execution, and tool descriptions and annotations should be treated as untrusted unless they come from a trusted server [mcp]. Its principles call for user consent before any tool is invoked, no sharing of resource data without consent, and user approval of sampling [mcp]. Then the important caveat: the protocol itself cannot enforce any of this. Implementors are told they should build consent flows [mcp]. Security is a property of the host, not of the wire format.
+
+### Composition creates the trifecta
+
+Chapter 10 introduced the lethal trifecta: private data, untrusted content, and a way to send data out. Each MCP server on its own may hold only one leg. Plugged into the same agent, they combine. One server reads your email (private data), another fetches web pages (untrusted content), a third can post messages or create links (exfiltration). Any tool that makes HTTP requests, loads images or emits links can be an exfiltration path [trifecta].
+
+Sometimes one server covers all three. In the GitHub MCP exploit, a single server could read public issues (where an attacker plants instructions), read private repositories, and open pull requests (where the data leaks out) [trifecta]. No individual tool was "malicious". The combination was the vulnerability.
+
+### What to do
+
+- **Inventory legs, not servers.** For each server, note which of the three legs it provides. Refuse configurations that combine all three in one agent session without a hard boundary between them.
+- **Pin and review servers** like dependencies. A server update can change tool descriptions, and descriptions are prompts.
+- **Gate writes.** Read-only tools can often run freely; anything that sends, posts or modifies goes through approval (chapter 10, chapter 11).
+- **Scope credentials** per server, as narrowly as the task allows.
+
+<Note title="The protocol carries trust; it doesn't create it">
+An MCP connection tells you how to talk to a server, not whether to believe it. Every server's descriptions and outputs are untrusted input until your host says otherwise.
+</Note>

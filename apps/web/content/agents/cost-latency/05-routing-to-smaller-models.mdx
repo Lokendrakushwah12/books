@@ -1,0 +1,19 @@
+Prices across model sizes differ by large factors. Per million input tokens, Opus 5.5 is $4, Haiku 4.5 is $1, and Haiku 5.5 is $0.10 for prompts up to 100k tokens (as of 2026-12-11) [anth-pricing]. If a large share of your agent's calls do not need the largest model, sending them elsewhere is the second biggest lever after caching.
+
+### The usual path
+
+OpenAI's guide suggests a sequence: set up evals, hit your accuracy target with the most capable model, then replace it with smaller models where the evals allow [oai-guide]. Start with quality and buy cost back, not the other way round. Routing is also one of Anthropic's named workflow patterns: classify the input, then send it to a specialised handler [bea].
+
+Inside a harness, the cheapest win is often the subagents. Claude Code's guidance suggests a cheaper model for simple subagent work, such as searching and summarising [cc-bp].
+
+<RouterCost />
+
+With the figure's defaults (70% easy requests, a small model at a tenth of the price that solves 30% of hard requests, and a router that is right 90% of the time) you pay about 41% of the big-model-only cost and solve about 97.9% of requests. These numbers come from the figure's model, not from a benchmark. The figure's model also shows where the quality goes. Easy requests the router sends to the big model just cost money. Hard requests it sends to the small one are the failures.
+
+### Cheaper per call is not always cheaper per task
+
+A weaker model may take more turns, call tools more clumsily, or fail and retry. On the BrowseComp benchmark, Anthropic found that upgrading to Sonnet 4 helped more than doubling the token budget on Sonnet 3.7 (as of Jun 2025) [anth-mars]. Measure cost per completed task, not cost per call.
+
+<Tradeoff title="Small-model routing for agent steps"
+  gain={["Large cost cut when most steps are easy", "Faster responses on routed steps", "Lets you afford the big model where it matters"]}
+  cost={["Router mistakes silently lower quality on hard requests", "A second model to evaluate and keep prompts working for", "Cheaper calls can mean more calls and lower task success"]} />

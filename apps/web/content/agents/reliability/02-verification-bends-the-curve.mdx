@@ -1,0 +1,22 @@
+Drag the checker slider in figure 3.1 and watch the green bars climb. The figure models a checker that catches some share of failed steps and lets the agent redo them. A caught failure becomes a retry instead of a broken task. With a good checker, the effective per-step reliability rises, and because that number is then raised to the power `n`, the whole curve lifts.
+
+This is the most important lever in agent engineering. A step that can be checked is a step that can be retried.
+
+### What counts as a checker
+
+Ranked roughly from strongest to weakest:
+
+1. **Ground truth from the environment.** Tests pass, the code compiles, the query returns rows, the database ends in the expected state. Cheap, objective and hard to fool.
+2. **Schema and rule checks.** The output parses, required fields are present, the refund is under the limit.
+3. **A second model reviewing the work.** Flexible, but it can share the first model's blind spots, and it costs another call.
+4. **The model's own say-so.** "I have verified the change." Worth almost nothing on its own.
+
+Anthropic's long-running harness work shows the gap between 1 and 4. Agents marked features complete without testing them end to end; giving the agent browser automation to test the app as a user would markedly improved verification [harness-long]. Claude Code's guidance is blunt about it: give the agent a check it can run, such as tests, a type checker or a stop hook (as of 2026-12-11) [cc-bp].
+
+### A caution about reviewers
+
+A model asked to find problems will find some, whether or not they matter. Claude Code's docs suggest telling a reviewer to skip style so it focuses on real defects (as of 2026-12-11) [cc-bp]. A checker that fires on non-problems causes retries that make things worse.
+
+<Work>
+For each kind of task your agent does, write down the one check that would tell you it worked. If you cannot name one, that task is not ready for autonomy yet.
+</Work>

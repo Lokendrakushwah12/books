@@ -1,0 +1,11 @@
+**Evals.** Copy τ-bench's design, because it matches the product [taubench]:
+
+- **A simulated customer** with a hidden goal and persona, played by a model.
+- **A sandbox database** reset per run.
+- **Grading on the final state** of that database, compared with the expected one. Not on tone, and not on the transcript.
+
+Seed tasks from real tickets, especially the ones that went wrong; 20 to 50 is a good start [anth-evals]. Include cases where the agent should refuse or escalate. A suite with only "should act" cases rewards an agent that acts on everything [anth-evals]. Vary the data on purpose: one matching order, several, none [hamel]. Add cheap assertions that run on every change, such as "never refunds more than was paid", before any model-graded check [hamel].
+
+**Safety.** The customer's messages are untrusted input, and the agent holds every other customer's data. Add any outbound channel, such as emailing a receipt to an address the customer typed, and you have the lethal trifecta (chapter 10) [trifecta]. The ownership check in the action gate removes the private-data leg for writes. Do the same for reads: tools take no customer id argument at all.
+
+Classifiers help, but only as one layer. OpenAI recommends stacking relevance, safety and PII checks with rule-based checks and output validation [oai-guide]. Run the input check in blocking mode when the next step can act. In parallel mode the agent may already have run tools by the time the check trips (as of 2026-12-11) [oai-guardrails]. A model of why layers are not enough, my arithmetic from Willison's 95% example [trifecta]: an attacker who tries 20 times against a filter that catches 95% of attempts gets through at least once about 64% of the time. Architecture that removes a leg does not depend on that rate.

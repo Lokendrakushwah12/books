@@ -1,0 +1,17 @@
+The headline cost figure from the same source: an agent uses about 4x the tokens of a chat interaction, and a multi-agent system about 15x (as of Jun 2025) [anth-mars]. That suggests multi-agent is always the expensive option. The real picture depends on what the single agent would have done instead.
+
+Consider one agent doing five subtasks in sequence. Every model call resends the whole conversation (chapter 8), so by subtask five, each turn re-reads everything from subtasks one to four. Now consider an orchestrator that briefs five subagents. Each starts with only a short brief, builds its own context, and returns a summary. Nobody re-reads anyone else's notes.
+
+<FanOutCost />
+
+At the figure's defaults (5 subtasks, 40k tokens of context each, 10 turns, 3k briefs, re-reads priced as cache hits at 10%), the subagents finish in 8 minutes instead of 30 and cost about 1.4 times the input. Two knobs decide the token side. **Breadth** is how much more each subagent explores than its slice strictly needs: set it to 1× and fan-out costs about half of the single agent, because nobody re-reads anyone else's notes. **Context per subtask** is how much the single agent would drag along: with small contexts it has little to re-read, and the briefs and summaries dominate.
+
+### Why breadth is the knob that matters
+
+The measured gap is large: about 4x the tokens of chat for a single agent and about 15x for a multi-agent system [anth-mars], so roughly 3.75 times as much. The figure's model is a simplification (it ignores compaction and failed branches), but the direction of the evidence points at breadth. Subagents search more because they can: parallel capacity invites more queries, more pages, more checks. A fresh subagent also has to regather context the parent already had, which can make it slower too [cc-bp]. That extra searching is often the point: on one browsing benchmark, token usage alone explained 80% of the variance in performance (as of Jun 2025) [anth-mars]. But it is spending, not saving.
+
+The robust conclusion is about time, not money. Fan-out reliably buys wall-clock speed and a clean context per worker. Whether it saves tokens is something you measure on your own traces.
+
+<Tradeoff title="Fanning a research task out to parallel subagents"
+  gain={["Wall clock close to the slowest subtask, not the sum", "Each worker reasons in a clean, focused context", "Total reading capacity scales with worker count"]}
+  cost={["Briefs, summaries and repeated setup add tokens", "Workers can't see each other's decisions", "More moving parts to trace, retry and debug"]} />

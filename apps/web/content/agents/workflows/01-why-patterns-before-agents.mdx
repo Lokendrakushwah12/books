@@ -1,0 +1,19 @@
+Chapter 1 drew the line between workflows and agents. In a workflow, your code fixes the path: which model calls happen, in what order, with which tools. In an agent, the model chooses its own next step [bea]. This chapter is about the first kind, because most production LLM systems that work are mostly workflow with a little agent inside.
+
+The reason is control. A workflow is a program you can read. You know every call it can make, you can test each step alone, and when it fails you know which step failed. An agent buys flexibility for open-ended problems where you cannot predict the number of steps, and pays for it in latency, cost and errors that compound [bea]. Anthropic's advice is to start with the simplest thing that could work, often a single model call with good retrieval and examples, and add structure only when it measurably helps [bea].
+
+Anthropic's post on building effective agents names five patterns that cover most of the useful space [bea]:
+
+| Pattern | Shape | Use when |
+|---|---|---|
+| Prompt chaining | A then B then C | The task splits into fixed, ordered steps |
+| Routing | Classify, then send to one of N handlers | Inputs fall into distinct kinds that need different handling |
+| Parallelisation | Run several calls at once, combine | Subtasks are independent, or you want several opinions |
+| Orchestrator-workers | A model splits the task, workers do the parts | You cannot know the subtasks until you see the input |
+| Evaluator-optimizer | Generate, critique, revise | Quality criteria are clear and feedback improves output |
+
+The rest of the chapter takes each in turn. Chapter 13 picks up where orchestrator-workers becomes a full multi-agent system.
+
+<Note>
+Use the least autonomy that solves the problem. Every decision you move from code to the model is one more place for the system to be wrong in a way you did not test.
+</Note>

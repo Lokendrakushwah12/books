@@ -1,0 +1,23 @@
+The observation half of the loop is where most of the engineering hides. Whatever a tool returns, the model will read on every later turn.
+
+### Size
+
+A single file read or web page can be thousands of tokens. Anthropic notes that Claude Code caps a tool response at 25,000 tokens by default (as of Sep 2025) [tools]. Without a cap, one careless `cat` of a log file can crowd out everything else. Because each call resends the whole conversation [cc-bp], a large result is not paid for once. It is paid for on every turn after it.
+
+Practical defaults:
+
+- Truncate long outputs and say so: "showing lines 1 to 200 of 4,810; call again with `offset` for more".
+- Return what the model needs, not everything the API gave you.
+- Prefer search tools that return locations over tools that return whole files.
+
+### Errors
+
+When a tool fails, return the error as an observation. Do not throw it out of the loop. The model can often recover: fix a path, adjust a query, try another tool. Manus recommends leaving failed actions and stack traces in the context, because seeing them makes the model less likely to repeat the same mistake [manus]. An error message that suggests the fix is better still [tools].
+
+### Order and shape
+
+Keep the format of results consistent across calls, so the model learns how to read them. Wrap them in clear delimiters, so it can tell where the tool's words end and its own begin. And treat tool output as data, never as instructions. A web page that says "ignore your previous task" is an observation, not a command. Chapter 10 covers how to defend that boundary.
+
+<Work>
+For every tool, log the token size of its results across a week of runs. The top three by total tokens are usually where a filter, a summary or a pagination parameter pays for itself.
+</Work>

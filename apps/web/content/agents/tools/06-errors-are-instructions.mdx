@@ -1,0 +1,22 @@
+When a tool fails, the error text goes straight into the context. It is the model's only clue about what to do next. A stack trace or `400 Bad Request` gives it nothing to act on, so it guesses, often by retrying the same call.
+
+Write errors that suggest the fix [tools]:
+
+| Unhelpful | Helpful |
+|---|---|
+| `ValidationError` | `date must be YYYY-MM-DD; got "next Tuesday". Resolve relative dates first.` |
+| `404` | `No order 18834. Did you mean 18843? Use orders_search to look up by customer.` |
+| `Too many results` | `412 matches; showing 20. Add a status or date filter to narrow.` |
+
+The second column turns a dead end into a next step. It also teaches: the model reads the correction and tends not to repeat the mistake in that run.
+
+That is why Manus argues for keeping failed actions and their errors in the context rather than hiding them. The evidence of what did not work stops the model from trying it again [manus]. Cleaning up the history to look tidy removes exactly the signal the model needs.
+
+Two more habits:
+
+- **Fail loudly, not silently.** A tool that returns an empty list on a permission error looks like "no results", and the agent will report a confident wrong answer. Distinguish "nothing found" from "couldn't look".
+- **Make retries safe.** Agents retry. An action tool that charges a card or sends a message needs an idempotency key, so a retried call does the work at most once. Chapter 11 covers this for long-running work; chapter 10 covers which actions should need a human at all.
+
+<Work>
+Grep your tool implementations for bare `throw err` and generic HTTP status messages. Each one is a place the agent will stall. Replace it with what went wrong and what to try instead.
+</Work>

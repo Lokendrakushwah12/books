@@ -1,0 +1,13 @@
+The instinct of an engineer wiring up an agent is to wrap every endpoint: `list_contacts`, `get_contact`, `list_events`, `create_event`. That gives the model maximum flexibility and makes it do all the work.
+
+Consider "find the customer who emailed about the late invoice". With `list_contacts` the agent pages through every contact, reading each one into context, and reasons over the pile. With `search_contacts(query)` it gets back the three that match. Anthropic's tool-writing guide recommends exactly this: build a few high-impact tools rather than one per endpoint, and consolidate operations that are usually done together into one call [tools]. A `schedule_meeting` tool that finds a free slot and books it beats separate `list_availability` and `create_event` tools that the agent must chain correctly every time.
+
+The reasoning is the compounding arithmetic from chapter 3. Every extra step the model must plan is another chance to get one wrong, and every intermediate result is more tokens in the window. Moving a deterministic sequence into code takes it off the model's plate entirely.
+
+Overlap is the other failure. If `search_docs` and `find_documents` both exist and differ in some subtle way, the model will pick between them inconsistently. The context-engineering guidance is to keep toolsets free of functional overlap, so that a human looking at the list could say which tool applies [ctxeng].
+
+<Tradeoff title="Workflow-shaped tools vs endpoint wrappers"
+  gain={["Fewer steps for the model to plan, so fewer compounding errors", "Smaller results; less of the window spent on intermediate data", "Business rules enforced in code, every time"]}
+  cost={["Each tool encodes an assumption about how it will be used", "Novel tasks may need a capability no tool exposes", "More server-side code to write and test"]} />
+
+Keep a low-level escape hatch only when the task really is open-ended. A coding agent needs a general shell; a support agent almost never does.

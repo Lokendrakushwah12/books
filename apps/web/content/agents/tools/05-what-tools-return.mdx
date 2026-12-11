@@ -1,0 +1,21 @@
+Agents read far more than they write: Manus reports an input-to-output token ratio around 100:1 [manus]. Your prompt is written once, but tool results arrive every turn and are re-sent on every later turn, so what your tools return largely decides how fast the window fills.
+
+### Return less, by default
+
+- **Paginate, filter and truncate** with sensible defaults, and say in the result that more exists and how to get it [tools].
+- **Offer a verbosity switch.** The tool guide's example uses a `response_format` parameter; the detailed form of one response took 206 tokens and the concise form 72 [tools]. Let the model ask for detail when it needs it.
+- **Cap the worst case.** Claude Code capped tool responses at 25,000 tokens by default (as of Sep 2025) [tools]. Without a cap, one unlucky `cat` of a log file can fill the window.
+
+Sizes vary wildly by source. As of 2026-12-11, Anthropic estimates a 10 kB web page at about 2,500 tokens and a 500 kB PDF at about 125,000 [anth-pricing]. A tool that fetches documents needs a plan for the second case before it happens.
+
+### Return meaning, not ids
+
+Models handle names far better than opaque identifiers. Return "Priya Shah (Acme Corp, admin)" rather than `usr_8f3a2c`, and include an id only where a later call needs it [tools]. A UUID copied between steps is a classic place for one wrong character to derail a run.
+
+### Return something the next step can use
+
+A search result should carry what the agent needs to decide its next move: a title, a short snippet, a reference to fetch more. Holding detail back behind a reference is the just-in-time pattern from chapter 5, applied to a single tool.
+
+<Note title="Rule of thumb">
+Design each tool result as if it were the only thing the model will remember about this step. Often it nearly is.
+</Note>

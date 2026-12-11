@@ -1,0 +1,26 @@
+Every technique in this chapter converts tokens or calls into accuracy. The question is never "which is best" but "which is worth it for this step".
+
+| Technique | Extra cost | Needs | Best for |
+|---|---|---|---|
+| Chain of thought | More output tokens, one call | Nothing | Multi-step reasoning before an action |
+| Self-consistency | k calls | A comparable final answer | Classification, numeric answers, routing choices |
+| Tree search | Many calls, plus evaluation | A cheap check on partial states, cheap backtracking | Puzzles, sandboxed code changes |
+| Plan-then-act | One planning call, plus validation | A tool registry to validate against | Multi-step tasks with constraints |
+| Reflection | One call per failure | A real failure signal | Coding, anything with tests or validators |
+
+### A default stack
+
+For a new agent, start with the cheap end and add only what your evals justify (chapter 15):
+
+1. Let the model reason between tool calls. This is the ReAct default.
+2. For tasks longer than a handful of steps, have it write a plan as structured data, validate the plan, and keep it in a file it re-reads.
+3. Wire real checks (tests, schemas, tool errors) into the loop and let the model reflect when they fail.
+4. Only then consider voting or search, and only on the specific steps where your traces show single-shot errors.
+
+### Spend where the mistake is expensive
+
+Reasoning effort doesn't have to be uniform. A step that picks which customer record to modify deserves more thought than a step that formats a summary. Routing cheap steps to a smaller model and expensive decisions to a larger one is a cost lever covered in chapter 8.
+
+<Note title="The real lever">
+Most planning gains in production come from making the plan inspectable and the checks real, not from cleverer prompting. A plan the harness can validate and a test the agent can fail are worth more than another round of the model thinking harder.
+</Note>

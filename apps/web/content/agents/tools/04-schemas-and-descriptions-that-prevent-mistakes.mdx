@@ -1,0 +1,29 @@
+A schema says what is allowed. A description says what is wise. You need both.
+
+Anthropic's advice is to write descriptions the way you would write a docstring for a junior developer joining the team: what the tool does, when to use it, what each parameter means, what comes back, and the traps [bea]. Their tool guide reports that refining tool descriptions alone helped take Claude Sonnet 3.5 to what was then state-of-the-art on SWE-bench Verified [tools]. In their multi-agent research system, an agent that tested tools and rewrote flawed descriptions cut later task completion time by 40% (as of Jun 2025) [anth-mars].
+
+### Poka-yoke the arguments
+
+Poka-yoke is a manufacturing term for designing a part so it cannot be installed wrong. Applied to tools: change the interface so the mistake is impossible rather than warning against it [bea]. The canonical story: their coding agent kept breaking files with relative paths after it had changed directory. Requiring absolute paths fixed it outright [bea].
+
+```ts
+{
+  name: "files_edit",
+  description:
+    "Replace one exact string in a file. Fails if old_text is missing or appears more than once; " +
+    "include more surrounding lines to make it unique. Use files_read first.",
+  input_schema: {
+    type: "object",
+    properties: {
+      path:     { type: "string", description: "Absolute path, e.g. /repo/src/app.ts" },
+      old_text: { type: "string" },
+      new_text: { type: "string" },
+    },
+    required: ["path", "old_text", "new_text"],
+  },
+}
+```
+
+Use enums instead of free strings, required fields instead of optional ones the model forgets, and formats the model has seen often in ordinary text rather than ones that need line counting or heavy escaping [bea].
+
+Validate anyway. Models can hallucinate parameter values that are well-formed and wrong [huyen-agents]. The schema stops a string where a number belongs; only your code can stop a real-looking order id that does not exist.

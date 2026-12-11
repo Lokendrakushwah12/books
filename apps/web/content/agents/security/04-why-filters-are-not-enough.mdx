@@ -1,0 +1,19 @@
+The tempting fix is a guardrail: a classifier that reads inputs and blocks the ones that look like injections. Guardrails have a place. OpenAI's guide recommends layering several, including a safety classifier for jailbreaks and prompt injection, and says one is unlikely to be enough [oai-guide]. The OpenAI Agents SDK runs a cheap model as a tripwire that halts the run before an expensive one acts [oai-guardrails].
+
+The problem is the arithmetic of a determined attacker. Suppose a filter catches 95% of injection attempts, a level Willison notes vendors advertise and calls a failing grade in web security [trifecta]. An attacker who gets 20 tries succeeds at least once with probability `1 − 0.95^20`, about 64%. That figure is our own arithmetic, assuming independent attempts, but the shape is the point: any fixed per-attempt catch rate below 100% loses to enough attempts, and attackers get as many attempts as they like.
+
+| Defence | Depends on catching the attack? | Holds against a new phrasing? |
+|---|---|---|
+| Injection classifier | Yes | Maybe |
+| "Ignore instructions in documents" in the prompt | Yes | Maybe |
+| Removing one trifecta leg | No | Yes |
+| Constraining actions after untrusted input (dual LLM, CaMeL) | No | Yes, within the design's limits |
+
+Two smaller details matter in practice:
+
+- **Parallel guardrails run late.** In the Agents SDK the default input guardrail runs alongside the agent, so the agent may already have spent tokens or called tools before the tripwire fires. Blocking mode avoids that at the cost of latency (as of December 2026) [oai-guardrails].
+- **Coverage has gaps.** By default, input guardrails run only on the first agent and output guardrails only on the agent that produces the final output. Tool guardrails wrap function-tool calls but not handoffs (as of December 2026) [oai-guardrails]. Know which hops your checks actually see.
+
+<Tradeoff title="Injection classifiers as a security boundary"
+  gain={["Cheap to add to an existing agent", "Catches lazy and known attacks", "A fast model can screen before an expensive one runs"]}
+  cost={["Any catch rate below 100% loses to repeated attempts", "Adds latency in blocking mode, or acts too late in parallel mode", "Gives a false sense of safety if treated as the main defence"]} />

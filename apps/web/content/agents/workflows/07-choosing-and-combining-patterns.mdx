@@ -1,0 +1,29 @@
+Real systems are compositions. A support system might route each ticket, run a chain inside the refund handler, fan out in parallel to look up the order and the customer's history, and run the drafted reply through an evaluator before sending. Each piece is simple; the composition is what makes it capable.
+
+A short decision path for a new task:
+
+1. **Can one well-prompted call with retrieval do it?** Ship that first, with an eval [bea].
+2. **Does it split into fixed steps?** Chain them, with gates between.
+3. **Do inputs come in distinct kinds?** Put a router in front.
+4. **Are parts independent?** Section them in parallel. Is one call unreliable? Vote.
+5. **Are the parts unknown until runtime?** Orchestrator-workers.
+6. **Are quality criteria clear and checkable?** Wrap the output in an evaluator loop.
+7. **Is the number of steps open-ended and dependent on what the system discovers?** Only now, an agent.
+
+| Pattern | Latency | Token cost | Main failure |
+|---|---|---|---|
+| Single call | 1 call | 1x | Prompt doing too much |
+| Chain | Sum of steps | About 1x | Errors carried between steps |
+| Routing | Router plus handler | Slightly over 1x | Silent misroutes |
+| Sectioning | Slowest part | About 1x | Parts that should have talked |
+| Voting | Slowest sample | k times | Correlated errors |
+| Orchestrator-workers | Plan, slowest worker, synthesis | Higher | Vague briefs, parts that do not fit |
+| Evaluator-optimizer | Rounds times two calls | Rounds times two | Never-satisfied loops |
+
+Two habits help. Keep each pattern behind a plain function boundary, so a step can grow from one call to a chain to a small agent without its callers noticing. And log every intermediate output: that trace is how you find which piece failed, and it feeds the evals in chapter 15.
+
+Frameworks can hide the prompts and responses you need to see, so start with direct API calls [bea]; all five patterns fit in a few dozen lines of ordinary code.
+
+<Note>
+The patterns are not rungs to climb. Pick the smallest composition that meets your eval, and add autonomy only where a fixed path measurably fails.
+</Note>

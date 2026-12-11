@@ -1,0 +1,24 @@
+A day before the research write-up appeared, Cognition published the opposite advice: don't build multi-agent systems by default [cognition]. Its argument is about correctness, not cost, and it is the strongest objection to everything above.
+
+The argument has two parts:
+
+1. A worker that sees only its own instructions is missing the history that gave them meaning. It needs the record of what was tried and decided before it.
+2. Doing work means making choices nobody wrote down. Two workers making those choices separately will sometimes choose differently, and the pieces won't fit.
+
+Their example: split "build a Flappy Bird clone" across two subagents. One produces a background in the style of a different game; the other produces a bird that doesn't match it. The final step now has to reconcile two pieces that were never designed to fit [cognition]. Copying the original task into each brief doesn't fix it, because in a real conversation the meaning of the task was shaped over many turns that the subagents never saw.
+
+### Where the two views meet
+
+The two positions are less opposed than their titles. Research is *read-heavy*: subagents gather facts, and facts from different sources don't conflict in their style or assumptions the way code does. Building is *write-heavy*: every piece carries design choices that must agree. Cognition's recommended default is a single-threaded linear agent, with the known limit that very large tasks overflow its context. For those, it suggests a dedicated model that compresses history into key details and decisions, while admitting that compression is hard to get right [cognition].
+
+A practical rule that follows from both:
+
+| Subtask output | Parallel subagents? |
+|---|---|
+| Facts, search results, read-only findings | Good fit |
+| Independent artifacts with a fixed interface | Possible, with a strict spec |
+| Pieces of one design that must cohere | Keep in one agent |
+
+<Note title="Read in parallel, write in one place">
+Let many agents gather; let one agent decide and write. Conflicts come from parallel decisions, not parallel reading.
+</Note>

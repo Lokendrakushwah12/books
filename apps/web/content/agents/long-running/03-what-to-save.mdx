@@ -1,0 +1,21 @@
+A checkpoint is only useful if resuming from it gives you an equivalent agent. That means saving everything the next step depends on, outside the process that might die.
+
+### The run state
+
+At minimum: the conversation or a compacted summary of it, the plan and which parts are done, the results of tool calls already made, and any ids for external work in flight. LangGraph's checkpointers save a thread's graph state as checkpoints keyed by a `thread_id`, and that one mechanism serves resume, human-in-the-loop, rewinding to an earlier state and fault tolerance [lg-persist]. Its docs warn that in-memory savers lose everything on restart, so production needs a database-backed saver such as Postgres or SQLite [lg-persist].
+
+### The work product
+
+For a coding agent, the repo is the state. Anthropic's long-running harness had an initializer session set up `init.sh`, a progress file, an initial git commit and a feature list; every later session worked on one feature and left the code mergeable with a descriptive commit and a progress note [harness-long]. Git becomes the checkpoint log, and `git log` becomes something the next session can read.
+
+### A machine-checkable definition of done
+
+The same harness kept a feature list of over 200 features in JSON, all marked failing at the start. Sessions could only flip the `passes` field. JSON was chosen because the model was less likely to wrongly rewrite it than a Markdown list [harness-long]. That list blocks premature victory: a session cannot declare the job done while entries still fail.
+
+### What not to save in the transcript
+
+Large tool outputs bloat every checkpoint and every resume. Store them as files or blobs and keep a reference, the same move chapter 5 recommends for context. Anthropic's research system had subagents write outputs to storage and pass back lightweight references (as of June 2025) [anth-mars].
+
+<Work>
+Before you build a resume path, list what a fresh process would need to continue from step 37 of a run. Anything on that list that lives only in process memory is a bug waiting for the first crash.
+</Work>

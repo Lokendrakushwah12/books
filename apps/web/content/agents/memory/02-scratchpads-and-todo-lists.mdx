@@ -1,0 +1,15 @@
+The simplest memory lives inside the current session: a place where the agent writes down its plan and its progress, separate from the raw history of tool calls.
+
+The mechanism can be as plain as a file. Manus has its agent keep a `todo.md` and rewrite it as items are completed [manus]. Chapter 5 described why that helps attention: each rewrite puts the goal at the end of the context. It also helps memory. The todo list is a compact, current statement of what has been done and what remains, which the full history is not. When the history is later summarised or truncated, the list survives intact.
+
+A harness can also build this in as a dedicated tool, so the agent maintains a structured list of tasks with statuses rather than free text. Either way, three rules keep it useful:
+
+- **One source of truth.** If the plan lives in a todo file, the agent should update that file, not restate the plan in prose every few turns.
+- **Small and current.** Done items can collapse to one line. A scratchpad that grows without bound becomes the noise it was meant to replace.
+- **Checkable.** "Add tests" is vague. "Test for empty cart returns 400: passing" can be verified.
+
+Scratchpads also make the agent's progress visible to a person watching. Anthropic lists transparency, showing the agent's planning steps, as one of its three principles for agents [bea]. A live todo list is the cheapest way to do it: a person can glance at it and see that the agent is about to do the wrong thing, before it does.
+
+<Work>
+If your agent works on tasks longer than a few minutes, give it a todo tool or file on day one, and tell it in the system prompt to update it after each step. Read the lists in your transcripts; a list that never changes is a sign the agent is stuck.
+</Work>

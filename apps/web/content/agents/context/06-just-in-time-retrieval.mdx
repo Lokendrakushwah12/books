@@ -1,0 +1,17 @@
+The naive way to give an agent knowledge is to load it all up front: the whole codebase summary, every relevant document, the full customer record. It is simple and it is wasteful, and it fills the window with material the agent may never need.
+
+The alternative is to keep **references** in context and load the content only when the agent decides it needs it [ctxeng]. A reference is small: a file path, a URL, a search query, a record id. The agent sees that something exists and where, and uses a tool to read it at the moment it becomes relevant.
+
+Claude Code is the standard example of a hybrid. Its instruction file loads at the start of every session, while the codebase itself is explored on demand with glob and grep tools that fetch individual files as needed [ctxeng]. As of 2026-12-11 it applies the same idea to its own machinery, deferring MCP tool definitions until a tool search finds them and loading skills in full only when used [cc-how].
+
+### The file system as context
+
+Manus pushes this further and treats the file system as context: unlimited in size, persistent, and directly usable by the agent. Their compression is designed to be restorable. A web page's content can be dropped from the window as long as its URL is kept; a document can be dropped as long as its path is kept. The agent can always fetch it again [manus].
+
+That property is what makes aggressive pruning safe. Throwing away information you cannot recover is lossy. Throwing away a copy when the reference stays is just caching.
+
+<Tradeoff title="Just-in-time retrieval vs preloading context"
+  gain={["Window holds only what the task touched", "Fresh data at read time, not a stale snapshot", "Scales to sources far bigger than any window"]}
+  cost={["Extra tool calls and round trips before the agent can act", "The agent must know what to look for; bad searches miss things", "Harder to predict exactly what the model saw"]} />
+
+Preloading still wins for small, always-relevant material: the task, the key constraints, a short map of where things live. The skill is drawing that line: a little up front, everything else behind a reference.

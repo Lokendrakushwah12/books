@@ -1,0 +1,23 @@
+Retrieval decides what enters the window. Pruning decides what leaves. In a long run the second matters as much as the first.
+
+### Clear old tool results
+
+The lightest technique is tool-result clearing: once a tool's output has been used, replace the bulky result with a short stub [ctxeng]. A file read twenty turns ago does not need to stay in full; the agent can read it again by path if it needs to. This keeps the record that the action happened while dropping the weight.
+
+### Keep the failures
+
+One thing not to prune: errors. Manus argues that failed actions and their error messages should stay in the context, because seeing what went wrong is what stops the model from trying the same thing again [manus]. A tidy-looking history that hides failures invites repeats.
+
+### Prune with the cache in mind
+
+Every edit to earlier context breaks the prompt cache from that point on [manus], [oai-cache]. Pruning in many small edits can cost more than it saves. Batch it: clear many old results at once, at a natural boundary, rather than nibbling every turn. Chapter 8 works through the numbers.
+
+### Push work out of the window
+
+Some work produces lots of tokens and little conclusion, such as searching a codebase or reading ten web pages to find one fact. That work can happen in a separate context. A subagent may use tens of thousands of tokens and return a condensed summary of about 1,000 to 2,000 [ctxeng]. The main agent's window only ever sees the summary. Chapter 13 covers when this is worth the extra cost.
+
+When pruning is not enough and the window is still filling, the next step is compaction: summarising the history itself. That changes what the agent remembers, so it belongs with memory in chapter 6.
+
+<Work>
+Add one counter to your agent's logs: tokens in context by source (system, tools, messages, tool results) at every turn. Tool results usually dominate. That tells you where pruning will pay off first.
+</Work>

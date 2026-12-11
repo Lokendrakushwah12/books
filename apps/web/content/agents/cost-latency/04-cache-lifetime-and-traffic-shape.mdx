@@ -1,0 +1,24 @@
+A perfect prefix is useless if the entry expired before the next request. On Anthropic's API the default lifetime is 5 minutes, refreshed on every read, with an optional 1-hour lifetime at a higher write price (as of 2026-12-11) [anth-cache]. OpenAI's in-memory retention is roughly 5 to 10 minutes idle, up to an hour, with longer retention options on newer models (as of 2026-12-11) [oai-cache].
+
+### Where agents go idle
+
+A tight tool loop sends requests seconds apart, so a 5-minute entry stays warm. The gaps come from elsewhere:
+
+- **A human in the loop.** An approval prompt that waits 10 minutes for someone to come back from lunch lets the cache expire.
+- **Slow tools.** A long test suite, a build or a crawl can outlast the window.
+- **Subagents.** While a lead agent waits for subagents, its own prefix sits untouched.
+- **Scheduled work.** A job that runs every 15 minutes never hits a 5-minute cache.
+
+Claude Code's guidance notes the cache lasts about an hour on a subscription and 5 minutes on an API key (as of 2026-12-11) [cc-bp], which is why the same workflow can cost differently depending on how it is run.
+
+### Choosing the lifetime
+
+The arithmetic is simple. A 1-hour write costs 2x base input against 1.25x for 5 minutes [anth-cache], and needs two reads instead of one to break even [anth-pricing]. If your traces show gaps between 5 minutes and an hour followed by more turns, the longer lifetime pays. If requests come seconds apart, the default is already warm and the longer lifetime is pure write cost.
+
+<Tradeoff title="One-hour prompt cache lifetime"
+  gain={["Survives human approvals, slow tools and subagent waits", "Fewer full-price rewrites of a long prefix", "More predictable cost for bursty agents"]}
+  cost={["Write costs 2x base input instead of 1.25x", "Needs two reads, not one, to break even", "Wasted on tight loops where the default never expires"]} />
+
+### Routing to the cache
+
+Related requests should reach the same cache. OpenAI exposes a `prompt_cache_key` to help route related requests together, and suggests keeping each key to about 15 requests per minute (as of 2026-12-11) [oai-cache]. Use one key per conversation or per shared prefix, not one global key.

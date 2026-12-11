@@ -1,0 +1,24 @@
+Anthropic splits LLM systems into two families [bea]:
+
+- **Workflows** run models and tools through code paths you defined in advance.
+- **Agents** let the model decide the path at run time.
+
+Take one job, "answer a customer's question about their invoice", and build it both ways.
+
+**As a workflow.** Code fetches the customer's last three invoices, puts them in a prompt with the question, and asks the model for an answer. Maybe a second call checks the answer against a policy. The steps are fixed. You can list every model call the system will ever make.
+
+**As an agent.** The model gets the question and tools such as `get_invoices`, `get_payments` and `get_plan_changes`. It might call one, notice a mid-cycle upgrade, call another to see the proration, and then answer. Another customer's question takes two calls; a third takes nine.
+
+| | Workflow | Agent |
+|---|---|---|
+| Who picks the next step | Your code | The model |
+| Number of model calls | Known in advance | Varies per input |
+| Testing | Test each step like a function | Test outcomes over many runs |
+| Failure shape | A step returns bad output | The path wanders, loops, or stops early |
+| Cost per request | Predictable | A distribution with a long tail |
+
+Most production systems are a mix. A workflow may contain an agentic step ("research this account, then come back"), and an agent may call a fixed workflow as one of its tools. The named workflow patterns (chaining, routing, parallel calls, orchestrator-workers, evaluator-optimizer) have their own chapter: see chapter 12.
+
+<Work>
+When someone says "let's build an agent", ask them to sketch the steps on a whiteboard. If the sketch has no "it depends" boxes, build the workflow. You can always swap one box for an agent later.
+</Work>

@@ -1,0 +1,38 @@
+A server can expose three kinds of thing, and they differ in **who decides to use them** [mcp].
+
+| Feature | What it is | Who usually decides to use it (my reading) |
+|---|---|---|
+| **Tools** | Functions the model can execute | The model, during the loop |
+| **Resources** | Context and data | The host or user, to attach as context |
+| **Prompts** | Templated messages and workflows | The user, by choosing one |
+
+### Tools
+
+These are the familiar part: a name, a description, an input schema, and a handler on the server. Everything chapter 4 says about naming, granularity and error messages applies unchanged. A tool definition from an MCP server looks much like one you would write locally (field names here are illustrative; check the spec):
+
+```json
+{
+  "name": "tracker_issues_search",
+  "description": "Search issues by text, assignee or state. Returns up to 20.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": { "type": "string" },
+      "state": { "type": "string", "enum": ["open", "closed"] }
+    },
+    "required": ["query"]
+  }
+}
+```
+
+### Resources
+
+Resources are data the host can read and place in context: a file, a database row, a document. The difference from a tool is control. A resource is usually pulled in by the application or chosen by the user, not discovered by the model mid-loop. That makes resources a good fit for context the user wants to pin ("use this spec") rather than for searches.
+
+### Prompts
+
+Prompts are reusable templates the server author ships, such as "summarise this incident" with slots for an incident id. A host can surface them as commands the user picks. They let the people who know a system best package the right way to ask about it.
+
+### Which one to reach for
+
+If the model should decide when to fetch it, make it a tool. If a person decides, make it a resource or a prompt. Start with tools; add the other two when your users want explicit control over what goes into context.

@@ -1,0 +1,19 @@
+Which tools exist, how they are described and when their definitions are loaded are all harness decisions. Claude Code ships built-in tool groups for file operations, search, execution, web access and code intelligence, plus tools to start a subagent and to ask the user a question [cc-how].
+
+### Loading tools lazily
+
+Every tool definition costs tokens on every turn, and adding a large set of external tools can crowd out the task. Claude Code defers MCP tool definitions and loads them on demand through a tool search step; skills likewise load in full only when used (as of 2026-12-11) [cc-how]. The model sees a short index and pulls in detail when it needs it. This is just-in-time retrieval (chapter 5) applied to the toolset itself.
+
+There is a tension with caching. Changing the tool list mid-run rewrites the top of the prompt and invalidates the cache (chapter 8). Manus prefers to keep all tools in place and mask the ones that are not allowed at a given step, using shared name prefixes such as `browser_` and `shell_` so whole groups can be constrained at once [manus]. So treat any change to the set of loaded tools as a possible cache break, and measure it (chapter 8).
+
+### Bounding tool output
+
+A harness must protect the context from a single huge result. Claude Code caps tool responses at 25,000 tokens by default (as of Sep 2025) [tools]. Typical results should be far smaller: paginate, filter and truncate with a note saying how to get more.
+
+### Errors are output too
+
+When a tool fails, the harness should return the error to the model as a tool result rather than crash the loop. Manus keeps failed actions and stack traces in context because they help the model avoid repeating the mistake [manus]. Chapter 4 covers how to write error messages that suggest a fix.
+
+<Work>
+Count the tokens your tool definitions add to every request. If it is a large share of the prompt, group rarely used tools behind a search or a single dispatcher tool, and keep the always-loaded set small and stable.
+</Work>

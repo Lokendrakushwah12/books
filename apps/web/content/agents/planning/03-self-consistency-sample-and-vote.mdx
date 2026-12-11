@@ -1,0 +1,15 @@
+A single chain of thought can go wrong at any step, and the error carries through to the answer. Self-consistency attacks this with redundancy: sample several reasoning paths at a non-zero temperature, then take the final answer that most paths agree on [sc]. Different paths make different mistakes, but correct paths tend to converge on the same answer.
+
+The paper reported gains of +17.9% on GSM8K, +11.0% on SVAMP, +12.2% on AQuA, +6.4% on StrategyQA and +3.9% on ARC-challenge (as of 2022) [sc]. The abstract does not say whether these are absolute points or relative gains, so treat them as "large on maths, smaller elsewhere" rather than exact deltas.
+
+### A model of why voting helps
+
+If each sample is right with probability p, independently, and answers are binary, the chance that a majority of k samples is right is a binomial tail. This is a simple model, not a finding from the paper. With p = 0.7 and k = 5, a majority is right about 84% of the time. With p = 0.4 the same vote makes things worse: the majority is wrong more often than a single sample.
+
+Two caveats keep this honest. Real samples from one model are correlated (they share blind spots), so the real gain is likely smaller than the model predicts. That is an assumption, not a measured result. And voting needs a final answer you can compare: a number, a label, a choice. Free-form prose or a multi-file code change has no obvious "majority".
+
+<Tradeoff title="Voting over k sampled reasoning paths"
+  gain={["Fewer one-off reasoning slips on tasks with a checkable final answer", "Agreement rate doubles as a cheap confidence signal", "No new infrastructure: same prompt, k calls"]}
+  cost={["k times the tokens and, unless run in parallel, k times the latency", "Makes things worse when single-sample accuracy is below one half", "Useless for open-ended outputs with no comparable answer"]} />
+
+Anthropic lists voting as one form of the parallelisation workflow [bea]; chapter 12 covers it as a pattern, and chapter 13 covers multi-agent debate.

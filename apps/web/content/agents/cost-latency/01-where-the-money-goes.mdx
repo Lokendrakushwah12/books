@@ -1,0 +1,20 @@
+Chat applications are dominated by what the model writes. Agents are dominated by what the model reads. Every turn of the loop sends the whole conversation back to the model: the system prompt, the tool definitions, every earlier message and every tool result. The model processes all of it again to produce a comparatively short reply [cc-bp].
+
+Manus reports an input-to-output ratio of about 100:1, with a typical task averaging about 50 tool calls [manus]. Anthropic measured that agents use about 4x the tokens of a chat interaction, and multi-agent systems about 15x (as of Jun 2025) [anth-mars].
+
+### Why it grows faster than you expect
+
+A simple model, not a measured result: suppose the prompt starts at S tokens and each turn adds Δ tokens of tool output and messages. Turn t sends roughly S + tΔ tokens. Summed over T turns, total input is about T·S + Δ·T²/2. The second term is quadratic: doubling the number of turns roughly quadruples the input bill once history dominates.
+
+### A worked example
+
+Take a 10k-token starting prompt, 3k tokens added per turn, and 40 turns. The model sees 10k on turn 1, 13k on turn 2, up to 127k on turn 40. The total is about 2.7 million input tokens for one task. At Sonnet 5.5's $2 per million input tokens (as of 2026-12-11) [anth-pricing], that is about $5.50 of input, before a single output token. Output at that model's $10 per million [anth-pricing] adds far less, because the agent writes so little.
+
+### What this means for optimisation
+
+Two levers follow directly:
+
+- **Make re-reading cheap.** Most of each request is identical to the previous one. Prompt caching charges a fraction of the price for that repeated prefix. This is the biggest lever and gets the next three sections.
+- **Make the tokens fewer or cheaper.** Shorter tool results, compaction, smaller models for easy steps, batch pricing.
+
+Latency follows a similar shape. Processing a long prompt takes time before the first output token appears, and output tokens come out one at a time. Parallelism attacks wall-clock time rather than token count.

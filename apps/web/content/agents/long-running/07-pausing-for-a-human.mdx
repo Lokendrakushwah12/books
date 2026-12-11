@@ -1,0 +1,23 @@
+Some steps should not run without a person: a large refund, a production deploy, an email to a customer. OpenAI's guide names high-risk actions, meaning sensitive, irreversible or high-stakes ones such as cancelling orders or large payments, as the second standard trigger for human intervention [oai-guide]. Chapter 10 explains why the riskiest tools belong behind approval for security reasons as well.
+
+The naive implementation is to block the agent process until someone clicks Approve. That fails for long-running work: approvals take hours, processes get restarted, and a thousand paused runs become a thousand idle processes.
+
+The durable implementation reuses the checkpoint:
+
+1. The agent proposes an action. The harness sees it is high risk.
+2. The harness writes a checkpoint that includes the proposed call, then **ends the process**.
+3. It notifies a person with the proposal: what, why, and the evidence.
+4. When the person approves, edits or rejects, a new process loads the checkpoint, applies the decision, and continues.
+
+LangGraph's checkpointers support exactly this: the same saved state that powers fault tolerance also powers human-in-the-loop pauses [lg-persist]. Coding harnesses expose the same idea as approval policies. Codex offers approval policies including `on-request` and `never`, and the approver can be the user or an automated reviewer agent (as of December 2026) [codex-sandbox].
+
+Design the approval request as carefully as a tool:
+
+- **Show the exact action,** with arguments, not the model's paraphrase of it.
+- **Allow edits,** not just yes or no. "Refund 40, not 400" should be one click.
+- **Record the decision** in the run state, so the trace shows who approved what.
+- **Set an expiry.** A proposal approved three days later may act on stale data; re-check preconditions before executing.
+
+<Tradeoff title="Approval gates on high-risk agent actions"
+  gain={["Irreversible mistakes need a person to agree first", "Clear audit trail of who approved what", "Lets you ship an agent before you trust it fully"]}
+  cost={["Runs stall for hours waiting on people", "Approvers rubber-stamp when asked too often", "Needs durable pause and resume, not a blocked process"]} />

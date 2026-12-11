@@ -1,0 +1,26 @@
+Start with the single-agent loop from chapter 2 and only three tools:
+
+| Tool | Returns |
+|---|---|
+| `web_search(query)` | Titles, URLs, short snippets. Never full pages. |
+| `fetch(url, max_tokens)` | Cleaned main text, truncated, with the URL echoed back |
+| `search_docs(query)` | The same shape for internal documents |
+
+Each tool returns the smallest useful thing. A search result list is enough to decide what to open; opening everything defeats the point. Offer a concise and a detailed format, as Anthropic suggests for tools generally: in their example the concise response took 72 tokens against 206 for the detailed one [tools].
+
+The strategy matters as much as the tools. Two lessons carry over from Anthropic's system [anth-mars]:
+
+- **Broad, then narrow.** Short, general queries first to map the territory, then specific ones. A very specific first query tends to return little and teaches the agent nothing about what exists.
+- **Think after each result.** Let the model reason between tool calls about what it learned and what is still missing, instead of planning once and executing blind.
+
+Effort has to be told, not inferred. Anthropic's early versions spawned 50 subagents for simple queries [anth-mars]. Their fix was to put a scaling rule in the prompt (as of Jun 2025) [anth-mars]:
+
+| Question type | Effort |
+|---|---|
+| Fact-finding | 1 agent, 3 to 10 tool calls |
+| Direct comparison | 2 to 4 subagents, 10 to 15 calls each |
+| Complex research | more than 10 subagents |
+
+Put the same rule in yours, and add a hard cap in code. The prompt sets intent; the cap guarantees a ceiling on spend.
+
+Tool descriptions deserve real effort. In the same system, an agent that tested MCP tools and rewrote their flawed descriptions cut task completion time by 40% for later agents [anth-mars].

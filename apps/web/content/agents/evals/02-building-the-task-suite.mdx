@@ -1,0 +1,29 @@
+The suite matters more than the grader. A clever grader on unrepresentative tasks measures the wrong thing precisely.
+
+### Start small and real
+
+You don't need hundreds of tasks to begin. Anthropic's guide puts a good first suite at a few dozen simple tasks taken from real failures [anth-evals], and their research team started with about 20 real queries, because early changes had large effects that a small set could detect [anth-mars]. Real failures beat invented ones because they come from what users actually ask. Every bug report becomes a task.
+
+### Test both directions
+
+For each behaviour, write tasks where the agent should act and tasks where it shouldn't [anth-evals]. An agent that issues refunds needs tasks where a refund is correct and tasks where it must refuse. A suite with only positive cases rewards an agent that does everything.
+
+### Make success checkable
+
+Each task needs a success condition you can evaluate without arguing. Good shapes:
+
+- **End-state checks:** τ-bench compares the final database state with an annotated goal state [taubench]. Did the order get cancelled, and nothing else change?
+- **Tests that must pass:** coding benchmarks check the agent's edit with the repository's unit tests [swebv].
+- **Required facts:** the answer must contain these items, cite these sources.
+
+### Watch for broken tasks
+
+Benchmarks built from real data contain bad tasks. When annotators reviewed SWE-bench, they filtered out 68.3% of the samples they looked at, for reasons including underspecified issues and tests that rejected valid fixes [swebv]. When a task fails, check the task before blaming the agent.
+
+### Capability vs regression
+
+A **capability** suite holds tasks the agent mostly fails today; its pass rate starts low and shows progress. A **regression** suite holds tasks it should always pass and sits near 100% [anth-evals]. When a capability task is reliably passing, move it to regression. Suites saturate: SWE-bench Verified went from about 30% to above 80% within a year (as of Jan 2026) [anth-evals]. A saturated suite still catches regressions but can't rank versions.
+
+<Work>
+Create a folder of tasks this week. Each file: input, any environment setup, and a success check. Seed it with the last ten things that went wrong in production and ten things the agent must refuse.
+</Work>

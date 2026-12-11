@@ -1,0 +1,21 @@
+Most bad agents are not bad engineering. They are agents built for jobs that wanted a function.
+
+### Signs you are about to over-build
+
+- **The happy path is always the same.** If 95 out of 100 inputs take the same three steps, you are paying for the model to rediscover a fixed route each time.
+- **Nothing can grade the output.** With no test, schema or ground truth, an agent's mistakes surface as customer complaints.
+- **Actions are irreversible and high stakes.** Payments, deletions and messages to customers need a human or a hard rule in front of them, which removes most of the autonomy you were paying for. OpenAI's guide lists cancelling orders and large refunds as examples where a human should step in [oai-guide].
+- **Latency budget is tight.** A sub-second response cannot wait for a chain of model calls.
+- **You need an audit trail of why.** A workflow's path is in the code; an agent's path is in a transcript that changes run to run.
+
+### A story
+
+A team builds an agent to rename files in uploaded datasets to a naming convention. It has tools to list, read and rename. It works in demos. In production it occasionally decides a file "looks like a duplicate" and skips it, and once it renames two files to the same name. The replacement is forty lines of code with a regex and a collision check. It never surprises anyone.
+
+The agent was not broken. It was doing what agents do: exercising judgement. The task did not need judgement.
+
+<Tradeoff title="Agent versus a plain function for routine tasks" gain={["Copes with messy, varied inputs", "No code changes when the rules drift a little"]} cost={["Judgement where none was wanted", "Many times the cost and latency", "Harder to test and to explain"]} />
+
+<Note title="Rule of thumb">
+Use the model for the parts that need judgement, and plain code for everything else. An agent should be the smallest region of your system that cannot be written as code.
+</Note>

@@ -1,0 +1,17 @@
+To the model, a tool is three things: a name, a description and a parameter schema. It never sees your implementation. It reads those few hundred characters, decides whether the tool fits the moment, and writes a JSON call. Everything it knows about your API, it learned from that text.
+
+That makes tool design interface design, with an unusual user. The SWE-agent paper frames language-model agents as a new category of end user that benefits from purpose-built interfaces, the way people benefit from an IDE over a raw terminal. Its authors call this the agent-computer interface, or ACI, and report that a custom ACI improved the agent's ability to edit files, navigate repositories and run tests [sweagent]. Anthropic's guide to building agents makes the same point from practice: on their SWE-bench work they spent more time on the tools than on the prompt [bea].
+
+It helps to sort tools by what they do, because each kind fails differently [oai-guide]:
+
+| Kind | Example | What goes wrong |
+|---|---|---|
+| Data | `search_orders`, `read_file` | Returns too much, or the wrong slice |
+| Action | `refund_order`, `write_file` | Runs with bad arguments; may be irreversible |
+| Orchestration | another agent exposed as a tool | Loses context at the boundary (chapter 13) |
+
+Tools also cost tokens before anyone calls them. Every definition sits in the context on every request. As of 2026-12-11, Anthropic documents a tool-use system prompt of 286 to 804 tokens depending on model and settings, about 6,600 tokens for its browser toolset and about 4,500 for the computer toolset [anth-pricing]. A toolset is a recurring tax, paid each turn.
+
+<Note>
+The model cannot read your code, only your tool's name, description and schema. If a careful new hire couldn't use the tool correctly from that text alone, the agent can't either.
+</Note>

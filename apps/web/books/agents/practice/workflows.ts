@@ -1,0 +1,347 @@
+import type { ChapterPractice } from "@/books/practice-types"
+
+export default {
+  sections: {
+    "why-patterns-before-agents": {
+      attempt: "A team is building an LLM feature for production. Where should they start?",
+      attemptOptions: [
+        { t: "With the simplest thing that could work, often one model call with good retrieval and examples", ok: true, why: "Add structure only when it measurably helps; most working systems are mostly workflow with a little agent." },
+        { t: "With a fully autonomous agent, since it can handle any input or edge case the team didn't foresee", ok: false, why: "Agents pay for flexibility in latency, cost and compounding errors; start with the least autonomy that works." },
+        { t: "With a multi-agent system, so each role gets its own specialist", ok: false, why: "That is the most autonomy and the most places to be wrong; it comes last, not first." },
+        { t: "With a framework that wires up every pattern, then remove what isn't used", ok: false, why: "The chapter starts small and adds structure, and frameworks can hide the prompts you need to see." },
+      ],
+      recall: [
+        {
+          id: "ag.wf.workflow-vs-agent",
+          q: "What separates a workflow from an agent, and why do most working production systems lean on workflows?",
+          a: "In a workflow your code fixes the path: which calls happen, in what order, with which tools. In an agent the model picks its next step. Workflows win on control: you can read every call, test each step alone and know which step failed.",
+          points: ["Workflow: code fixes the path", "Agent: model chooses the next step", "Workflow gives control: readable, testable per step, failures localised"],
+          options: [
+            { t: "In a workflow code fixes the path; workflows are favoured because each call is known and testable alone", ok: true },
+            { t: "In a workflow the model fixes the path; workflows are favoured because they need fewer prompts", ok: false, why: "Reversed: in a workflow your code decides the path, and the appeal is control, not fewer prompts." },
+            { t: "A workflow uses one model call and an agent uses several; workflows are favoured because they are cheaper", ok: false, why: "Workflows often chain or fan out many calls; the line is who decides the path, not how many calls." },
+            { t: "A workflow has no tools and an agent has tools; workflows are favoured because tools are risky", ok: false, why: "A workflow fixes which tools each step uses; it doesn't mean no tools." },
+          ],
+        },
+        {
+          id: "ag.wf.five-patterns",
+          q: "Which of these are among the five workflow patterns from Anthropic's post on building effective agents? (select all that apply)",
+          a: "Prompt chaining, routing, parallelisation, orchestrator-workers and evaluator-optimizer.",
+          points: ["Chaining and routing", "Parallelisation", "Orchestrator-workers and evaluator-optimizer"],
+          options: [
+            { t: "Prompt chaining", ok: true },
+            { t: "Routing", ok: true },
+            { t: "Orchestrator-workers", ok: true },
+            { t: "Evaluator-optimizer", ok: true },
+            { t: "Fine-tuning a specialist model per task", ok: false, why: "That is a training choice, not one of the five call-composition patterns." },
+            { t: "Shared-memory blackboard between agents", ok: false, why: "Not among the five; the list covers chaining, routing, parallelisation, orchestrator-workers and evaluator-optimizer." },
+          ],
+        },
+        {
+          id: "ag.wf.least-autonomy",
+          q: "Why use the least autonomy that solves the problem?",
+          a: "Every decision moved from code to the model is one more place for the system to be wrong in a way you did not test. Agents also cost latency, money and errors that compound.",
+          points: ["Each model-made decision is an untested failure point", "Autonomy costs latency and money", "Errors compound across autonomous steps"],
+          options: [
+            { t: "Each decision handed to the model is another place it can go wrong in a way you didn't test", ok: true },
+            { t: "Models are not yet able to choose tools, so autonomy simply fails", ok: false, why: "Agents do choose tools; the issue is that each such choice is a new untested failure point." },
+            { t: "Autonomous systems are always slower to build, regardless of how they run", ok: false, why: "The argument is about runtime correctness, cost and latency, not build time." },
+            { t: "Autonomy is fine for correctness, but providers charge extra for calls made through agent APIs", ok: false, why: "There's no agent surcharge in the argument; it's correctness and compounding error." },
+          ],
+        },
+      ],
+    },
+    "prompt-chaining": {
+      attempt: "You split one long prompt into three model calls in a row, passing each output to the next. What most decides whether the split was worth it?",
+      attemptOptions: [
+        { t: "Whether code checks each step's output before the next step runs", ok: true, why: "Gates turn silent failure into loud failure; without them it's one long prompt with extra round trips." },
+        { t: "Whether all three calls use the strongest and most expensive model available", ok: false, why: "One benefit of chaining is using a cheap model for easy steps and a strong one where it matters." },
+        { t: "Whether the three calls run in parallel", ok: false, why: "A chain is sequential by definition; each step needs the previous output." },
+        { t: "Whether the total prompt text is shorter than before", ok: false, why: "Shorter prompts help, but the gates are what stop bad output propagating." },
+      ],
+      recall: [
+        {
+          id: "ag.wf.gate",
+          q: "What is a gate in a prompt chain, and what does it buy you?",
+          a: "A programmatic check between steps that decides whether to continue, retry or stop. It turns silent failure into loud failure: a bad extraction stops at the gate instead of becoming plausible but wrong output later.",
+          points: ["Code check between steps", "Continue, retry or stop", "Bad output fails loudly instead of propagating"],
+          options: [
+            { t: "A code check between steps that stops or retries on bad output, so failures are loud instead of silent", ok: true },
+            { t: "A model call that rewrites the previous step's output into a cleaner form", ok: false, why: "A gate is a programmatic check, not another generation step." },
+            { t: "A rate limit between steps so the provider doesn't throttle the chain", ok: false, why: "Gates check output validity, not request rate." },
+            { t: "A human approval between every pair of steps", ok: false, why: "The chapter's gates are code: parse checks, non-empty lists, ticket ids present." },
+          ],
+        },
+        {
+          id: "ag.wf.chain-tradeoff",
+          q: "Which are real costs or benefits of turning one prompt into a gated chain? (select all that apply)",
+          a: "Each step is simpler and testable alone, gates catch bad output, and steps can use different models. The costs: latency is the sum of every step, more prompts and glue to maintain, and context is lost between steps unless passed on deliberately.",
+          points: ["Simpler, testable steps; different models per step", "Latency is the sum of steps", "More glue; context must be passed deliberately"],
+          options: [
+            { t: "Total latency becomes the sum of every step", ok: true },
+            { t: "A cheap model can do extraction while a strong one drafts", ok: true },
+            { t: "Context is lost between steps unless you pass it on deliberately", ok: true },
+            { t: "Errors can no longer compound, since each step is checked by the model", ok: false, why: "Errors can still compound across steps; that is exactly why code gates matter." },
+            { t: "Latency drops, because each shorter prompt returns faster", ok: false, why: "Steps run in series, so total time is the sum, which is usually longer." },
+          ],
+        },
+        {
+          id: "ag.wf.cant-write-gate",
+          q: "You try to write the gate for a chain step and can't. What does that tell you?",
+          a: "You have not decided what that step must produce. Write each step's gate first, as code; if you can't, the step's output isn't defined yet.",
+          points: ["Write the gate first, as code", "No gate means the step's output is undefined"],
+          options: [
+            { t: "You haven't decided what that step must produce", ok: true },
+            { t: "The step should use a stronger model so it needs no gate", ok: false, why: "A stronger model doesn't define what the output must be; the missing gate is a spec problem." },
+            { t: "The step is fine; gates are only needed on the last step", ok: false, why: "The worked example gates after extraction and after drafting, so failures stop early." },
+            { t: "You should merge it back into one big prompt", ok: false, why: "The fix is to define the step's output, not to drop the structure." },
+          ],
+        },
+      ],
+    },
+    routing: {
+      attempt: "A support bot uses one prompt for refunds, bug reports and how-to questions. After tuning it to be careful with refunds, how-to answers got cautious and wordy. What's the most likely fix?",
+      attemptOptions: [
+        { t: "Classify each input first and send it to a handler tuned for that kind", ok: true, why: "Instructions interfere in one prompt; separate handlers can be tuned without regressing each other." },
+        { t: "Keep the single prompt and add more examples of good how-to answers to it", ok: false, why: "The refund caution still sits in the same prompt and keeps interfering." },
+        { t: "Switch the whole prompt to a stronger model", ok: false, why: "The problem is conflicting instructions, not model strength, and it raises cost on easy traffic." },
+        { t: "Run the prompt five times and take a majority vote", ok: false, why: "Voting cancels random errors; every sample shares the same cautious instruction." },
+      ],
+      recall: [
+        {
+          id: "ag.wf.routing-why",
+          q: "Which are reasons to route inputs to separate handlers instead of using one prompt? (select all that apply)",
+          a: "Instructions for different kinds interfere in one prompt, so separate handlers can each be tuned without regressing the others. Routing also controls cost: easy, frequent inputs go to a small cheap model, hard rare ones to a strong one.",
+          points: ["Instructions interfere in one prompt", "Each handler tuned independently", "Cheap model for easy traffic, strong for hard"],
+          options: [
+            { t: "Each handler can be tuned without regressing the others", ok: true },
+            { t: "Easy, frequent inputs can go to a cheaper model than hard, rare ones", ok: true },
+            { t: "Instructions for one kind of input stop leaking into answers for another", ok: true },
+            { t: "Misroutes become impossible, since each handler only sees its own kind", ok: false, why: "Misroutes still happen and are silent; you must track routing accuracy." },
+            { t: "It always cuts cost, however expensive the router is", ok: false, why: "It pays off when most traffic is easy and the router itself is cheap." },
+          ],
+        },
+        {
+          id: "ag.wf.routing-failures",
+          q: "Which statements about how routing goes wrong are true? (select all that apply)",
+          a: "Misroutes are silent, so track routing accuracy against a labelled set. Boundaries blur, so decide who owns overlaps and give the router an \"unsure\" route. Every handler is a prompt to maintain, so start with three or four routes.",
+          points: ["Silent misroutes: measure accuracy on labelled inputs", "Overlaps: assign owner, add an unsure route", "Too many routes: start with three or four"],
+          options: [
+            { t: "A misrouted request gets a polite, wrong answer, so routing accuracy needs its own metric", ok: true },
+            { t: "Give the router an \"unsure\" route for inputs that straddle categories", ok: true },
+            { t: "Start with three or four routes, since every handler is a prompt to maintain", ok: true },
+            { t: "Misroutes are easy to spot because the handler errors on inputs it wasn't built for", ok: false, why: "Handlers usually answer anyway, plausibly and wrongly; that is why misroutes are silent." },
+            { t: "Add a route for every distinct intent you can find, so no input is ever forced into the wrong one", ok: false, why: "Each route is a prompt to maintain and evaluate; many routes multiply that work and blur boundaries." },
+          ],
+        },
+        {
+          id: "ag.wf.label-first",
+          q: "What should you do before building a router?",
+          a: "Hand-label about 100 real inputs into the categories you plan to route. If you can't agree with yourself on the labels, the model won't either, and the labelled set doubles as the routing-accuracy eval.",
+          points: ["Label 100 real inputs by hand", "Inconsistent labels mean the categories are wrong", "The set becomes the accuracy check"],
+          options: [
+            { t: "Label 100 real inputs by hand into the planned categories", ok: true, why: "If you can't label consistently, the model won't route consistently." },
+            { t: "Generate synthetic inputs for each category with a model", ok: false, why: "Synthetic inputs fit your categories by construction and hide the real overlaps." },
+            { t: "Fine-tune a classifier on past tickets", ok: false, why: "The chapter's step is checking the categories by labelling, not training; the router can be a model call or rules." },
+            { t: "Build all handlers first, then see which inputs each handles well", ok: false, why: "That builds handlers for categories you haven't validated." },
+          ],
+        },
+      ],
+    },
+    "parallelisation-sectioning-and-voting": {
+      attempt: "Each sample of a classification call is right 70% of the time. You run 5 samples and take the majority. Which statements are true? (select all that apply)",
+      attemptOptions: [
+        { t: "If samples were independent, the majority would be right about 84% of the time", ok: true, why: "That's simple binomial arithmetic, not a measured result." },
+        { t: "Real gains are smaller, because samples from one model share blind spots", ok: true, why: "Correlated errors don't cancel." },
+        { t: "It costs about 5 times the tokens of one call", ok: true, why: "k votes cost k times the tokens." },
+        { t: "The majority would be right 100% of the time, since errors average out", ok: false, why: "Even with independent samples a majority of 5 is wrong sometimes; about 84% right." },
+        { t: "Latency is about 5 times one call", ok: false, why: "The samples run in parallel, so latency is about the slowest sample." },
+      ],
+      recall: [
+        {
+          id: "ag.wf.sectioning",
+          q: "What does sectioning change about latency and token cost compared with doing the same parts in sequence?",
+          a: "Total time becomes roughly the slowest call rather than the sum. Token cost stays about the same, since the same work is done.",
+          points: ["Latency ≈ slowest part", "Tokens ≈ unchanged", "Parts must be independent"],
+          options: [
+            { t: "Latency becomes roughly the slowest call; token cost stays about the same", ok: true },
+            { t: "Latency stays the sum of calls; token cost drops because prompts are shorter", ok: false, why: "Parallel calls overlap, so time is about the slowest one; the work and tokens are about the same." },
+            { t: "Latency becomes roughly the slowest call; token cost multiplies by the number of parts", ok: false, why: "Multiplying cost is voting, where the same task runs k times; sectioning splits one task." },
+            { t: "Both latency and token cost fall by the number of parts", ok: false, why: "Only latency improves; the same work still costs the same tokens." },
+          ],
+        },
+        {
+          id: "ag.wf.vote-rules",
+          q: "Which pairings of a voting rule with its behaviour and use are right? (select all that apply)",
+          a: "Majority is robust to one-off errors, good for classification and extraction. Any-flags gives high recall with more false positives, good for safety and policy checks. All-agree gives high precision with more abstentions, good for auto-approving actions.",
+          points: ["Majority: classification, extraction", "Any flags: safety checks, high recall", "All agree: auto-approve, high precision"],
+          options: [
+            { t: "Majority: robust to one-off errors, for classification and extraction", ok: true },
+            { t: "Any flags: high recall, more false positives, for safety and policy checks", ok: true },
+            { t: "All agree: high precision, more abstentions, for auto-approving actions", ok: true },
+            { t: "All agree: high recall, for safety checks where missing a problem is costly", ok: false, why: "Requiring all to agree on a flag misses problems; for safety you want any-flags." },
+            { t: "Any flags: high precision, for auto-approving actions", ok: false, why: "Any-flags trips easily and gives false positives; auto-approval wants all-agree." },
+          ],
+        },
+        {
+          id: "ag.wf.guardrail-parallel",
+          q: "Why run a guardrail screen as a parallel call beside the answering call?",
+          a: "It's sectioning: one call answers while another screens the request, so the check adds no latency to the happy path.",
+          points: ["Sectioning use case", "Check runs alongside the answer", "No added latency on the happy path"],
+          options: [
+            { t: "The check runs alongside the answer, so it adds no latency on the happy path", ok: true },
+            { t: "A parallel screen catches more attacks than one run before the answer", ok: false, why: "The gain is latency, not detection rate; the same check runs either way." },
+            { t: "It saves tokens, since the answer call no longer needs the safety instructions", ok: false, why: "The chapter claims the latency benefit; it doesn't make that cost claim." },
+            { t: "It lets the screen vote with the answer call on the final output", ok: false, why: "The calls do different jobs; nothing is being voted on." },
+          ],
+        },
+      ],
+    },
+    "orchestrator-workers": {
+      attempt: "A request says \"update every call site of this deprecated API\". Why doesn't fixed sectioning fit well?",
+      attemptOptions: [
+        { t: "You can't know the parts until you see the input; the number of files is unknown", ok: true, why: "Orchestrator-workers lets a model decide the subtasks at runtime." },
+        { t: "Sectioning can't run calls in parallel", ok: false, why: "Running in parallel is exactly what sectioning does; the issue is the parts aren't known in advance." },
+        { t: "Code edits always need a single agent, never several calls", ok: false, why: "Workers fit when the edits are independent; coupled edits favour one agent." },
+        { t: "Sectioning would cost k times the tokens", ok: false, why: "That's voting. Sectioning costs about the same tokens as doing the parts in sequence." },
+      ],
+      recall: [
+        {
+          id: "ag.wf.orch-flow",
+          q: "In the plain workflow form of orchestrator-workers, what happens, and when does it become an agent?",
+          a: "The orchestrator plans subtasks with briefs, workers each execute one with only the context they need (possibly in parallel), and the results are combined. If the orchestrator reads results and plans again, it becomes an agent whose tools are other model calls.",
+          points: ["Plan subtasks with briefs", "Workers run with only needed context", "Synthesise; re-planning on results makes it an agent"],
+          options: [
+            { t: "Plan once, workers execute, combine; it becomes an agent when the orchestrator re-plans after seeing results", ok: true },
+            { t: "Workers plan their own subtasks and the orchestrator only merges; it becomes an agent when workers call tools", ok: false, why: "The orchestrator does the planning; the agent line is re-planning on results." },
+            { t: "Plan once, workers execute, combine; it becomes an agent when workers run in parallel", ok: false, why: "Parallel workers are normal in the workflow form; re-planning is what adds autonomy." },
+            { t: "Each worker sees the full original task; it becomes an agent when there are more than three workers", ok: false, why: "Workers get only what the brief gives them; worker count isn't the line." },
+          ],
+        },
+        {
+          id: "ag.wf.brief",
+          q: "Which belong in a worker brief, per what Anthropic's research system found subagents needed? (select all that apply)",
+          a: "The objective, the output format, which tools to use and where the task's boundaries are. Writing it as a fixed template (goal, inputs, output format, tools allowed, out of scope) keeps briefs from being vague.",
+          points: ["Objective", "Output format", "Tools to use", "Boundaries / out of scope"],
+          options: [
+            { t: "The objective", ok: true },
+            { t: "The output format", ok: true },
+            { t: "Which tools to use", ok: true },
+            { t: "Where the task's boundaries are", ok: true },
+            { t: "A copy of the original task, which is enough on its own", ok: false, why: "Cognition warns copying the original task to each worker is not enough; parts can still not fit." },
+          ],
+        },
+        {
+          id: "ag.wf.orch-avoid",
+          q: "When should you avoid orchestrator-workers?",
+          a: "When the parts are tightly coupled, such as several workers editing the same module. Workers decide details in isolation and their parts may not fit; one agent working through the parts in order usually does better.",
+          points: ["Tightly coupled parts", "Implicit decisions in isolation don't fit together", "Single sequential agent wins there"],
+          options: [
+            { t: "When the parts are tightly coupled, like workers editing one module", ok: true },
+            { t: "When the number of subtasks isn't known until runtime", ok: false, why: "That's when to use it; unknown subtasks are its reason to exist." },
+            { t: "When each subtask is big enough to deserve its own clean context window", ok: false, why: "That's another reason to use it." },
+            { t: "When the combine step is a simple concatenation", ok: false, why: "A simple combine step is a condition for using it; a delicate merge is the warning sign." },
+          ],
+        },
+      ],
+    },
+    "evaluator-optimizer": {
+      attempt: "You want a model to keep revising generated SQL until it's good. Which evaluator gives the most trustworthy feedback?",
+      attemptOptions: [
+        { t: "Running the query and checking it returns the expected columns", ok: true, why: "Executable checks are exact, cheap and trustworthy; models are for what code can't check." },
+        { t: "A second call to the same model, asked to review the SQL", ok: false, why: "Same model, same blind spots; self-review tends to approve its own mistakes." },
+        { t: "A stronger model asked to list every problem it finds", ok: false, why: "A reviewer told to find problems always finds some, real or not." },
+        { t: "The generator's own confidence score", ok: false, why: "That's not independent feedback at all." },
+      ],
+      recall: [
+        {
+          id: "ag.wf.eo-conditions",
+          q: "Which conditions make an evaluator-optimizer loop worth using? (select all that apply)",
+          a: "The criteria are clear (every claim cites a source, the SQL runs, under 200 words), and feedback actually improves the output: a human reviewer's comments would help and the model can act on them.",
+          points: ["Clear criteria", "Feedback improves the output", "Model can act on the feedback"],
+          options: [
+            { t: "The quality criteria are clear, like \"under 200 words, no jargon\"", ok: true },
+            { t: "Feedback like a human reviewer's would improve the draft, and the model can act on it", ok: true },
+            { t: "The task has no clear criteria, so the evaluator can discover them", ok: false, why: "Clear criteria are the precondition; a vague evaluator gives vague or endless feedback." },
+            { t: "The generator is already near-perfect, so few rounds are needed", ok: false, why: "The loop pays off when feedback improves output; near-perfect output gains little." },
+          ],
+        },
+        {
+          id: "ag.wf.eo-watch",
+          q: "Which are the chapter's warnings about evaluator loops? (select all that apply)",
+          a: "Always cap the rounds and return the best version so far. Reviewers told to find problems always find some, so ask for issues against named criteria with a clear \"no issues\" option. Self-review has blind spots; a different prompt, model or best an executable check is more independent.",
+          points: ["Cap rounds, keep best-so-far", "Reviewers always find something: named criteria + no-issues option", "Self-review blind spots: prefer independent or executable checks"],
+          options: [
+            { t: "Set a maximum number of rounds and return the best version so far when you hit it", ok: true },
+            { t: "Ask for issues against named criteria, with a clear \"no issues\" option", ok: true },
+            { t: "The same model with the same prompt style tends to approve its own mistakes", ok: true },
+            { t: "Loop until the evaluator passes the output, however long that takes", ok: false, why: "An evaluator that is never satisfied burns tokens forever; always cap it." },
+            { t: "Return the last version when the cap is hit, since it has had the most feedback", ok: false, why: "Return the best version so far; later rounds can get worse." },
+          ],
+        },
+        {
+          id: "ag.wf.code-evaluators",
+          q: "When should an evaluator be a model rather than code?",
+          a: "Only for what code can't check, such as tone or completeness, and then calibrated against human judgement. Compilers, tests, schema validators and queries that must return rows give exact, cheap, trustworthy feedback.",
+          points: ["Code checks are exact, cheap, trustworthy", "Model only for tone, completeness", "Calibrate model evaluators against humans"],
+          options: [
+            { t: "For things code can't check, like tone, and calibrated against human judgement", ok: true },
+            { t: "Whenever the output is text rather than code", ok: false, why: "Text can still have code checks: a schema, a glossary, a word count." },
+            { t: "Always, because a model gives richer, more specific feedback than a pass/fail check", ok: false, why: "Executable checks are the strongest evaluators: exact, cheap and trustworthy." },
+            { t: "Whenever the generator is also a model, to keep the loop symmetric", ok: false, why: "Symmetry isn't a goal; the same kind of model shares blind spots." },
+          ],
+        },
+      ],
+    },
+    "choosing-and-combining-patterns": {
+      attempt: "A new task comes in. Which should you try first?",
+      attemptOptions: [
+        { t: "One well-prompted call with retrieval, shipped with an eval", ok: true, why: "Step 1 of the decision path; add structure only when it fails." },
+        { t: "An orchestrator-workers setup, since it handles unknown subtasks", ok: false, why: "That's for parts unknown until runtime, and comes after simpler options." },
+        { t: "An agent, so the system can adapt to anything", ok: false, why: "An agent comes last, only when steps are open-ended and depend on what the system discovers." },
+        { t: "An evaluator loop around a chain, for the best quality", ok: false, why: "Pick the smallest composition that meets the eval; don't start with layers." },
+      ],
+      recall: [
+        {
+          id: "ag.wf.cost-table",
+          q: "Which latency or token-cost claims from the pattern comparison are right? (select all that apply)",
+          a: "Chain: latency is the sum of steps, cost about 1x. Sectioning: latency of the slowest part, about 1x. Voting: slowest sample, k times the tokens. Evaluator-optimizer: rounds times two calls in both latency and cost.",
+          points: ["Chain: sum, ~1x", "Sectioning: slowest, ~1x", "Voting: k times", "Evaluator: rounds × 2"],
+          options: [
+            { t: "A chain's latency is the sum of its steps, at about 1x token cost", ok: true },
+            { t: "Voting costs k times the tokens, with latency of the slowest sample", ok: true },
+            { t: "Evaluator-optimizer costs rounds times two calls", ok: true },
+            { t: "Sectioning costs k times the tokens, like voting", ok: false, why: "Sectioning splits one task, so tokens stay about 1x; voting repeats the task k times." },
+            { t: "Routing's latency is the slowest handler, since all handlers run", ok: false, why: "Only one handler runs: latency is router plus that handler." },
+          ],
+        },
+        {
+          id: "ag.wf.main-failures",
+          q: "Match the pattern to its main failure. Which pairs are right? (select all that apply)",
+          a: "Chain: errors carried between steps. Routing: silent misroutes. Sectioning: parts that should have talked. Voting: correlated errors. Orchestrator-workers: vague briefs and parts that don't fit. Evaluator-optimizer: never-satisfied loops.",
+          points: ["Routing: silent misroutes", "Voting: correlated errors", "Orchestrator: vague briefs", "Evaluator: never-satisfied loops"],
+          options: [
+            { t: "Routing: silent misroutes", ok: true },
+            { t: "Voting: correlated errors", ok: true },
+            { t: "Evaluator-optimizer: never-satisfied loops", ok: true },
+            { t: "Sectioning: errors carried between steps", ok: false, why: "That's a chain's failure; sectioning's is parts that should have talked." },
+            { t: "Chain: vague briefs that leave parts not fitting", ok: false, why: "That's orchestrator-workers; a chain's failure is errors carried between steps." },
+          ],
+        },
+        {
+          id: "ag.wf.habits",
+          q: "Which habits does the chapter recommend when composing patterns? (select all that apply)",
+          a: "Keep each pattern behind a plain function boundary so a step can grow without callers noticing; log every intermediate output to find which piece failed and feed evals; start with direct API calls since frameworks can hide prompts and responses.",
+          points: ["Plain function boundary per pattern", "Log every intermediate output", "Direct API calls over frameworks at first"],
+          options: [
+            { t: "Put each pattern behind a plain function so a step can grow without its callers noticing", ok: true },
+            { t: "Log every intermediate output, to find which piece failed and feed evals", ok: true },
+            { t: "Start with direct API calls, since frameworks can hide the prompts and responses", ok: true },
+            { t: "Treat the patterns as rungs: move up to the next one once the current one works", ok: false, why: "They're not rungs to climb; pick the smallest composition that meets your eval." },
+            { t: "Log only final outputs, to keep traces small and avoid noise", ok: false, why: "Intermediate outputs are how you find which piece failed." },
+          ],
+        },
+      ],
+    },
+  },
+} satisfies ChapterPractice

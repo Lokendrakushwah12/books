@@ -1,0 +1,16 @@
+The context window is a hard limit on the bundle's size. As of 2026-12-11, most current Claude models have a 1M-token window [cc-bp]; Anthropic's research system reported truncation above 200,000 tokens in mid-2025 [anth-mars]. Sizes keep growing. The budget logic does not change.
+
+The key fact is that **every request re-sends the whole conversation** [cc-bp]. The model does not keep state between calls, so turn 30 pays to read turns 1 to 29 again.
+
+A simple model makes the consequence clear. Call the fixed part (system prompt plus tools) S, and suppose each turn adds Δ tokens of messages and tool results. Then:
+
+- context at turn t is about S + t·Δ, growing linearly;
+- total input read over T turns is about T·S + Δ·T(T+1)/2, growing with the **square** of the session length.
+
+This is our own algebra from the re-send premise, not a measured result. It is still the right intuition. Double a session's length and you roughly quadruple the input you pay for, and the window fills at a predictable turn. Prompt caching discounts the repeated prefix heavily but does not remove the growth; chapter 8 covers that.
+
+Try the figure. The grey bars are context per turn without intervention. With its default settings (12k fixed, 4k per turn, a 200k window) the window is full at turn 47 and the agent cannot continue. The violet bars show compaction: near a threshold, the history is replaced by a short summary, and the sawtooth keeps going. Compaction is a memory technique, so chapter 6 covers how to do it well.
+
+<ContextBudget />
+
+Two levers matter most: shrink S (fewer, tighter tools and instructions) and shrink Δ (smaller tool results, from chapter 4). Both pay off on every remaining turn.

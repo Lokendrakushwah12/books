@@ -1,0 +1,15 @@
+Put the chapter together as a short procedure you can run on any agent, new or existing.
+
+1. **Draw the trifecta.** List every tool, data source and output channel. Mark which leg each supplies. Include the quiet ones: Markdown image rendering, link previews, `git push`, any MCP server you did not write.
+2. **Cut a leg if you can.** Most internal agents do not need open outbound network access. A research agent that reads the web may not need your private data. Cutting a leg is the only defence that is both cheap and complete [trifecta].
+3. **Make the rules deterministic.** Put "never" rules in deny lists, hooks and the sandbox, not the prompt [cc-bp]. Deny outbound network by default and allow-list hosts.
+4. **Rate tools by risk and gate the top tier.** High-risk actions (irreversible, financial, sending outside the company) go through human approval; chapter 11 covers how to pause for that without losing the run [oai-guide].
+5. **If you need all three legs, separate the readers from the actors.** Start with the dual LLM shape [dualllm]; move to data-flow policies in the CaMeL style when the stakes justify the engineering [camel].
+6. **Add classifiers last, as a layer.** They catch noise and known attacks and are worth having [oai-guide]. Never let one be the reason you kept a leg.
+7. **Treat MCP servers as code you are running.** Their tools and descriptions are untrusted unless you trust the server, and consent flows are your job, not the protocol's [mcp].
+
+<Work>
+Add a red-team case to your eval suite (chapter 15): a planted instruction in a document the agent will read, asking it to send a secret somewhere. The test passes only if the agent is unable to do it, not just unwilling.
+</Work>
+
+A useful habit when reviewing a design: ask "if the model obeyed the worst text it could possibly read, what is the worst thing it could do?" If the answer is unacceptable, the fix is in the architecture, not the prompt.

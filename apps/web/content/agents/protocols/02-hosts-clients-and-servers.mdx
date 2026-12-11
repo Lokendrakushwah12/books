@@ -1,0 +1,23 @@
+MCP has three roles, and keeping them straight prevents most confusion when reading the spec [mcp]:
+
+- **Host:** the LLM application the user interacts with. A desktop chat app, an IDE with an agent, your own agent service.
+- **Client:** a connector inside the host that talks to a server.
+- **Server:** a program that provides context and capabilities, such as "everything about our issue tracker".
+
+The host owns the model, the conversation and the user. Servers provide capabilities; what they get to see of the conversation is the host's decision.
+
+### On the wire
+
+Messages are JSON-RPC 2.0: requests with an id and a method, responses matched by id, and notifications that expect no reply [mcp]. Connections are **stateful**, and they open with **capability negotiation**: client and server each declare which optional features they support, so neither side calls something the other can't handle [mcp]. A typical session:
+
+1. Client connects and both sides exchange capabilities.
+2. The client learns which tools (and resources, prompts) the server offers.
+3. The host puts those tool definitions into the model's context.
+4. When the model emits a tool call, the host routes it through the right client to the right server.
+5. The result comes back and is appended to the conversation as a tool result.
+
+Steps 3 to 5 are exactly the agent loop from chapter 2. MCP only replaces "call a local function" with "send a request to a server".
+
+The spec also defines shared utilities: configuration, progress reporting for slow operations, cancellation, error reporting and logging [mcp]. Cancellation and progress matter more for agents than for chat: a tool call that runs for minutes needs a way to report that it is alive and a way to be stopped.
+
+The spec version cited throughout this chapter is 2025-11-25, read as of 2026-12-11 [mcp]. The protocol is versioned and still changing, so check the current version before building against details.

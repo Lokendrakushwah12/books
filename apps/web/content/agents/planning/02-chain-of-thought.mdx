@@ -1,0 +1,17 @@
+Chain of thought (CoT) is the simplest form of extra computation: ask the model to reason step by step before giving its answer, or show it worked examples that do so. The original paper prompted a 540B-parameter model with eight worked examples and reached state-of-the-art accuracy on the GSM8K grade-school maths set, beating a finetuned GPT-3 with a verifier (as of 2022) [cot]. The gains held across arithmetic, commonsense and symbolic reasoning tasks [cot].
+
+### Why it works
+
+Each intermediate step is conditioned on the ones before it. A multi-step sum that the model would get wrong in one jump becomes a series of small jumps it usually gets right. The written steps also act as working memory: the model can refer back to a number it computed three lines earlier instead of holding it implicitly.
+
+### What it costs
+
+CoT is paid in output tokens, and output is the expensive side of the bill. Output costs five times as much as input on the Opus 5.5 and Sonnet 5.5 price lists (as of 2026-12-11) [anth-pricing]. Output tokens are also generated one at a time, so reasoning adds latency the user waits for.
+
+### In an agent
+
+In an agent loop, reasoning happens between tool calls, not just before the answer. The ReAct pattern from chapter 2 is chain of thought interleaved with actions. Anthropic's research system used interleaved thinking: the model reasons again after each tool result [anth-mars]. That is the moment reasoning pays most: right after new evidence arrives, before the agent commits to an action based on it.
+
+### When not to bother
+
+For lookups, formatting and single-tool calls with obvious arguments, reasoning adds tokens and latency for no gain. Spend it where the task has real intermediate steps or where a wrong action is expensive.

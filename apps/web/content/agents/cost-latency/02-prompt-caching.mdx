@@ -1,0 +1,22 @@
+Processing a prompt builds internal state for each token (the key-value cache). If the next request starts with exactly the same tokens, the provider reuses that state instead of recomputing it, so those tokens cost less and arrive faster.
+
+### The rules on Anthropic's API (as of 2026-12-11)
+
+- The cached unit is a **prefix**, in the order tools, then system prompt, then messages, up to a block you mark with `cache_control` [anth-cache].
+- A hit needs the segment to be **100% identical**; caching never changes the output [anth-cache].
+- Entries live **5 minutes** by default, and each use refreshes that timer for free. A 1-hour lifetime is optional [anth-cache].
+- Prompts below a minimum length, between 512 and 4,096 tokens depending on the model, are silently not cached [anth-cache].
+
+Pricing is a multiplier on the base input price: writing a 5-minute entry costs 1.25x, a 1-hour entry 2x, and reading costs 0.1x on most models, 0.05x on Opus 5.5 and Sonnet 5.5 (as of 2026-12-11) [anth-cache]. A 5-minute entry pays for itself after one read; a 1-hour entry after two [anth-pricing].
+
+OpenAI caches automatically and discounts cached input by as much as 95% (as of 2026-12-11) [oai-cache]. Mechanics differ by provider; the principle does not.
+
+### Why agents benefit so much
+
+An agent's next request is its last request plus a little more. Almost the entire prompt is a prefix that was just processed. For Manus, the cache hit rate is the number that matters most once an agent is in production; it reports a 10x price gap between cached and uncached input on Claude Sonnet (as of Jul 2025) [manus].
+
+<CacheCost />
+
+The figure models the run from the previous section (40 turns, 10k growing by 3k per turn, reads at 10%, writes at 125%). Its outputs are a model, not measurements. At a 90% hit rate the run costs about 26% of the uncached price; at 100%, about 15%; at 0%, 125%, because you pay to write entries nobody reads. Its break-even hit rate, about 22%, averages over a run with misses and is not the same thing as the per-entry "one read" rule above.
+
+Anthropic's pricing page gives a concrete case: an Opus 5.5 session of 50k input and 15k output over an hour costs $0.58, and $0.428 when 40k of that input is read from cache (as of 2026-12-11) [anth-pricing]. Both totals include $0.08 of session runtime, so the token saving alone is larger in proportion.

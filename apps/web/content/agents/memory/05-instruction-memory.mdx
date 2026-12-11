@@ -1,0 +1,21 @@
+Some memory is not about the task at all. It is what the agent should always know about this project or this user: which test command to run, which directory is generated, that the team uses a particular library. This is semantic memory, and harnesses handle it with plain files loaded at session start.
+
+As of 2026-12-11, Claude Code reads a `CLAUDE.md` of persistent project instructions, and can read an `AGENTS.md` in its place. It also keeps an auto-memory file, `MEMORY.md`, and loads its first 200 lines or 25KB at the start of each session [cc-how]. Notice the cap. A memory file that grows without limit becomes a context problem, so the harness bounds what it will load.
+
+### What belongs in it
+
+Anthropic's guidance for these files is short [cc-bp]:
+
+- keep them short, because every line costs attention on every task;
+- include what the agent cannot infer from the code itself;
+- add anything you have had to correct twice.
+
+The "corrected twice" rule is a good write policy for any memory. A one-off correction may be specific to that task. A repeated one is a fact about the environment and deserves to be remembered.
+
+### Memory is advice, not enforcement
+
+Instruction files are read by the model, which usually follows them but is not guaranteed to [cc-bp]. That sets a limit on what memory should be trusted to do. "We prefer named exports" is fine as memory. "Never push to main" is not: if it must hold every time, enforce it in the harness with a hook, a deny rule or a managed setting [cc-bp]. Chapter 9 covers those mechanisms, and chapter 10 covers why safety rules must not depend on the model's cooperation.
+
+<Note title="Rule of thumb">
+Put preferences in memory and invariants in the harness. If breaking the rule once would be an incident, it is not a memory.
+</Note>

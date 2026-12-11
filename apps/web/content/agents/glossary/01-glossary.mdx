@@ -1,0 +1,191 @@
+Every term the book uses, defined once in plain words.
+
+- **ACI (agent-computer interface):** The tools and formats an agent uses to work with a computer, designed for a model rather than a person. SWE-agent showed a purpose-built ACI improves coding results.
+- **Action tool:** A tool that changes something, such as writing a file or issuing a refund. Its mistakes leave marks, and some can't be undone.
+- **Agent:** A model that chooses its own next action, sees the result and chooses again until it decides it is done. The model, not your code, owns the path.
+- **Agent loop:** Call the model, run the tool it asked for, append the result, repeat. It ends when the model replies without a tool call or a limit fires.
+- **AgentBench:** A benchmark of LLMs acting as agents. It names weak long-term reasoning, decision-making and instruction following as the main failure causes.
+- **AgentDojo:** A benchmark for prompt-injection defences, used to measure what CaMeL's protection costs in solved tasks.
+- **Agentless:** A scaffold used in OpenAI's comparison of GPT-4o on the original SWE-bench and SWE-bench Verified.
+- **AGENTS.md:** A project instruction file that Claude Code can read in place of `CLAUDE.md` at the start of a session.
+- **ALFWorld:** An interactive benchmark where ReAct beat imitation- and reinforcement-learning baselines.
+- **Allowed tools:** OpenAI's setting for restricting which tools may be called without changing the tool definitions, so the cache survives.
+- **Approval gate:** A pause before a high-risk action until a person approves, edits or rejects it. Done durably, the run is checkpointed and the process ends while it waits.
+- **Approval policy:** A harness setting for when a person (or a reviewer agent) must approve an action, such as Codex's `on-request` and `never`.
+- **async (durability mode):** Saving state in the background while the next step runs. Faster than `sync`, but a crash can lose the latest step.
+- **Attention budget:** The idea that a model's attention is spread across every token in the window, so each extra token thins it a little.
+- **Auto mode:** A Claude Code permission mode in which a classifier, not a person, blocks risky actions. The classifier can be wrong.
+- **Autonomy slider:** The range from a single call to a long-running agent, each notch handing the model more decisions and more risk.
+- **Batch API:** Anthropic's discounted, non-interactive pricing for work with no waiting user, such as overnight evals. It stacks with caching.
+- **Blocking mode:** Running a guardrail before the agent starts instead of beside it, so the agent can't act before the check trips. It adds latency.
+- **Breadth:** In fan-out, how much more each subagent explores than its slice strictly needs. It is where most of multi-agent's extra tokens go.
+- **Brief:** The instructions a lead gives a subagent: objective, output format, tools, boundaries and a stopping rule. It is the subagent's whole context.
+- **BrowseComp:** A browsing benchmark on which token usage alone explained most of the variance in agent performance.
+- **Cache hit rate:** The share of input tokens served from the prompt cache. Manus calls it the number that matters most for an agent in production.
+- **cache_control:** The marker on Anthropic's API that says where a cached prefix ends.
+- **CaMeL:** A defence that turns the trusted user request into a program and enforces data-flow policies at tool-call time, so injected text can't redirect data.
+- **Capability (CaMeL):** A label carried by a value that says where it came from and where it may go, checked by policies.
+- **Capability negotiation:** The start of an MCP connection, where client and server declare which optional features each supports.
+- **Capability suite:** Eval tasks the agent mostly fails today, used to show progress. Tasks graduate to the regression suite once reliably passed.
+- **Chain of thought (CoT):** Asking the model to reason step by step before answering. The written steps are extra computation, paid in output tokens.
+- **Checker:** Anything that tells the agent whether a step worked, from tests and schemas down to the model's own say-so.
+- **Checkpoint:** Saved run state that lets a job resume from where it stopped instead of from the start.
+- **Checkpointer:** LangGraph's component that saves a thread's state at each step, keyed by a thread id. It powers resume, rewind and human pauses.
+- **CLAUDE.md:** Claude Code's project instruction file, loaded into every session. Keep it short: every line costs attention on every task.
+- **Client (MCP):** The connector inside a host that talks to one MCP server.
+- **Clustered tasks:** Eval tasks that are variants of one scenario. They pass or fail together, so the error should be computed over clusters.
+- **Compaction:** Replacing most of the conversation history with a summary when the window fills, then continuing. It is lossy and breaks the cache once.
+- **Confused-deputy tool misuse:** Untrusted text getting the model that holds the tools to use them for the attacker. It is what the dual LLM pattern targets.
+- **Context:** Everything the model sees on one call: system prompt, tool definitions, conversation and tool results.
+- **Context engineering:** Deciding, every turn, which tokens go into the window. The aim is the smallest set of high-signal tokens.
+- **Context isolation:** Keeping a subagent's working text out of the lead's window, and the lead's history out of the subagent's. It works both ways.
+- **Context rot:** The gradual drop in a model's recall as its context grows. There is no cliff, just a slide.
+- **Context window:** The hard limit on how many tokens one model call can take.
+- **Controller (dual LLM):** Plain code that runs the quarantined model, stores its outputs under names like `$VAR1`, and fills them in at action time.
+- **Data tool:** A tool that only reads, such as a search or a lookup.
+- **Debate:** Several model instances propose answers, read each other's and revise over a few rounds.
+- **Deny rule:** A harness rule that blocks a tool or action every time, whatever the model thinks.
+- **Direct injection:** A user typing instructions meant to override the agent's own, such as "ignore your instructions".
+- **Dual LLM pattern:** A privileged model with tools that sees only trusted input, plus a quarantined model with no tools that reads untrusted text.
+- **Durability mode:** When LangGraph persists state: `sync`, `async` or `exit`.
+- **Elicitation:** An MCP feature that lets a server ask the user for missing information mid-operation, through the host.
+- **End state:** The final state of the environment after a run, such as a database or a repo. Grading it beats trusting the agent's report.
+- **Episodic memory:** Memory of what happened before: session summaries, progress notes, logs, git history.
+- **Error analysis:** Reading failed transcripts, writing where each first went wrong, grouping and counting the causes, then fixing the biggest.
+- **Escalation:** Handing a case to a person, by rule for high-risk actions or after too many failures.
+- **Eval:** A fixed set of tasks run through the agent and scored, so versions are compared on evidence.
+- **Evaluation harness:** The machinery that runs eval tasks, collects transcripts and applies graders.
+- **Evaluator-optimizer:** A loop where one call generates, another critiques against criteria, and the generator revises until it passes or hits a round cap.
+- **Exfiltration:** Getting data out to an attacker, through a request, a message, a link or an image URL.
+- **exit (durability mode):** Saving state only when the run ends. Fastest, but a crash mid-run loses the whole run.
+- **Fan-out:** Splitting work across several subagents that run at once.
+- **Feature list:** In Anthropic's long-running harness, a JSON list of features all marked failing at first, where the agent may only flip the `passes` field.
+- **Final-output tool:** A tool such as `submit_answer` whose call, with validated arguments, is the only way the loop ends.
+- **Game of 24:** A puzzle benchmark where tree of thoughts beat chain of thought by a wide margin.
+- **Gate:** A programmatic check between steps of a chain that decides whether to continue.
+- **Generative Agents:** Research agents that recorded their experiences, periodically turned them into reflections, and retrieved relevant memories when planning.
+- **Grader:** The code, model or person that scores an eval trial.
+- **GSM8K:** A grade-school maths benchmark used to measure chain of thought and self-consistency.
+- **Guardrail:** A check that runs around the agent, such as a classifier on inputs or a validator on outputs.
+- **Handoff:** Transferring the conversation from one agent to another, which carries on with the user. It appears to the model as a tool.
+- **Harness:** All the code around the model: the loop, tools, context, permissions, hooks, sessions and subagents. Claude Code's docs call it the agentic harness.
+- **Hook:** Your code, run by the harness at a fixed point (before or after a tool, on stop, at session start). It runs every time.
+- **Host (MCP):** The LLM application the user interacts with. It owns the model, the conversation and the user.
+- **HumanEval:** A coding benchmark on which Reflexion reported its pass@1 result.
+- **Idempotency:** Making an action safe to run twice, so the repeat does nothing.
+- **Idempotency key:** A key derived from the run and step, sent with a side-effecting call so the service returns the original result on a repeat.
+- **Indirect prompt injection:** Instructions planted in content the agent will later read, such as a web page, issue or email.
+- **Initializer agent:** In the long-running harness, the first session that writes the setup script, progress file, first commit and feature list.
+- **Input filter:** In a handoff, the setting that decides how much history the receiving agent sees.
+- **Instruction file:** A file of persistent project instructions loaded every session. It is semantic memory, and advice rather than enforcement.
+- **Interleaved thinking:** The model reasoning again after each tool result, before its next action.
+- **JSON-RPC 2.0:** The message format MCP uses: requests with an id and method, matched responses, and notifications.
+- **Just-in-time retrieval:** Keeping references (paths, URLs, ids) in context and loading content only when the agent needs it.
+- **Key-value cache:** The internal state a model builds for each token of a prompt. Prompt caching reuses it.
+- **Lead agent:** The agent in a multi-agent system that plans, writes briefs, starts subagents and combines their results.
+- **Least privilege:** Giving an agent only the tools, data and network access its task needs, so a hijacked model can do little.
+- **Lethal trifecta:** Access to private data, exposure to untrusted content and a way to send data out. All three together let injection become theft.
+- **LLM-as-judge:** Using a model to grade outputs, usually against a rubric. It must be calibrated against human labels.
+- **Long-running agent:** An agent that works for hours or days across many context windows and processes, resuming from saved state.
+- **Lost in the middle:** The finding that models use information at the start and end of a long input better than in the middle.
+- **Managed settings:** Harness configuration that, like hooks and deny rules, is enforced every time rather than read by the model as advice.
+- **Manager pattern:** A central agent calls other agents as tools and keeps control of the conversation.
+- **Masking:** Keeping every tool definition in place and restricting which may be chosen at a step, instead of removing tools and breaking the cache.
+- **MCP (Model Context Protocol):** A protocol for connecting agents to tools and data: each system is wrapped once as a server any client can use.
+- **MemGPT:** A tiered-memory design borrowed from operating systems: data moves between the small fast context and a large slow store.
+- **MEMORY.md:** Claude Code's auto-memory file; only its first part is loaded at the start of each session.
+- **Minimum detectable effect:** The smallest real difference an eval can reliably detect at its size.
+- **MT-Bench:** The study that measured how often LLM judges agree with human preferences and named the judge biases.
+- **Multi-agent system:** A lead agent plus subagents, each running its own loop in its own context.
+- **Namespacing:** Prefixing tool names by service and resource, such as `jira_issues_search`, so the model can tell similar tools apart.
+- **Notes file:** A file such as `NOTES.md` or a progress file that the agent writes as it goes and reads back later. Also called structured note-taking.
+- **Observation:** The tool result appended to the context after an action.
+- **One-shotting:** A long-running failure where the agent tries to build everything at once, runs out of context mid-feature and leaves half-done work.
+- **Orchestration tool:** A tool that is itself another agent.
+- **Orchestrator-workers:** A central model decides the subtasks at run time, hands each to a worker, and combines the results.
+- **Outcome:** The final state of the environment when an eval trial ends.
+- **Paired comparison:** Running two versions on the same tasks and analysing per-task differences, which shrinks the variance.
+- **Parallelisation:** Running several model calls at once and combining them in code, as sectioning or voting.
+- **pass@k:** The chance that at least one of k tries succeeds. It fits when a person or checker picks the winner.
+- **pass^k:** The chance that all k tries succeed. It fits agents that run unsupervised many times.
+- **Permission mode:** A harness setting for how much the agent may do without asking, from approving every step to a classifier approving most.
+- **Plan-then-act:** Writing an explicit plan first, validating it, then executing it step by step and re-planning when reality disagrees.
+- **Poisoned memory:** Instructions an attacker plants in content the agent saves to memory, turning a one-off injection into a standing one.
+- **Poka-yoke:** Designing a tool so a mistake is impossible rather than warned against, such as requiring absolute paths.
+- **Position bias:** A judge favouring an answer because of where it appears in a comparison.
+- **Precision and recall:** The right way to measure a judge on the failure class when most examples pass, since raw agreement flatters a judge that never says fail.
+- **Prefix:** The start of a prompt, matched token for token by the cache. The first changed token invalidates everything after it.
+- **Premature victory:** A later session seeing a lot of code and declaring the job done while work remains.
+- **Privileged LLM:** In the dual LLM pattern, the model with tools that sees only trusted input.
+- **Procedural memory:** Memory of how to do things: saved skills, scripts and examples.
+- **Progress file:** A note the agent updates at the end of each session saying what was done, what is next and what is broken.
+- **Prompt cache:** Provider-side reuse of a prompt prefix that was just processed, billed at a fraction of normal input.
+- **Prompt chaining:** A fixed sequence of model calls, each taking the previous output, with gates between them.
+- **Prompt injection:** Text the agent reads that steers it, because a model has no line between instructions and data.
+- **prompt_cache_key:** OpenAI's parameter for routing related requests to the same cache.
+- **Prompts (MCP):** Reusable message templates a server ships, which the user picks.
+- **Quarantined LLM:** In the dual LLM pattern, the model that reads untrusted content. It has no tools and is assumed compromised.
+- **RAG pipeline:** A fixed program that always retrieves, then always answers. Useful, but not an agent.
+- **Rainbow deployment:** Shifting traffic gradually between versions so runs in flight finish on the code they started with.
+- **ReAct:** Interleaving a short thought, an action and an observation at each step, so reasoning and acting correct each other.
+- **Recitation:** Rewriting a short todo list as the agent works, which puts the goal back at the end of the context.
+- **Reference:** A small pointer to content, such as a path, URL or id, kept in context instead of the content itself.
+- **Reflection:** Asking the model to critique what it produced or what happened. It needs a real failure signal to be worth its cost.
+- **Reflexion:** After a failed attempt, the agent writes a lesson, stores it in episodic memory and reads it on the next attempt.
+- **Regression suite:** Eval tasks the agent should always pass, run on every change and expected to sit near 100%.
+- **Resources (MCP):** Data a server exposes for the host or user to attach as context.
+- **Roots:** An MCP feature telling a server which paths or URIs are in scope. A statement of intent, not a sandbox.
+- **Routing:** Classifying an input and sending it to one of several specialised handlers, or to a cheaper or stronger model.
+- **Rubric:** Named criteria a grader scores against, instead of one overall impression.
+- **Sampling (MCP):** A server asking the client's model to run an LLM call on its behalf, with the host's approval.
+- **Sandbox:** An operating-system boundary on what the agent's processes can touch, such as Codex's `read-only`, `workspace-write` and `danger-full-access`.
+- **Scaffold:** The harness a model is evaluated in. Changing it can change measured results.
+- **Scratchpad:** A place inside the session where the agent writes its plan and progress, separate from raw tool history.
+- **Sectioning:** Splitting a task into independent parts that run side by side.
+- **Self-consistency:** Sampling several reasoning paths and taking the answer most of them agree on.
+- **Self-enhancement bias:** A judge favouring output from its own model family.
+- **Semantic memory:** What is true about a user or project, kept in instruction files or a fact store.
+- **Server (MCP):** A program that provides tools, resources and prompts to clients.
+- **Session:** One run of an agent with its own context. In Claude Code each starts fresh and can be resumed or forked.
+- **Side effect:** A change outside the harness's own state, such as a payment, a sent message or a deploy. Checkpoints can't undo it.
+- **Skill:** A packaged set of instructions a harness loads in full only when used.
+- **Stale memory:** A memory that was true when written but no longer is. Date memories and prefer re-checking the live source.
+- **Standard error:** The spread of a measured pass rate, the square root of p(1−p)/n. A 95% interval is about 1.96 of them either side.
+- **Stop hook:** A hook that runs when the agent tries to finish and can send it back to work, for example when tests fail.
+- **Store (LangGraph):** Long-term data shared across threads, separate from a thread's checkpoints.
+- **Subagent:** A second model run with its own fresh context, started by the main agent for a side task. It returns only a summary.
+- **SWE-bench:** A benchmark of real GitHub issues an agent must resolve, checked by the repository's tests.
+- **SWE-bench Verified:** A cleaned-up subset of SWE-bench with underspecified issues and bad tests filtered out.
+- **sync (durability mode):** Saving state before the next step starts. Slowest, but nothing is lost on a crash.
+- **System prompt:** The instructions sent on every call. Aim for the altitude between brittle rules and vague exhortation.
+- **Task (eval):** One problem with a defined success condition.
+- **Tau-bench (τ-bench):** A benchmark where a simulated customer talks to an agent with API tools and a policy, graded by the final database state. It defines pass^k.
+- **Temperature:** The sampling setting that controls randomness. Lowering it to hide eval variance measures a configuration you don't ship.
+- **Thrashing:** Compaction failing because one huge tool output keeps refilling the window. Claude Code gives up after a few attempts.
+- **Thread:** One conversation or run whose state a checkpointer saves under a thread id.
+- **Tiered memory:** Splitting memory between a small fast tier (the context) and a large slow tier, as MemGPT does.
+- **Time horizon (50%):** The length of task, in human time, at which a model succeeds half the time. METR measures it.
+- **Todo list:** A short, current list of what is done and what remains, kept as a file or tool. It survives summarising and keeps the goal in view.
+- **Token:** The unit models read and write, and the unit of most of an agent's bill.
+- **Tool:** A function the model can ask to call, defined by a name, a description and a parameter schema.
+- **Tool choice:** The API setting for whether the model may, must or must not call tools: `auto`, `required` or `none`.
+- **Tool guardrail:** A check that runs before or after each function-tool call.
+- **Tool registry:** The harness's list of available tools, how they are described and when they load.
+- **Tool search:** Deferring rarely used tool definitions and loading them only when a search finds them.
+- **Tool-result clearing:** Replacing a bulky, already-used tool result with a short stub, keeping the record that the call happened.
+- **Transcript:** Everything that happened in one run or trial: messages, tool calls and results. Also called a trajectory.
+- **Tree of thoughts (ToT):** Searching over partial reasoning steps with lookahead and backtracking, the model acting as both move generator and evaluator.
+- **Trial:** One attempt at an eval task. Agents get several per task because they are non-deterministic.
+- **Tripwire:** A cheap guardrail model that halts a run before an expensive one acts.
+- **Turn:** One model call in the loop, plus the tool calls it asks for.
+- **Turn cap:** The maximum number of turns before the harness stops the run and reports that it gave up.
+- **Untrusted content:** Text an attacker could control, such as web pages, incoming email, issue comments or third-party tool descriptions.
+- **Unverified "done":** Features marked complete without an end-to-end test.
+- **Verbosity bias:** A judge scoring longer answers higher regardless of quality.
+- **Voting:** Running the same call several times and combining answers by majority, any-flag or all-agree.
+- **Voyager:** A Minecraft agent that kept a growing library of verified, executable skills and reused them on later tasks.
+- **WebShop:** An interactive benchmark where ReAct beat imitation- and reinforcement-learning baselines.
+- **Workflow:** An LLM system whose path is fixed in code you wrote in advance.
+- **Workflow-shaped tool:** A tool that does a whole common operation in one call, such as `schedule_meeting`, instead of wrapping each endpoint.
+- **Working memory:** What the agent is doing right now: the context window, a scratchpad or a todo list.
+- **Wrong memory, reinforced:** An agent saving its own mistaken conclusion, which later sessions load as fact and build on.

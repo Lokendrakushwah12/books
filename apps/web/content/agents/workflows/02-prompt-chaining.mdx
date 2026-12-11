@@ -1,0 +1,29 @@
+Prompt chaining splits a task into a fixed sequence of model calls, each taking the previous output as input. Between steps, your code can run a **gate**: a programmatic check that decides whether to continue [bea].
+
+A worked example: turning a product spec into release notes.
+
+1. **Extract.** Pull the user-facing changes out of the spec as a JSON list.
+2. **Gate.** Code checks the JSON parses, the list is non-empty and every item references a ticket id. If not, retry step 1 or stop.
+3. **Draft.** Write release notes from the list, in the house style.
+4. **Gate.** Code checks length and that every ticket id from step 1 appears.
+5. **Translate.** Produce the notes in three languages.
+
+```ts
+const changes = await extract(spec)
+if (!valid(changes)) throw new StepError("extract", changes)
+const notes = await draft(changes)
+if (!coversAll(notes, changes)) throw new StepError("draft", notes)
+return translate(notes, ["de", "fr", "ja"])
+```
+
+Why split instead of one big prompt? Each call does one job, so each prompt is shorter, easier to get right and easier to test. You can use a cheap model for extraction and a strong one for drafting (chapter 8). And the gates turn silent failure into loud failure: a bad extraction stops at step 2 instead of becoming plausible but wrong release notes.
+
+The cost is latency: steps run in series, so total time is the sum. Errors can also still compound across steps (chapter 3), which is why gates matter. A chain without gates is one long prompt with extra network round trips.
+
+<Tradeoff title="Splitting one prompt into a gated chain"
+  gain={["Each step is simpler and testable on its own", "Gates catch bad output before it propagates", "Different steps can use different models"]}
+  cost={["Latency is the sum of every step", "More prompts and glue code to maintain", "Context lost between steps unless you pass it on deliberately"]} />
+
+<Work>
+If a prompt has grown past a page and does three jobs, split it into a chain. Write the gate for each step first, as code. If you cannot write a gate, you have not decided what that step must produce.
+</Work>

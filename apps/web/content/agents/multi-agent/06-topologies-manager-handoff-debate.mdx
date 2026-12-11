@@ -1,0 +1,25 @@
+Once you've decided to use more than one agent, there are a few shapes to choose from. They differ in who holds control and what context moves.
+
+### Manager (agents as tools)
+
+A central agent calls other agents the way it calls any tool, gets a result back and stays in charge. Edges in the graph are tool calls [oai-guide]. This is the research-system shape: the lead never gives up the conversation. It is the easiest to reason about because there is one place where the final answer is assembled.
+
+### Handoff
+
+Control moves one way: agent A transfers the conversation to agent B, which carries on with the user [oai-guide]. A common use is triage: a front agent decides the request is a refund and hands off to a refund specialist. In the OpenAI Agents SDK a handoff appears to the model as just another tool, such as `transfer_to_refund_agent` [oai-handoffs]. The important knob is the input filter, which controls how much history the receiving agent sees; one built-in filter strips all prior tool calls [oai-handoffs]. That knob is the isolation trade-off from the last two sections in a single parameter: pass too little and the specialist repeats questions, pass everything and you've lost the point of having a specialist.
+
+### Debate
+
+Several instances each propose an answer with reasoning, read each other's, and revise over a few rounds until they converge. This improved reasoning and factual accuracy in the original study [debate]. It multiplies cost by roughly the number of agents times rounds, so it fits high-value single answers, not every turn.
+
+### Which to pick
+
+- One task, needs breadth: **manager** with parallel workers.
+- One conversation, different expertise at different stages: **handoff**.
+- One hard question, accuracy matters more than cost: **debate** or simpler voting (chapter 7).
+
+Before any of these, the same guide suggests trying one agent with a single base prompt and policy variables, and splitting only when that becomes unmanageable [oai-guide].
+
+<Tradeoff title="Handoff vs manager orchestration"
+  gain={["Handoff: specialist sees a clean, filtered history", "Handoff: no central agent paying to relay every turn", "Manager: one place assembles and checks the answer"]}
+  cost={["Handoff: control is gone once transferred", "Handoff: a bad filter drops context the user already gave", "Manager: the lead's context grows with every worker's result"]} />

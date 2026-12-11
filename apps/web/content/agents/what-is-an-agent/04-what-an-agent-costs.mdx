@@ -1,0 +1,26 @@
+Autonomy is paid for in three currencies.
+
+### Tokens
+
+Every turn of the loop resends the conversation so far, plus whatever the last tool returned. Long tasks get expensive quickly. Anthropic measured that its agents used about 4 times the tokens of a chat exchange, and multi-agent systems about 15 times (as of Jun 2025) [anth-mars]. Manus reports an input-to-output token ratio near 100 to 1 and about 50 tool calls in a typical task (as of Jul 2025) [manus]. Almost all of the bill is the model re-reading its own history. Chapter 8 covers caching, which is the main lever.
+
+### Latency
+
+Each step is a model call plus a tool call, run one after another. A ten-step task is ten round trips before the user sees an answer. Anthropic states the trade plainly: agents give up latency and cost to get better task performance, and that is only worth it when the task needs it [bea].
+
+### Predictability
+
+A workflow costs roughly the same every time. An agent's cost is a distribution. Most runs are short, and a few wander for fifty turns. You have to budget for the tail, set turn limits, and accept that the same input can take different paths on different days.
+
+### Worked example
+
+Suppose a support assistant answers 10,000 questions a day.
+
+- As a workflow, each answer is two model calls with a fixed prompt size. Cost per day is a multiplication you can do on a napkin.
+- As an agent, the median answer takes four tool calls, but 5% of questions take twenty or more, and each of those turns resends a growing context. The tail can dominate the bill.
+
+Neither is wrong. The point is that the agent's cost has to be measured, not estimated, and watched after launch.
+
+<Work>
+Before building, write down the cost and latency you can afford per request. Then build the cheapest design that hits your quality bar, and only climb the autonomy slider when evals show the cheaper design falling short.
+</Work>

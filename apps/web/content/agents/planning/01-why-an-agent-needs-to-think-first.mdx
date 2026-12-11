@@ -1,0 +1,19 @@
+A language model writes one token at a time, left to right, and every token gets the same fixed amount of computation. It cannot pause, sketch a plan on scratch paper and come back. If the answer to a hard question has to appear in the first few tokens, the model has to commit before it has done the work.
+
+The cure is to give the model room to work in text. Tokens it writes before the answer are extra computation: intermediate results, a list of steps, a check of its own reasoning. Everything in this chapter is a variation on that idea, with different costs:
+
+- **Think in one pass** (chain of thought): more output tokens, one call.
+- **Think several times and vote** (self-consistency): k calls.
+- **Search over partial thoughts** (tree of thoughts): many calls, plus an evaluator.
+- **Write a plan, then execute it** (plan-then-act): a plan becomes data the harness can check.
+- **Look back and learn** (reflection, Reflexion): extra calls after a failure.
+
+### What planning failures look like
+
+Agents rarely fail by producing nonsense. They fail by producing something plausible that quietly breaks a constraint. Chip Huyen lists two typical cases: a planner that seats 40 of 50 people in rooms and reports success, and one that blows through a $5,000 budget it was given [huyen-agents]. Neither failure is visible in the final message. Both are visible if the plan is written down and checked against the constraints before anything runs.
+
+That is the thread of this chapter: reasoning helps, but reasoning you can inspect helps more. Chapter 3 covers why small per-step error rates compound over long tasks. Here the question is how to spend tokens so fewer steps go wrong to begin with.
+
+<Note>
+Tokens the model writes before its answer are computation, not decoration. Every planning technique buys accuracy by spending more tokens or more calls, so each one should earn its cost on your task.
+</Note>

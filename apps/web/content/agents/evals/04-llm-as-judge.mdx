@@ -1,0 +1,28 @@
+When the output is open-ended (a research report, a support reply, a code review), a model grader is often the only practical way to score at scale. It works, with known failure modes.
+
+### How well judges agree with people
+
+In the MT-Bench study, strong judge models agreed with human preferences over 80% of the time, about the same rate at which humans agree with each other (as of 2023) [mtbench]. The same study named the biases to design around [mtbench]:
+
+- **Position bias:** when comparing two answers, the judge favours one position.
+- **Verbosity bias:** longer answers score better regardless of quality.
+- **Self-enhancement bias:** a judge favours output from its own model family.
+- Limited reasoning on hard technical content.
+
+Mitigations follow directly: swap answer order and average, score against a rubric instead of "which is better", and use a judge from a different family than the agent where you can.
+
+### Write a rubric, not a vibe
+
+The research team used a single judge call with a rubric covering factual accuracy, citation accuracy, completeness, source quality and tool efficiency, outputting a 0 to 1 score plus pass or fail [anth-mars]. Specific criteria are easier to calibrate than one overall grade.
+
+### Calibrate it like a classifier
+
+A judge is a classifier, so measure it like one. Have a person label a batch of 25 to 50 examples, compare with the judge, adjust the judge prompt, and repeat [hamel]. If most of your examples pass, raw agreement looks great even for a judge that never says "fail"; use precision and recall on the failure class instead [hamel].
+
+### Don't ask a judge to find problems
+
+A model told to find problems will always find something [cc-bp]. A judge prompt that says "list the issues" turns every trial into a partial failure. Ask instead whether specific criteria are met, and give the judge an explicit way to say everything is fine.
+
+<Note title="Trust the judge only as far as you checked it">
+An uncalibrated judge gives you a precise-looking number with unknown meaning. Twenty minutes of human labels per batch turns it into a measurement.
+</Note>

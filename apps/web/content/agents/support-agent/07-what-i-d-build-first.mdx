@@ -1,0 +1,16 @@
+The order follows risk: reads before writes, gates before autonomy.
+
+1. **Read-only tools and the scoped session.** Search orders, get an order, look up policy, all bound to the authenticated customer. The agent answers questions and drafts actions for a human to click. This alone handles the "where is my order" volume.
+2. **The eval sandbox.** A resettable database, a simulated customer, 30 tasks from real tickets including refusals, three runs each.
+3. **One action**, the most common low-risk one (often an address change), behind the full gate: ownership, policy check, confirmation, idempotency key.
+4. **Handoff to a human** with a summary, so the agent has a safe exit from the start.
+5. **Refunds and cancellations**, with approval above a threshold set by finance.
+6. **Specialist agents** only if the single prompt becomes unmanageable, measured on pass^k before and after.
+
+<Tradeoff title="Support agent: launching read-only first"
+  gain={["No money moves until the eval suite exists", "Real conversations seed the action eval set", "Staff trust builds before the agent can act"]}
+  cost={["Customers still wait for a person on every action", "The headline saving arrives later", "Two launches instead of one"]} />
+
+<Work>
+Pull last month's 50 most common ticket types and write, for each, the final account state a correct resolution leaves behind. That list is both your eval set and your scope: anything you cannot describe as an end state is not ready for the agent.
+</Work>

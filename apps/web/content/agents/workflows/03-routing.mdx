@@ -1,0 +1,24 @@
+Routing classifies an input and sends it to one of several specialised handlers [bea]. The classifier can be a model call, a set of rules, or rules first with a model as fallback.
+
+A support system is the standard example:
+
+- **Refund request** goes to a handler with the refund policy, order lookup tools and an approval step.
+- **Bug report** goes to a handler that gathers logs and files a ticket.
+- **How-to question** goes to a handler with docs retrieval.
+- **Anything else** goes to a general handler, or a human.
+
+Why not one prompt for all of them? Instructions interfere: a prompt tuned to be careful about refunds makes simple how-to answers cautious and verbose. Separate handlers can each be tuned without regressing the others.
+
+Routing also controls cost. Easy, frequent inputs can go to a small, cheap model; hard, rare ones to a strong model. Chapter 8 works through the economics; the short version is that the router pays off when most traffic is easy and the router itself is cheap.
+
+What goes wrong:
+
+- **Misroutes are silent.** A refund request classified as a how-to question gets a polite, wrong answer. Track routing accuracy as its own metric, with a labelled set of inputs.
+- **Boundaries blur.** "I was charged twice, how do I stop that?" is both a refund and a how-to. Decide which handler owns overlaps, and give the router an "unsure" route.
+- **Too many routes.** Every handler is a prompt to maintain and evaluate. Start with three or four.
+
+OpenAI's guide describes the multi-agent version of this, where an agent hands control to a specialist via a handoff, and suggests trying a single prompt with policy variables before splitting into multiple agents [oai-guide]. Chapter 13 covers handoffs.
+
+<Work>
+Before building a router, label 100 real inputs by hand into the categories you plan to route. If you cannot agree with yourself on the labels, the model will not either.
+</Work>

@@ -1,0 +1,21 @@
+The system prompt is the one block you fully control, and the one most often written badly. It fails in two opposite directions [ctxeng].
+
+**Too low:** a wall of if-then rules. "If the user mentions a refund and the order is under 30 days and they are in the EU, then…". This is brittle. Real inputs fall between the rules, and every rule costs attention on every turn whether it applies or not.
+
+**Too high:** vague exhortation. "Be helpful and thorough. Use good judgement." This gives the model nothing it did not already assume.
+
+Anthropic's advice is to aim for the altitude in between: concrete enough to guide behaviour, general enough to let the model reason about cases you did not list [ctxeng]. In practice:
+
+- **Start minimal, on the best model.** Then add instructions only in response to failures you have actually observed [ctxeng].
+- **Prefer a few diverse, canonical examples to a long list of edge-case rules** [ctxeng]. Examples show the shape of good behaviour. Rules try to fence off bad behaviour one case at a time.
+- **Structure it.** Clear sections (background, instructions, tool guidance, output format) let the model find what it needs.
+
+### Project instruction files
+
+Harnesses add a second layer: a file such as `CLAUDE.md` or `AGENTS.md` loaded into every session (as of 2026-12-11) [cc-how]. The same discipline applies. Anthropic's guidance is to keep it short because every line costs attention on every task, and to include only what the agent cannot work out from the code, plus anything you have had to correct twice [cc-bp].
+
+One more distinction matters here. Anything in the prompt is advice the model will usually follow but is not guaranteed to. If something must happen every time, such as running the tests or refusing to touch a directory, enforce it in the harness with a hook or a rule, not in prose [cc-bp]. Chapter 9 covers those mechanisms.
+
+<Note title="Rule of thumb">
+For every line in a system prompt, ask: what failure did this fix? If you can't name one, it is probably costing more attention than it is worth.
+</Note>

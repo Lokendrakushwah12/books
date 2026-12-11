@@ -1,0 +1,25 @@
+Every serious source on evals says the same thing in different words: look at your data. Anthropic's guide tells you to read the transcripts [anth-evals]. Hamel Husain's advice is to remove every bit of friction from looking at data, and to keep reading logs until you stop learning anything new [hamel]. A pass rate tells you *how much* is broken. Only transcripts tell you *what*.
+
+### Error analysis, step by step
+
+1. Pull 30 to 50 failed trials from the latest run.
+2. Read each transcript end to end. Write one line per failure saying where it first went wrong.
+3. Group the lines into categories as they emerge: wrong tool, bad arguments, gave up early, misread a tool result, ignored an instruction, the task itself is broken.
+4. Count. Fix the biggest category first.
+5. Turn representative failures into new tasks so the fix stays fixed.
+
+These categories echo the main failure causes AgentBench reports: weak long-term reasoning, decision-making and instruction following [agentbench]. For planning failures, useful counts are the share of invalid tool calls, valid tools called with invalid parameters, and valid tools called with wrong values [huyen-agents].
+
+### What graders miss
+
+Automated grading only finds the failures you thought to check. In the research system, human testers noticed that the agent preferred SEO content farms over authoritative sources, which the automated evals hadn't caught [anth-mars]. That is the loop to aim for: people find a failure class, and you add a rubric criterion or task so the suite detects it from then on.
+
+Agents also fail by claiming success. A planner that assigned 40 of 50 people to rooms reported that it was done [huyen-agents]. Never grade on the agent's own report of what it did; check the outcome.
+
+### Tooling
+
+You need to browse transcripts fast, filtered by task, result and version, with tool calls inline. The team in Husain's case study built a custom review tool for this [hamel]. If reading a transcript takes five clicks, nobody will.
+
+<Work>
+Book one hour a week to read 20 transcripts from production or the latest eval run. Keep a running tally of failure categories in a shared doc. The top category is next week's work.
+</Work>

@@ -1,0 +1,13 @@
+Chain of thought commits to one path. If step two is a dead end, the model keeps walking. Tree of thoughts (ToT) treats each intermediate step as a node, generates several candidate next steps, asks the model to evaluate which look promising, and explores with lookahead and backtracking [tot]. It is classic tree search with the model acting as both move generator and heuristic.
+
+The headline result is on Game of 24, a puzzle where you combine four numbers with arithmetic to reach 24. GPT-4 with chain of thought solved 4% of problems; with ToT it solved 74% (as of 2023) [tot]. That is a task where early choices matter and a wrong path is easy to detect partway through, which is exactly where search beats a single pass.
+
+### Why it is rare in production agents
+
+- **Cost multiplies with breadth and depth.** Each node is at least one generation call plus one evaluation call.
+- **It needs a usable evaluator.** If the model cannot tell a promising partial state from a bad one, the search is random.
+- **Real environments are hard to branch.** A puzzle state is a string you can copy. A half-migrated database or a sent email is not. You can only backtrack cheaply in a sandbox you can snapshot (chapter 11 on checkpoints).
+
+### Where the idea survives
+
+The full algorithm is uncommon, but its pieces show up everywhere. A coding agent that tries a fix, runs the tests, and reverts on failure is doing depth-first search with the test suite as the evaluator. Generating three candidate plans and picking one is a one-level tree. When you have a cheap, reliable check for partial progress, borrow from search. When you don't, spend the tokens on a better single plan instead.

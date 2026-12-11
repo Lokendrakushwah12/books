@@ -1,0 +1,19 @@
+You will see agent results reported as a success rate. Ask which one.
+
+- **pass@k**: run the task `k` times. Did *at least one* run succeed?
+- **pass^k**: run the task `k` times. Did *every* run succeed?
+
+The τ-bench paper defines pass^k for the second kind: per task, the probability that `k` separate tries all come out right, then averaged across the task set [taubench]. For a simple picture, assume one success rate `p` per try and independent tries. Then pass@k is one minus `(1 - p)` to the `k`, and pass^k is `p` to the `k`. The real estimators work task by task and average, but the shapes are the same. Try a guess before using the figure.
+
+<PassK />
+
+At 70% per try and 8 tries, pass@8 is essentially 100%, and pass^8 is under 6%. Same agent, opposite stories. Anthropic gives a smaller example: 75% per trial means all three of three trials succeed only about 42% of the time [anth-evals]. The two metrics agree at `k` equal to 1 and pull far apart by `k` of 10 [anth-evals].
+
+### Which one you need
+
+- **pass@k fits when a human or a checker picks the winner.** A developer who generates five candidate patches and keeps the one that passes tests lives in pass@k.
+- **pass^k fits when the agent runs unsupervised, many times.** A support agent answering the same kind of question for a thousand customers lives in pass^k. Every failure reaches a customer.
+
+τ-bench's own results show the gap in practice. In its retail domain, gpt-4o with function calling scored 61.2 on pass^1 (as of Jun 2024) [taubench]. The abstract separately reports that retail pass^8 for the agents it tested fell below 25% [taubench]. An agent that looks usable in a single run can be unreliable when the same job repeats.
+
+Measuring these properly, with enough tasks and trials to trust the numbers, is the subject of chapter 15.

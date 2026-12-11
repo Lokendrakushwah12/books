@@ -1,0 +1,15 @@
+A research report is only as good as its weakest citation. Three problems need separate fixes.
+
+**Citations that don't support the claim.** If the writer composes freely and attaches links afterwards, links drift from claims. Make citation a separate pass: for each claim in the draft, find the stored passage that supports it, and drop or flag the claim if none does. Anthropic grades citation accuracy as its own rubric item, apart from factual accuracy [anth-mars].
+
+**Bad sources.** Human testers of Anthropic's system found it preferred SEO content farms [anth-mars]. People caught it, not the automated grading. Encode source preferences in the worker prompt (official docs, primary data, papers), and have a person read reports regularly, because this failure looks fine to a model.
+
+**Pages that talk back.** Every fetched page is attacker-controlled text. Indirect prompt injection works exactly this way: plant instructions in content the app is likely to retrieve [greshake]. A research agent that also holds private data and can reach the outside world has all three legs of the lethal trifecta (chapter 10). Exfiltration does not need a send tool. Any tool that makes an HTTP request, or any output that renders a link or image, can carry data out [trifecta].
+
+The design answer is to keep a leg missing:
+
+- Workers that read the open web get no private tools.
+- The final report renders links as plain text, or only to domains that were actually fetched.
+- Internal-document search runs in separate workers that never fetch URLs.
+
+A guardrail that catches most injections is not enough. Willison's point is that 95% is a failing grade in web security [trifecta].

@@ -1,0 +1,24 @@
+The system: a developer hands the agent an issue and a repository. The agent returns a diff that applies cleanly, passes the project's checks and fixes the issue. It runs either beside the developer in a terminal or unattended in CI.
+
+Pin these down before drawing anything:
+
+- **Input.** Issue text plus a checked-out repo. Issue text is often vague. That is a real property of the task, not noise: OpenAI names underspecified issues as one reason the original SWE-bench underrates models, and its annotators filtered out 68.3% of the samples they screened when building the Verified subset [swebv].
+- **Output.** A diff, not prose. Success is measured by running tests, not by reading the explanation.
+- **Done.** The project's own checks pass, and they include a test that fails without the fix.
+- **Blast radius.** It may write inside the repo. It may not push, deploy or reach production.
+
+What the benchmarks say about difficulty:
+
+| Measure | Value |
+|---|---|
+| SWE-bench size | 2,294 real issues from 12 Python repos [swebench] |
+| Best model at launch | 1.96% resolved (as of Oct 2023) [swebench] |
+| Original set vs cleaned-up Verified set | GPT-4o at 16% vs 33.2%, with the Agentless scaffold (as of Aug 2024) [swebv] |
+| A year of progress | SWE-bench Verified went from about 30% to above 80% (as of Jan 2026) [anth-evals] |
+| Task length a frontier model finishes half the time | 320 minutes for Claude Opus 4.5 (as of Jan 2026) [metr-th11] |
+
+Two lessons. Scores depend on the harness, not just the model: SWE-agent's gains came from its interface [sweagent], and refining tool descriptions alone took a model to the top of SWE-bench Verified [tools]. And hour-scale tasks are within reach, but at 50% success, so the design must catch its own failures.
+
+<Note>
+A coding agent is the easiest agent to build well because its environment answers back. Tests, type checkers and compilers are free, fast, objective graders. Design everything else around giving the model that signal early and often.
+</Note>

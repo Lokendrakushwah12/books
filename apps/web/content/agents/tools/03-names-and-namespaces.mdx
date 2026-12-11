@@ -1,0 +1,19 @@
+The name is the first thing the model reads, and often the deciding one when it scans a list of forty tools. Three habits help.
+
+### Namespace by service and resource
+
+When an agent has tools from several systems, plain names collide in meaning. `search` could be the web, the wiki or the ticket tracker. Prefixing by service and resource removes the guess: `asana_projects_search`, `asana_users_search`, `jira_issues_search`. The tool-writing guide recommends this and notes that whether you put the namespace first or last affects results, so test both rather than assume [tools].
+
+### Group with shared prefixes
+
+Manus reports a second benefit: consistent prefixes such as `browser_` and `shell_` let the harness constrain a whole group at once, for example allowing only browser tools during a browsing phase, without editing the tool list [manus]. "Keep the toolset stable" later in this chapter explains why that matters.
+
+### Name for the task, not the implementation
+
+`get_customer_health` says what you get. `query_cs_v2_rollup` says how your warehouse is laid out. The model only cares about the first. The same goes for parameters: `user_id` is unambiguous where `user` invites a name, an email or an object [tools].
+
+A quick test: read only the names of your tools aloud to a colleague and ask which one they would call for five realistic requests. Where they hesitate, the model will too, and it will not ask.
+
+<Work>
+Rename before you rewrite. When transcripts show the agent calling the wrong tool, the cheapest fix is often a sharper name and a one-line "use this when…, not when…" in the description. Re-run the same tasks to check it helped.
+</Work>

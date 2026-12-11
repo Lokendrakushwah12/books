@@ -1,0 +1,20 @@
+The loop above lets the model act. ReAct, from 2022, showed that it helps to let the model think out loud between actions too [react]. Each step has three parts:
+
+- **Thought**: a short piece of reasoning in plain text. "The test says tax is missing, so the total function is the place to look."
+- **Action**: a tool call chosen in light of that thought.
+- **Observation**: the tool's result, appended to the context.
+
+Then the next thought reads the observation, and so on.
+
+### Why it helps
+
+Reasoning alone can drift: a model that only thinks may build a long chain on a false premise. Acting alone can thrash: a model that only acts calls tools without a theory of what it is looking for. Interleaving them lets each correct the other. The paper reports that grounding reasoning in a simple Wikipedia lookup reduced the hallucination and error propagation seen with reasoning alone on question-answering tasks, and that on two interactive benchmarks, ALFWorld and WebShop, it beat imitation-learning and reinforcement-learning baselines by 34 and 10 points of absolute success rate (as of 2022) [react]. It needed only one or two examples in the prompt [react].
+
+### What it looks like today
+
+You rarely write "Thought:" and "Action:" by hand any more. Current models return text and tool calls in one structured reply, and many can reason internally before answering. The idea survives in two habits worth keeping:
+
+- **Ask for a sentence of intent before each tool call.** In the trace in figure 2.1, every model turn says why it is calling the tool. That text is cheap, it helps the model stay on track, and it makes transcripts readable when you debug.
+- **Make observations informative.** A thought is only as good as what it reads. A tool that returns "error" teaches nothing; one that returns "file not found: src/cart.py; did you mean src/carts.py?" lets the next thought fix the mistake.
+
+Deeper reasoning techniques (chain-of-thought, sampling several answers, reflection) are covered in chapter 7.

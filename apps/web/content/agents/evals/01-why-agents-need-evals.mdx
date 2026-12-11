@@ -1,0 +1,24 @@
+You change one line of the system prompt. Did the agent get better? With ordinary code you'd run the tests. With an agent, the same input can produce a different path, different tool calls and a different answer on every run. Trying it a few times by hand tells you almost nothing, and the cases you try are the ones you were already thinking about.
+
+An **eval** is a test suite for this situation: a fixed set of tasks, run through the agent, scored automatically or semi-automatically, so you can compare versions on evidence instead of impressions.
+
+### The vocabulary
+
+Anthropic's guide to agent evals gives a set of terms worth adopting, because they separate things that are easy to blur [anth-evals]:
+
+- **Task:** one problem with a defined success condition.
+- **Trial:** one attempt at a task. Agents are non-deterministic, so a task usually gets several trials.
+- **Transcript** (or trajectory): everything that happened in a trial: messages, tool calls, results.
+- **Outcome:** the final state of the environment when the trial ends.
+- **Grader:** the code, model or person that scores a trial.
+- **Evaluation harness:** the machinery that runs tasks, collects transcripts and applies graders.
+
+One more point from the same guide changes how you read any result: when you evaluate "an agent", you evaluate the model *and* the harness together [anth-evals]. A score belongs to that pairing. Swap the tool descriptions, the context strategy or the loop and you have a different agent. Benchmarks show the same thing: re-running models under a different scaffold changed some of their scores in METR's measurements [metr-th11].
+
+### What this chapter covers
+
+Building the task suite, choosing graders, using a model as a judge, reading transcripts, deciding how many tasks you need, handling variance, and wiring it all into development. Chapter 3 covered pass@k and pass^k; this chapter uses them without re-deriving them.
+
+<Note>
+An agent without evals is a demo. Every change is a guess, and every regression is found by a user.
+</Note>

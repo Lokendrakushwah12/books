@@ -1,0 +1,32 @@
+In the ReAct loop the model decides one step at a time. That is flexible, but the overall strategy only exists implicitly, spread across many turns of history. Plan-then-act separates the two: first produce an explicit plan, then execute it step by step, revising when reality disagrees.
+
+### Plans as data
+
+The big win is that a written plan is something your harness can check before anything runs. Huyen's suggested planning metrics show what to check: the share of plans that are valid, how many tries it takes to get one valid plan, and how many steps call a tool that doesn't exist, use invalid parameters, or use valid parameters with wrong values [huyen-agents]. All of those are cheap, deterministic checks against your tool registry.
+
+```ts
+type Step = { id: string; tool: string; args: unknown; dependsOn: string[] }
+type Plan = { goal: string; constraints: string[]; steps: Step[] }
+
+function validate(plan: Plan, tools: Registry): string[] {
+  return plan.steps.flatMap((s) =>
+    !tools.has(s.tool) ? [`${s.id}: unknown tool ${s.tool}`]
+    : tools.get(s.tool)!.schema.safeParse(s.args).success ? []
+    : [`${s.id}: bad args for ${s.tool}`])
+}
+```
+
+Feed the errors back and ask for a new plan. That costs one cheap round trip instead of a failed run.
+
+### Keep the plan where it can't be lost
+
+A plan that lives only in early conversation history drifts out of view as the context fills (chapter 5). Two production fixes:
+
+- **Write it to external storage.** Anthropic's research lead saved its plan to memory because context past 200,000 tokens was truncated (as of Jun 2025) [anth-mars].
+- **Recite it.** Manus has the agent rewrite a `todo.md` as it works, which pushes the current goals to the end of the context where the model attends best [manus].
+
+Anthropic's long-running harness goes further: a JSON feature list of over 200 items, all initially failing, where agents may only flip a `passes` flag [harness-long]. The plan becomes a checklist the agent cannot quietly rewrite.
+
+<Tradeoff title="Upfront plan versus step-by-step ReAct"
+  gain={["Plan can be validated against tools and constraints before any side effect", "Progress is visible and resumable after a crash", "Easier to show a human for approval"]}
+  cost={["An extra call before work starts", "Plans go stale when early results surprise you, so you need a re-plan path", "Over-detailed plans lock in guesses made with the least information"]} />

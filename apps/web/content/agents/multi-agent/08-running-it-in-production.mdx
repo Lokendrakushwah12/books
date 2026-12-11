@@ -1,0 +1,19 @@
+A multi-agent system has all the operational problems of a long-running agent (chapter 11), multiplied by the number of workers and complicated by the lead waiting on them.
+
+### The synchronous bottleneck
+
+In the research system, the lead waits for a whole batch of subagents to finish before continuing (as of Jun 2025) [anth-mars]. That is simple, but one slow worker stalls everything, and the lead can't redirect a worker that has gone off track. Asynchronous execution would fix this at the price of harder coordination, state consistency and error propagation [anth-mars]. Start synchronous; most teams never need more.
+
+### Failures must not restart the world
+
+A run that touches dozens of agents and hundreds of tool calls will hit errors. Restarting from scratch wastes the work and the money. The same team built checkpoints and retry logic so a failed run resumes from where it broke [anth-mars]. Because the lead's context can outgrow the window, it also saves its plan to external memory so the plan survives truncation (as of Jun 2025, when that limit was 200k tokens) [anth-mars].
+
+### Deploys and monitoring
+
+- **Deploys:** agents mid-run hold state shaped by the old prompts and tools. Shifting traffic gradually from the old version to the new one avoids breaking them [anth-mars].
+- **Monitoring:** trace decision patterns (how many workers, which tools, how long) at the level of the whole tree, not each agent alone. The same team did this without reading users' conversations [anth-mars].
+- **Evals:** judge the final output and end state, not whether the agents followed the path you expected. Chapter 15 covers how.
+
+### The decision, summed up
+
+Build a multi-agent system when the task is wide, read-heavy and splits into independent pieces, and when either context or wall-clock time is the binding constraint. Keep one agent when the output is a single coherent artifact, when subtasks depend on each other, or when you haven't yet measured that one agent falls short.

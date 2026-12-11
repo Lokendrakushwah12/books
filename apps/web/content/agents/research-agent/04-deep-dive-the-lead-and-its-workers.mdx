@@ -1,0 +1,15 @@
+This is the one agent in this book where multi-agent wins clearly (chapter 13). The reasons are specific:
+
+- **The work splits cleanly.** "Deletes in database A" and "deletes in database B" share no decisions.
+- **Workers only read.** Cognition's warning about parallel agents making conflicting implicit decisions [cognition] mostly applies to agents that build things. Two readers cannot produce clashing code.
+- **Breadth is the bottleneck.** If tokens explain most of the variance, spending them in parallel buys quality without waiting for it.
+
+The shape is orchestrator-workers [bea]. The lead plans, spawns 3 to 5 subagents in parallel, and each worker runs 3 or more tool calls in parallel. Anthropic reports this cut research time by up to 90% on complex queries (as of Jun 2025) [anth-mars]. Each worker can spend tens of thousands of tokens in its own context and hand back a condensed summary of 1,000 to 2,000 tokens [ctxeng].
+
+<Tradeoff title="Research agent: parallel reader subagents"
+  gain={["Far more reading per minute of wall-clock", "Each worker starts with a clean, focused context", "The lead only ever sees summaries"]}
+  cost={["Roughly 15x the tokens of a chat turn", "Overlap and gaps if task descriptions are vague", "The lead waits on the slowest worker"]} />
+
+The brief to each worker is the whole of its context, so write it like a ticket: objective, expected output format, which tools and sources to use, and where its scope ends [anth-mars]. "Research database A" produces overlap. "Find how A handles deletes and compaction, from official docs and the source code only, return five bullet points with URLs" does not.
+
+Keep the lead synchronous at first: it waits for every worker in a round before planning the next. Anthropic names this as their bottleneck, and also names what asynchronous workers would cost: coordination, state consistency and errors that spread between agents [anth-mars]. Pay that only when latency, not quality, is the complaint.

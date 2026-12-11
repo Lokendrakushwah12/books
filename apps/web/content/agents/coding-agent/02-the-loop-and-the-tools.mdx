@@ -1,0 +1,29 @@
+The loop is chapter 2's loop with three phases that blur together: gather context, act, verify [cc-how]. The decision that matters is the tool set, because the model only sees the repo through it.
+
+SWE-agent's central result was that models are a new kind of user and need their own interface, the way people need an IDE. Its custom agent-computer interface for viewing, editing, navigating and testing raised pass@1 to 12.5% on SWE-bench (as of 2024) [sweagent]. Start with a small set:
+
+| Tool | Why it exists |
+|---|---|
+| `search` (grep and glob) | Find code without loading whole files |
+| `read_file(path, start, end)` | Read a slice, with line numbers |
+| `edit_file(path, old, new)` | Replace one exact snippet; fail if it matches zero or two places |
+| `run(cmd)` | Tests, linters, builds, git |
+
+Edit by exact string replacement. Line numbers drift after every edit and force the model to count [bea]; whole-file rewrites cost output tokens and silently drop lines. A failed match is a cheap, clear error.
+
+Require absolute paths. Anthropic's SWE-bench agent kept making relative-path mistakes after changing directory until the tool insisted on absolute ones [bea]. Cap tool output: Claude Code defaults to 25,000 tokens per tool response (as of Sep 2025) [tools]. A noisy test run should return the failures and a count, not the log.
+
+```ts
+while (turns++ < MAX_TURNS) {
+  const reply = await model(history, tools)
+  if (!reply.toolCalls.length) break
+  for (const call of reply.toolCalls)
+    history.push(await runInSandbox(call)) // errors go back as results
+}
+```
+
+<Tradeoff title="Coding agent: one thread instead of parallel writers"
+  gain={["Every edit is made knowing every earlier edit", "One history to read when something goes wrong", "No merge step that has to reconcile clashing choices"]}
+  cost={["Slower on large changes that could be split", "One context window holds the whole task, so it needs compaction", "Investigation noise piles up unless pushed into read-only subagents"]} />
+
+Cognition's argument (chapter 13) bites hardest here: edits carry implicit decisions, and parallel writers make conflicting ones [cognition]. Give subagents questions, not edits.

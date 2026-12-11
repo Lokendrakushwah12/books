@@ -1,0 +1,19 @@
+Caching and routing cut cost. Parallelism cuts the time the user waits, usually at the same or slightly higher cost. The total tokens are roughly the same whether five searches run one after another or all at once. What changes is that the user waits for the slowest one rather than the sum.
+
+### Three places to parallelise
+
+- **Tool calls within a turn.** When the model asks for several independent lookups in one response, run them concurrently instead of in a loop.
+- **Subagents.** Anthropic's research lead spawns 3 to 5 subagents in parallel, each running 3 or more tools in parallel, which cut research time by up to 90% on complex queries (as of Jun 2025) [anth-mars]. Chapter 13 covers the costs of this.
+- **Guardrails next to the model.** OpenAI's Agents SDK runs input guardrails in parallel with the agent by default, for lower latency. The catch is that the agent may already have spent tokens or run tools before the guardrail trips. A blocking mode starts the agent only after the guardrail passes (as of 2026-12-11) [oai-guardrails].
+
+### A simple latency model
+
+A model, not a measurement: with a lead step of time L, n independent workers of times t₁..tₙ, and a synthesis step Y, sequential wall-clock is L + Σtᵢ + Y and parallel is L + max(tᵢ) + Y. The speedup is largest when workers take similar times. One slow worker sets the pace for all of them.
+
+### Where it stops helping
+
+Parallel work only helps when the pieces really are independent. Anthropic's lead agent waits for all subagents to finish before moving on, which they name as a bottleneck; going fully asynchronous brings state-consistency and error-propagation problems [anth-mars]. Cognition's warning applies too: parallel workers make implicit decisions that can conflict [cognition].
+
+<Work>
+Find the longest sequential chain in a typical trace. If the agent fires three independent searches across three turns, change the prompt or tool design so it can request them in one turn, and make your harness execute multi-call turns concurrently.
+</Work>

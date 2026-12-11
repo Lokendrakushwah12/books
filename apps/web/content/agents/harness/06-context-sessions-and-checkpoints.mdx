@@ -1,0 +1,24 @@
+The harness owns the context window. Chapters 5 and 6 cover the techniques. This section is about where they live in the code.
+
+### Instruction files and memory
+
+Claude Code loads a project instruction file, `CLAUDE.md`, into every session, and can read `AGENTS.md` instead. An auto-memory file contributes its first 200 lines or 25KB at session start (as of 2026-12-11) [cc-how]. Because every line is paid for on every task, its docs advise keeping the file short: include what the agent cannot infer from the code, and anything you had to correct twice [cc-bp].
+
+### Compaction
+
+Near the context limit the harness summarises the conversation and continues from the summary. Two harness-level details matter:
+
+- **What survives.** Claude Code keeps architectural decisions, unresolved bugs and the five most recently accessed files (as of Sep 2025) [ctxeng]. Detailed instructions given early in a chat can be lost, which is why lasting rules belong in the instruction file [cc-how].
+- **Thrashing.** If one enormous tool output refills the window right after compaction, the harness can loop. Claude Code gives up after a few attempts rather than compacting forever [cc-how].
+
+### Sessions
+
+Each Claude Code session is stored locally as JSONL and starts with a fresh context; sessions can be resumed or forked, and git worktrees let several run in parallel (as of 2026-12-11) [cc-how]. An append-only event log is the simplest session format that supports resume, replay and audit.
+
+### Checkpoints and their limits
+
+Checkpoints snapshot edited files so you can roll back. Remote side effects such as database writes, API calls and deploys cannot be checkpointed, so they are governed by permissions instead [cc-how]. That split is the key design point: local state is undoable, remote state is not, and the harness should treat the two differently. Chapter 11 covers durable checkpoints and idempotency for long runs.
+
+<Tradeoff title="Harness-managed compaction versus a notes file"
+  gain={["Compaction is automatic and needs no cooperation from the model", "A notes file survives anything, including a crash or a new session", "Combining both keeps long runs coherent"]}
+  cost={["Compaction loses detail the summariser judged unimportant", "A notes file only helps if the agent writes it and reads it back", "Both add tokens and calls that a short task never needed"]} />

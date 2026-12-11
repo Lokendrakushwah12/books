@@ -1,0 +1,23 @@
+You can build a working harness in a few hundred lines. Anthropic's advice for agents in general holds here: start with the model API directly, and if you adopt a framework, read its underlying code, because frameworks can hide the actual prompts and responses [bea].
+
+### Build in this order
+
+1. **The loop with all four exits** (final tool, no tool calls, error, max turns) [oai-guide], and an event log of every request and response.
+2. **A small tool registry** with schemas, a size cap on results and errors returned as results.
+3. **A sandbox and a deny list** before the agent touches anything real. Start read-only.
+4. **A stop hook that runs your checks.** If the task has tests, the agent should not be able to finish with them failing.
+5. **Context management:** an instruction file, then tool-result clearing, then compaction.
+6. **Sessions you can resume**, then checkpoints.
+7. **Subagents last**, once you know which side tasks bloat the context.
+
+### Three questions before running unattended
+
+Claude Code's docs suggest asking three things before letting an agent run without you: what does it need to know, can it check its own work, and what is it allowed to touch [cc-bp]. Each maps to a harness part: the context and instruction files, the stop hook and tests, and the permissions and sandbox.
+
+### A pattern for long tasks
+
+Anthropic's long-running harness uses two agents that differ only in their first prompt. An initializer writes a setup script, a progress file, a feature list and an initial commit. A coding agent then does one feature per session, ending each with a descriptive commit and a progress note. Every session starts the same way: read git log and progress, run the setup script, run a basic end-to-end test, then begin [harness-long]. Nothing here is a model feature. It is all harness: files, scripts and a fixed routine.
+
+<Note title="What to build first">
+Build the loop, the log and the boundaries before you tune the prompt. You cannot improve an agent whose runs you cannot read, and you cannot safely run one you cannot contain.
+</Note>

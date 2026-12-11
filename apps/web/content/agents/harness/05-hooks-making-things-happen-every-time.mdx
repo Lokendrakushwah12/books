@@ -1,0 +1,27 @@
+Instructions in a prompt are suggestions. The model usually follows them and sometimes does not. Claude Code's docs draw the line clearly: prompts, `CLAUDE.md` files and skills are read by the model with no guarantee, while hooks, deny rules and managed settings are executed by the harness on every occasion [cc-bp]. Put another way: a rule that cannot be allowed to slip belongs in harness configuration, not in prose the model may skim past [cc-bp].
+
+### What a hook is
+
+A hook is your code, run by the harness at a fixed point in the loop: before a tool runs, after it returns, when the agent tries to stop, when a session starts. It can inspect the event, block it, modify it or add a message to the context. OpenAI's Agents SDK has the same idea as tool guardrails that run before and after each function-tool call (as of 2026-12-11) [oai-guardrails].
+
+### Typical hooks
+
+- **Before a tool:** block writes outside the project, block `git push --force`, require a ticket id in the branch name.
+- **After a tool:** run the formatter after every file edit, redact secrets from tool output before the model sees them.
+- **On stop:** run the tests. If they fail, reject the stop and return the failure. Claude Code's stop hook does this by exiting with code 2 [cc-bp].
+- **On session start:** load the progress file and recent git log, as in Anthropic's long-running harness [harness-long].
+
+```ts
+hooks.beforeTool("bash", (call) =>
+  /\bgit\s+push\b.*--force/.test(call.args.command)
+    ? { block: "Force-push is not allowed. Push a new branch instead." }
+    : { allow: true })
+```
+
+### Keep the model in the loop
+
+A blocking hook should explain itself, as that example does. The model reads the message and adapts. A bare "denied" leaves it guessing and retrying. Also give every blocking hook an escape: Claude Code overrides a stop hook after 8 consecutive blocks without a tool call [cc-bp], so a buggy check cannot hold the agent forever.
+
+<Note title="Deterministic beats persuasive">
+If a rule matters, don't word the prompt more strongly. Move the rule out of the prompt and into code the harness runs. The prompt is for judgement; hooks and permissions are for guarantees.
+</Note>

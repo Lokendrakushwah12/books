@@ -1,0 +1,22 @@
+Evaluator-optimizer is a loop of two roles: one call generates, another evaluates the output against criteria and returns feedback, and the generator revises. The loop runs until the evaluator passes the output or a limit is hit.
+
+It works when two conditions hold:
+
+- **The criteria are clear.** "Every claim cites a source", "the SQL runs and returns the expected columns", "under 200 words, no jargon".
+- **Feedback actually improves the output.** A human reviewer's comments would make the draft better, and the model can act on comments like those.
+
+A worked example: translating marketing copy. The generator translates. The evaluator checks tone, idioms that do not carry over, and a glossary of product terms that must not be translated. It returns specific notes: "line 3 translates the product name; keep 'Acme Cloud' in English". The generator revises, and the loop repeats.
+
+The strongest evaluators are not models at all. A compiler, a test suite, a schema validator or a query that must return rows gives exact, cheap and trustworthy feedback. Use a model evaluator for what code cannot check, such as tone or completeness, and calibrate it against human judgement (chapter 15).
+
+Three things to watch:
+
+- **Always cap the loop.** Set a maximum number of rounds and return the best version so far when you hit it. An evaluator that is never satisfied burns tokens forever.
+- **Reviewers always find something.** Claude Code's docs warn that a reviewer told to find problems will always produce some, and suggest telling it to skip style [cc-bp]. Ask for issues against named criteria, with a clear "no issues" option.
+- **Self-review has blind spots.** The same model, same prompt style and same context tend to approve their own mistakes. A different prompt, a different model or, best, an executable check gives more independent feedback.
+
+Reflexion is the agent-level cousin of this loop: the agent reflects on feedback from a failed attempt and stores the reflection for the next try [reflexion]. Chapter 7 covers it.
+
+<Tradeoff title="Model-graded revision loops"
+  gain={["Raises quality on tasks with clear criteria", "Turns implicit standards into an explicit rubric", "Works with any generator, no training needed"]}
+  cost={["Each round adds a full generate and evaluate pass", "Model evaluators can be lenient or nitpicky", "Needs a round cap and a best-so-far fallback"]} />

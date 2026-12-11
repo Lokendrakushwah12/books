@@ -1,0 +1,19 @@
+The figure assumed checkpoints were free. They are not. Each save is a database write, sometimes of a large state blob, and it sits on the path between steps. How you pay for it is a real choice.
+
+LangGraph exposes the choice directly as three durability modes (as of December 2026) [lg-persist]. The risk column is our reading of what each mode implies:
+
+| Mode | When state is persisted | Risk |
+|---|---|---|
+| `sync` | Before the next step starts | Slowest; nothing is lost on a crash |
+| `async` | In the background while the next step runs | Faster; a crash can lose the most recent step |
+| `exit` | Only when the graph exits | Fastest; a crash mid-run loses the whole run |
+
+Which to pick depends on what a lost step costs. For an agent whose steps are cheap model calls with no side effects, `async` is usually fine: a crash means redoing one step. For a step that charged a card or sent an email, losing the record that it happened is much worse than the latency of a synchronous write, because on resume the agent will do it again. The next section covers that case.
+
+Checkpoint size matters too. On long threads, the number of stored checkpoints grows with every step; LangGraph's docs advise pruning old checkpoints on long threads [lg-persist]. A sensible policy keeps every checkpoint for the current task and thins older ones to milestones.
+
+How often to checkpoint follows from the figure's logic plus the cost of a save. If saves were free you would save after every step. Since they are not, you trade write cost per step against expected rework per crash. In practice the natural boundaries are tool calls with side effects (always save right after), the end of each plan item, and before any human approval.
+
+<Tradeoff title="Synchronous checkpoints after every agent step"
+  gain={["A crash never loses a completed step", "Side-effect records are durable before the agent moves on", "Resume is exact, which makes debugging and replay easier"]}
+  cost={["A storage write on the critical path of every step", "Storage grows with steps unless old checkpoints are pruned", "Large state blobs make each save and resume slower"]} />

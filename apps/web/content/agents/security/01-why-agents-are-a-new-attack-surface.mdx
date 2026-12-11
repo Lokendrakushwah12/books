@@ -1,0 +1,17 @@
+A classic web app has a clean line between code and data. The code decides what happens; user input is a value that flows through it. SQL injection was the bug where that line broke, and we fixed it with parameterised queries that keep the two apart for good.
+
+An LLM has no such line. Everything in the context window is one stream of tokens, and the model decides what to do by reading all of it. A system prompt, a user request, a web page and a tool result all arrive as text, and any of them can sound like an instruction. Researchers who studied LLM-integrated apps put it plainly: these systems blur data and instructions, so an attacker who can get text into the context never needs access to the app itself [greshake].
+
+That is why agents raise the stakes. A chatbot that gets tricked prints something wrong. An agent that gets tricked acts: it calls tools, edits files, sends messages. The same study showed retrieved prompts steering which APIs an app called and how, which they likened to arbitrary code execution, and listed data theft and self-spreading "worm" attacks among the risks [greshake].
+
+Three things make the agent case worse than the chatbot case:
+
+- **More reading.** Agents pull in web pages, issues, emails and files on their own, so the volume of text from strangers is far higher.
+- **More doing.** Each tool is a way for a hijacked model to affect the world.
+- **Less watching.** The point of an agent is that nobody approves each step, so a bad step may run before anyone sees it.
+
+This chapter is about the threat model and the architectures that hold up under it. The mechanics of permission modes, hooks and sandboxes live in chapter 9; here we ask what they must defend against and where they fall short.
+
+<Note>
+An agent treats everything it reads as possible instructions. Security has to come from what the agent is able to do, not from hoping it reads carefully.
+</Note>

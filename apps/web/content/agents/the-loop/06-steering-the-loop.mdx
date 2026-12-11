@@ -1,0 +1,25 @@
+The basic loop lets the model do whatever it likes each turn. You have several controls to narrow that without writing a workflow.
+
+### Tool choice
+
+Most APIs let you say whether the model may call tools, must call one, or must not. Chip Huyen lists the common modes as `required`, `none` and `auto` [huyen-agents]. Some APIs also let you force one specific tool. Uses:
+
+- **Force a first step.** Require `search` on turn one so the model looks before it answers.
+- **Force a last step.** Require `submit_answer` once a budget is nearly spent.
+- **Forbid tools** on a final summarising turn.
+
+### Arguments are not facts
+
+When a model fills in tool arguments, it can invent values, such as an order id that was never in the conversation [huyen-agents]. Validate arguments against a schema, and where it matters, against reality: does that id exist, and does this user own it? Reject with a helpful error rather than running a call on a made-up value.
+
+### Instructions per turn
+
+The system prompt is read on every call, so it shapes every decision. Keep it focused on what the model cannot infer: the goal, the constraints, how to tell when it is done. Chapter 5 covers what else to put in context and where.
+
+### Limits the model cannot argue with
+
+Some rules must hold every time: never write outside the project directory, never call the payments API without approval. Do not put those only in the prompt. Claude Code's docs draw this line sharply: prompts and memory files are guidance the model usually follows, while hooks, deny rules and managed settings are run by the harness every time (as of 2026-12-11) [cc-bp]. Put hard rules in code, in `runTool`, where the model's opinion does not matter.
+
+<Note title="Two kinds of control">
+Anything in the prompt is a request. Anything in the harness is a guarantee. Decide which rules need to be guarantees and move them out of the prompt.
+</Note>

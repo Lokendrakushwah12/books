@@ -1,0 +1,21 @@
+Memory makes an agent more capable and also gives it new ways to fail. These failures are slower and quieter than a bad tool call, because they carry across sessions.
+
+### Stale memory
+
+A memory was true when written. The code changed, the customer moved plans, the team switched libraries. The agent now confidently acts on something false. Defences: date every memory, prefer re-checking the live source over trusting a memory about it, and let newer observations overwrite older ones.
+
+### Wrong memory, reinforced
+
+An agent that writes its own memories can write its own mistakes. A wrong conclusion saved on Monday is loaded as fact on Tuesday, and later sessions build on it. This is the long-running failure from the first section in another form: the next session trusted what the last one claimed [harness-long]. Make memories that assert "done" or "true" carry evidence, such as a passing test or a source, and keep a human able to read and edit the store.
+
+### Poisoned memory
+
+If an agent reads untrusted content (a web page, an email, a ticket) and can write to its memory, an attacker can plant instructions that persist into every later session. Prompt injection hides instructions in data the agent retrieves [greshake]; memory turns a one-off injection into a standing one. Treat writes derived from untrusted input with suspicion. Chapter 10 covers the defences.
+
+### Sensitive memory
+
+Memory stores what users told the agent. That can include personal data that should not outlive the conversation or be shown to another user. Decide scope (per user, per project, global) and retention before you build the store, not after.
+
+<Work>
+Before shipping any persistent memory, answer four questions in writing: who can read a memory, who can write one, how a wrong one gets corrected, and when one expires. If any answer is "nobody thought about it", the feature isn't ready.
+</Work>

@@ -1,0 +1,25 @@
+Parallelisation runs several model calls at once and combines their outputs in code. It comes in two forms [bea].
+
+### Sectioning
+
+Split a task into independent parts and run them side by side. Reviewing a pull request for security, performance and style can be three parallel calls, each with its own focused prompt, merged into one report. Another common use is guardrails: one call answers the user while another screens the request, so the check adds no latency to the happy path.
+
+Total time becomes roughly the slowest call rather than the sum of all calls. Token cost stays about the same, since the same work is done. Chapter 8 covers the mechanics of running calls in parallel; chapter 13 covers what changes when the parallel parts are whole agents.
+
+### Voting
+
+Run the same task several times and combine the answers: majority vote for a classification, any-flag for a safety check, best-of-n for a generation. Self-consistency is the reasoning version: sample several chains of thought and take the most common final answer. It improved accuracy on several reasoning benchmarks, for example by 17.9% on GSM8K (as of 2022) [sc]. Chapter 7 covers it as a reasoning technique.
+
+Why voting helps, as a simple model: if each sample is right with probability 0.7 and samples are independent, a majority of 5 is right about 84% of the time (our own binomial arithmetic, not a measured result). Real samples from one model are correlated, since they share the same blind spots, so real gains are smaller than this model predicts.
+
+The cost is direct: k votes cost k times the tokens. The combination rule also matters:
+
+| Rule | Behaviour | Good for |
+|---|---|---|
+| Majority | Robust to one-off errors | Classification, extraction |
+| Any flags | High recall, more false positives | Safety and policy checks |
+| All agree | High precision, more abstentions | Auto-approving actions |
+
+<Tradeoff title="Voting over k samples of the same call"
+  gain={["Cancels out random one-off errors", "Disagreement is a free confidence signal", "No new prompts to write"]}
+  cost={["k times the tokens for each voted call", "Correlated errors do not cancel", "Needs a combinable answer format"]} />

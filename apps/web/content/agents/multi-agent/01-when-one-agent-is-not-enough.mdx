@@ -1,0 +1,20 @@
+A single agent with a good loop and good tools handles most real work. So the first question about a multi-agent system is what breaks when you don't build one.
+
+Two things break, and they are different problems:
+
+- **The context fills up.** A single agent doing a broad task accumulates every search result, file and dead end in one window. By subtask five it is reasoning over the leftovers of subtasks one to four. Quality drops long before the hard limit (chapter 5 covers context rot).
+- **The clock runs long.** Five independent investigations done one after another take five times as long as the slowest one done alone.
+
+A multi-agent system answers both by splitting the work. A **lead** (or orchestrator) agent breaks the task down, writes a brief for each piece, and hands each brief to a **subagent** that runs its own loop in its own fresh context. Subagents return short results; the lead combines them.
+
+This is the orchestrator-workers pattern from chapter 12, with one difference that matters: in a workflow the split is fixed in code, while here the lead model decides at run time how many workers to start and what each one does.
+
+### What this chapter is not
+
+Chapter 9 covers subagents as a harness feature (how the tool is exposed, what permissions a child gets). This chapter is about the design decision: when splitting a task across agents beats one agent, what it costs, and how it goes wrong.
+
+<Note>
+Multi-agent is a context-management technique first and a parallelism technique second. If neither the window nor the wall clock is your bottleneck, you probably don't need it.
+</Note>
+
+The rest of the chapter weighs the evidence on both sides, because the two best-known engineering write-ups on the topic, published a day apart, reach opposite defaults.

@@ -1,0 +1,21 @@
+Do you need an agent at all? OpenAI's guide suggests one when a workflow involves complex decisions, rules that are hard to maintain in code, or lots of unstructured input [oai-guide]. Support has all three: free-text requests, a policy with exceptions, and judgement about what the customer actually wants. A rigid decision tree fails on the second sentence. So yes, but a tightly scoped one.
+
+Split the tools by what they can do, the way OpenAI does: data tools read, action tools change things [oai-guide].
+
+| Tool | Kind | Risk |
+|---|---|---|
+| `orders_search(query)` | Data | Low |
+| `order_get(order)` | Data | Low |
+| `policy_lookup(topic)` | Data | Low |
+| `address_update(order, address)` | Action | Medium |
+| `order_cancel(order, reason)` | Action | High: hard to reverse |
+| `refund_issue(order, amount, reason)` | Action | High: moves money |
+| `handoff_to_human(summary)` | Control | Low |
+
+Three design choices in that table:
+
+- **Search, not list.** Anthropic's tool advice prefers a `search_contacts` tool over `list_contacts` [tools]. The agent should never page through every order to find one.
+- **Names over ids.** Return product names and dates alongside ids [tools], so the agent can say "your blue kettle from 3 March" and the customer can confirm it.
+- **Errors that teach.** "Refund exceeds amount paid (paid: 40.00)" lets the model correct itself; "400 Bad Request" does not [tools].
+
+Start with one agent and one base prompt that takes policy as variables, before splitting into a triage agent and specialists [oai-guide]. When you do split, a handoff appears to the model as a tool such as `transfer_to_refund_agent`, and a filter decides how much of the history the next agent sees (as of 2026-12-11) [oai-handoffs].

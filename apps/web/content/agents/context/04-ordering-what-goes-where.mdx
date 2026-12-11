@@ -1,0 +1,24 @@
+If position affects recall [lim] and the prefix affects cost (chapter 8), the order of the context is a design decision, not an accident of how messages arrived.
+
+A useful default layout, from most stable to least:
+
+1. **Tools and system prompt.** Fixed for the whole session. Nothing dynamic here, not even a timestamp: Manus warns that a timestamp at the start of the system prompt is enough to defeat the prompt cache on every call [manus].
+2. **Project or user instructions.** Stable per session.
+3. **The conversation and tool results**, appended in order and never rewritten [manus], [oai-cache].
+4. **The current goal and plan, restated at the end.**
+
+The first three are about cache stability, and chapter 8 works through why. The fourth is about attention.
+
+### Recitation
+
+Manus describes a simple counter to drift. On long tasks their agent keeps a `todo.md` file and rewrites it as it works, ticking items off. Each rewrite puts the overall goal and remaining steps back at the end of the context, where the model attends well, instead of leaving them buried at the start [manus]. The agent is, in effect, reminding itself what it is doing.
+
+This costs only the tokens of a short list per rewrite and needs nothing more than a file tool. It is the cheapest drift fix there is.
+
+### Beware of patterns in your own context
+
+Models imitate what they see. If the context holds twenty nearly identical action-observation pairs, the model tends to continue the pattern even when it should change course. Manus gives the example of an agent reviewing a batch of resumes that falls into a rut and repeats the same actions. Their fix is to add small, structured variation in how actions and observations are phrased [manus].
+
+<Work>
+Print the full context your agent sends at turn 1 and at turn 30, in order. Check three things: nothing dynamic sits above the conversation, the current goal appears near the end, and you can explain why each large block is still there.
+</Work>

@@ -1,0 +1,23 @@
+A subagent is a second model run with its own fresh context, started by the main agent through a tool call. It does a side task and returns only a summary. In Claude Code, subagents run in their own context and hand back a summary [cc-how]. Anthropic's context guide describes subagents spending tens of thousands of tokens on exploration and returning a condensed 1,000 to 2,000 tokens [ctxeng].
+
+### What they are for
+
+The main benefit is context hygiene, not speed. Searching a large codebase, reading ten documents or trying three approaches produces a lot of intermediate text that the main agent never needs again. A subagent keeps that out of the main history. Cognition, otherwise sceptical of multi-agent designs, describes exactly this use: narrow questions answered off to the side, keeping investigation out of the main thread (as of Jun 2025) [cognition].
+
+### What they cost
+
+- **Tokens.** Subagents mostly cost tokens [cc-bp].
+- **Time to regather.** A fresh subagent knows nothing and must rebuild context, so it can be slower than doing the work inline [cc-bp].
+- **Lost nuance.** The summary is all the parent sees. Cognition's broader warning is that every action quietly encodes choices, and workers that cannot see each other's choices produce parts that don't fit [cognition].
+
+### Harness controls worth having
+
+- A per-subagent tool list. A reviewer subagent should get read-only tools [cc-bp].
+- A per-subagent model. Simple search and summarisation can use a cheaper model [cc-bp] (chapter 8).
+- Artifacts by reference. Anthropic's research system has subagents write outputs to storage and pass back lightweight references [anth-mars].
+
+Chapter 13 covers when many agents in parallel beat one, and what that costs.
+
+<Work>
+Use subagents first for read-only investigation with a clear question and a short answer: "find every caller of this function and report file and line". Hold off on subagents that write code in parallel until you have evals showing the merged result holds together.
+</Work>

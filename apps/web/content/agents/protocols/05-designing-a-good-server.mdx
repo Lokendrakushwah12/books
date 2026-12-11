@@ -1,0 +1,25 @@
+An MCP server is a tool surface with a network hop in front. The network hop is the easy part. The tool surface decides whether agents can use it.
+
+### Don't wrap the API one-to-one
+
+The tempting first server exposes every REST endpoint as a tool. That produces dozens of narrow tools that force the model to chain calls and juggle ids. Anthropic's guidance is to build a few high-impact tools instead, such as a contact search rather than a contact listing, and to consolidate multi-step operations into one call [tools]. Return names people use, not internal ids, and offer a concise response format; in their example the concise form used 72 tokens against 206 for the detailed one [tools].
+
+### Namespace for a crowded toolbox
+
+A host with ten servers may put a hundred tools in front of the model. Prefixing tool names by service and resource (for example `tracker_issues_search`) helps the model pick the right one, and the choice of prefix or suffix measurably changed results in their tests [tools].
+
+### Descriptions are the interface
+
+The model knows your server only through its tool names and descriptions. In the multi-agent research system, a dedicated agent that tested MCP tools and rewrote their flawed descriptions cut task completion time by 40% for later agents (as of Jun 2025) [anth-mars]. That is a large gain from editing text.
+
+### Mind the context cost of many servers
+
+Every tool definition sits in the context window on every call. Hosts are adapting: Claude Code, for instance, defers MCP tool definitions and loads them on demand through a tool search (as of 2026-12-11) [cc-how]. You can't rely on every host doing this, so keep your server's surface small.
+
+### Test it as an agent would use it
+
+Write realistic multi-step tasks with checkable outcomes, run them through a simple agent loop against your server, and read the transcripts [tools]. Chapter 15 covers how to turn this into an eval suite.
+
+<Tradeoff title="MCP server vs in-process tools"
+  gain={["Write the integration once, use it from any MCP host", "Owners of a system ship and version its tools", "Process isolation between agent and integration"]}
+  cost={["Another process to deploy, monitor and authenticate", "A network hop and serialisation on every call", "Third-party servers bring third-party trust problems"]} />

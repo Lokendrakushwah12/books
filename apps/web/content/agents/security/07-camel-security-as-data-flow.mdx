@@ -1,0 +1,24 @@
+CaMeL takes the dual LLM idea further and makes it rigorous. The core move is to treat the user's request as a program [camel].
+
+1. From the trusted query alone, the system extracts the control flow (which steps run, in what order) and the data flow (which values feed which tool calls). Untrusted data retrieved later cannot change that program.
+2. Values carry **capabilities**, which policies can inspect.
+3. **Policies** are enforced at tool-call time, blocking data flows that are not authorised, such as exfiltration, regardless of what any model says [camel].
+
+Compare it with a filter. A filter asks, "does this text look like an attack?" CaMeL asks, "is this data allowed to flow to that tool?" The second question has the same answer however the attack is phrased. That is why its authors can describe the guarantee as holding even when the underlying model is vulnerable [camel].
+
+Security costs utility. On the AgentDojo benchmark, CaMeL solved 77% of tasks with provable security, against 84% for an undefended system (as of 2025) [camel]. Our reading of the gap, not the paper's: some legitimate tasks need a flow that a strict policy cannot tell apart from a leak, so it refuses both.
+
+| Approach | Leaves all three legs? | Stops a novel injection? | Cost |
+|---|---|---|---|
+| Classifier only | Yes | Sometimes | Low |
+| Remove a leg | No | Yes | Lost features |
+| Dual LLM | Yes | Against tool misuse | Two models, controller code |
+| CaMeL | Yes | Against disallowed flows | Some lost tasks, policy authoring |
+
+<Tradeoff title="Data-flow policies around the model (CaMeL)"
+  gain={["Guarantees hold however an injection is phrased", "Keeps private data, untrusted input and outbound tools in one agent", "Policies are code you can test and audit"]}
+  cost={["Some legitimate tasks are refused", "You must write and maintain capability policies", "More moving parts than one model in a loop"]} />
+
+<Note>
+A defence that inspects text can be out-argued. A defence that restricts what data may flow where cannot be, because it never reads the argument.
+</Note>

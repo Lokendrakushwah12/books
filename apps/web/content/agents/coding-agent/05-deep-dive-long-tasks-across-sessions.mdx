@@ -1,0 +1,16 @@
+An hour-scale issue fits in one session. A feature that takes days does not, and compaction alone was not enough in Anthropic's tests: an agent looping across context windows still fell short of a working app from a high-level prompt [harness-long].
+
+Their design splits the work in two, using the same agent with different first prompts [harness-long]:
+
+- **An initializer** runs once. It writes a setup script, the progress file, a first commit and a feature list of over 200 items, all marked failing.
+- **A worker** runs per session. It picks one failing feature, implements it, tests it end to end, commits with a descriptive message and updates the progress note.
+
+Every worker session starts the same way: check the working directory, read the git log and progress file, read the feature list, run the setup script, and run a basic end-to-end test before touching anything new [harness-long]. That last step catches a broken tree left by the previous session before new work hides it.
+
+Why one feature per session? The failure it prevents is the agent trying to build everything at once, running out of context halfway, and leaving half-built, undocumented code for the next session to puzzle over [harness-long]. One feature, one commit, a clean tree: each session is a checkpoint (chapter 11), and git is the rollback.
+
+Note what the harness does not do. It does not try to carry the model's memory forward. It writes the state of the work into files that any fresh session can read in a minute. That is the same move as a good handover note between two engineers.
+
+<Note title="State lives in the repo">
+Long coding tasks are not made reliable by a longer memory. They are made reliable by leaving the repository in a state a stranger could pick up: committed, tested, and described.
+</Note>

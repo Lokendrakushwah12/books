@@ -1,0 +1,19 @@
+An agent loop has to end somehow. OpenAI's guide lists the usual exits: the model calls a designated final-output tool, the model replies with no tool calls, an error is raised, or a maximum number of turns is reached [oai-guide]. Each one fails in its own way.
+
+### The model stops calling tools
+
+This is the natural exit, and the one you want most runs to take. Its weakness is that the model decides. A model that is wrong about being finished will stop with confidence. Anthropic's long-running harness work names this directly: later sessions sometimes declared the job complete early, or marked features done without testing them end to end [harness-long].
+
+### A final-output tool
+
+Instead of treating any text reply as the end, give the model a `submit_answer` tool with a schema. The loop ends only when that tool is called, and its arguments are validated. The model cannot finish by accident mid-thought.
+
+### A turn or budget cap
+
+Always have one. Without it, a model stuck in a retry pattern (run test, edit, run test, same failure) burns money until someone notices. Set it just above the turn count of your slowest successful runs. When the cap fires, return a clear "gave up" result, not a fake answer.
+
+### An external check
+
+The strongest stop condition is one the model does not control. Before accepting "done", the harness runs the tests, validates the output, or diffs the database, and sends the model back to work if the check fails. Claude Code exposes this as a Stop hook: a hook that exits with code 2 blocks the stop and returns the model to the task, and after 8 consecutive blocks with no tool call the harness lets it stop anyway (as of 2026-12-11) [cc-bp]. That last rule is a guard against the check itself causing an infinite loop.
+
+<Tradeoff title="Letting the model decide when it's done" gain={["Simple: no extra machinery", "Short tasks end as soon as they can"]} cost={["Confident early stops look like success", "No guarantee the result was checked", "Needs a cap for runs that never settle"]} />

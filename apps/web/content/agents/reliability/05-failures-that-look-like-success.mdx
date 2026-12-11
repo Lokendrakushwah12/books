@@ -1,0 +1,25 @@
+The worst failure is not a crash. A crash is loud, ends the run and shows up in your error rate. The worst failure is a confident, plausible, wrong result.
+
+### Examples
+
+Chip Huyen gives two planning failures that read as success [huyen-agents]:
+
+- Asked to assign 50 people to rooms, an agent places 40 of them and reports the task done.
+- Asked to plan within a $5,000 budget, it produces a plan that exceeds it.
+
+Anthropic's long-running agents showed the same pattern in code: sessions that declared the project finished early, and features marked complete without being tested end to end [harness-long].
+
+### Why it happens
+
+The loop ends when the model decides it is done (chapter 2). Nothing in the basic loop compares the result with the goal. The model's final message summarises what it believes it did, and models are fluent at writing summaries that sound complete.
+
+### Defences
+
+- **Check the constraint, not the claim.** Count the assigned people. Sum the budget. Run the tests. These checks are a few lines of code each.
+- **Make the goal machine-readable.** A list of required outcomes, each with a pass or fail field, is harder to fudge than a paragraph. Anthropic's long-running harness kept a JSON feature list where every feature started marked failing and the agent could only flip the pass field [harness-long].
+- **Grade the end state, not the transcript.** τ-bench grades by comparing the final database with an annotated goal state [taubench]. Whatever the agent said along the way, the database is the truth.
+- **Report partial results honestly.** Design the output so "did 40 of 50; could not place these 10" is a first-class answer, not a failure the model is tempted to hide.
+
+<Note title="Trust the world, not the transcript">
+An agent's account of its own work is a claim. Before acting on it, check the state of the world it says it changed.
+</Note>

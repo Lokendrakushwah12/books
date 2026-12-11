@@ -1,0 +1,19 @@
+An agent that can run shell commands can do anything you can. The harness decides how much of that the agent may do without asking. There are two layers, and they solve different problems.
+
+### Permission policy: who decides
+
+Claude Code offers four permission modes: manual, accept edits, plan, and auto, in which a classifier blocks risky actions (as of 2026-12-11) [cc-how]. The names describe a spectrum from a human approving each step to software approving most of them.
+
+Codex frames the same choice as approval policies, such as asking on request or never asking, with either the user or a reviewer agent approving (as of 2026-12-11) [codex-sandbox]. OpenAI's guide suggests rating each tool low, medium or high risk by whether it reads or writes, whether it can be reversed, what permissions it needs and its financial impact [oai-guide].
+
+### Sandbox: what is physically possible
+
+A permission rule is checked by the harness; a sandbox is enforced by the operating system. Codex offers `read-only`, `workspace-write` (its default for local work) and `danger-full-access`, using Seatbelt on macOS and Bubblewrap on Linux (as of 2026-12-11) [codex-sandbox].
+
+The two layers cover each other's gaps. Claude Code's docs note that a rule denying its web-fetch tool does not stop the agent from running `curl` to the same domain unless the sandbox is on [cc-bp]. A tool-level rule only covers that tool. A sandbox covers every process the agent starts. And a classifier can be wrong, so anything that must never happen belongs in a deny rule or a hook, not in auto mode's judgement [cc-bp].
+
+<Tradeoff title="Sandboxed autonomy versus approval prompts"
+  gain={["Agent runs for long stretches without a human clicking yes", "OS boundary holds even when the model is tricked or wrong", "Approval fatigue goes away, so the prompts that remain get read"]}
+  cost={["Sandbox setup differs per OS and breaks some legitimate tools", "Anything inside the boundary is fair game, so scope it tightly", "Remote side effects (APIs, deploys) are outside any local sandbox"]} />
+
+Chapter 10 covers why prompt injection makes these layers necessary, and how to reason about what an agent can leak.

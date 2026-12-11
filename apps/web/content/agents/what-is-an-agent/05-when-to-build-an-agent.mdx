@@ -1,0 +1,32 @@
+Start with the smallest thing that could work. Anthropic's advice is that a single model call with good retrieval and a few examples is often enough [bea]. Add steps only when an eval shows they help. Agents earn their cost on open-ended problems where you cannot predict how many steps a solution takes [bea].
+
+OpenAI's guide names three signs that a task suits an agent [oai-guide]:
+
+1. **Complex decisions** that call for judgement.
+2. **Rules that have become hard to maintain.**
+3. **Heavy reliance on unstructured data.**
+
+In practice that might mean deciding whether to approve an unusual refund, replacing a rulebook nobody dares edit, or reading free-text emails and documents.
+
+If none of these apply, the guide notes that a deterministic program may do the job [oai-guide].
+
+### A quick test
+
+Ask these about your task, in order:
+
+- **Can you write the steps down?** If yes, write a workflow.
+- **Does the number of steps vary a lot by input?** If no, write a workflow.
+- **Can the system check its own work?** If no, keep a human in the loop or keep it read-only.
+- **Is a wrong action cheap and reversible?** If no, gate the risky tools behind approval.
+- **Is the value per task high enough to pay for many model calls?** If no, stop here.
+
+### Good fits and poor fits
+
+| Good fit | Poor fit |
+|---|---|
+| Fix a failing test in an unfamiliar repo | Turn a form into a PDF |
+| Research a question across many sources | Classify support tickets into ten buckets |
+| Triage an incident by reading logs and dashboards | Send a templated reminder email |
+| Answer billing questions that need several lookups | Look up a single field by id |
+
+The left column has variable paths and a way to check the result. The right column has a fixed shape, so an agent adds cost and failure modes for nothing.

@@ -1,0 +1,19 @@
+The model is something you rent. Everything around it is yours, and that layer has a name. Claude Code's documentation calls it the agentic harness: the code that supplies the tools and manages what goes into the model's context (as of 2026-12-11) [cc-how].
+
+A harness has a handful of jobs:
+
+- **Run the loop.** Call the model, run the tool it asked for, feed the result back, repeat. Chapter 2.
+- **Define the tools.** Names, schemas, descriptions and error messages that the model can use well. Chapter 4.
+- **Manage context.** Decide what the model sees each turn, and what to drop or summarise when the window fills. Chapters 5 and 6.
+- **Enforce limits.** Turn caps, cost caps, permissions on which tools may run, and a sandbox for the ones that execute code. Chapters 9 and 10.
+- **Check the work.** Run tests or validators so mistakes are caught inside the loop rather than by a user. Chapter 3.
+
+Two systems built on the same model can behave very differently because of their harnesses. SWE-agent's authors made exactly this argument: agents are a new kind of user, and an interface designed for them (they call it the agent-computer interface) improved results on coding tasks [sweagent]. Anthropic reports spending more time tuning tools than tuning the prompt when building its coding agent for SWE-bench [bea].
+
+### What this means for you
+
+When an agent underperforms, the first suspect is rarely the model. It is usually something the harness did: a tool that returns a wall of text, an error message that gives no hint, a context stuffed with stale results, or no check that would have caught the mistake. Those are things you can fix this afternoon.
+
+<Work>
+Keep a folder of full transcripts from day one. When the agent fails, read the transcript before touching the prompt. Most fixes turn out to be in a tool or in the context, not in the instructions.
+</Work>

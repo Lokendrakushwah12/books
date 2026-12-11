@@ -1,0 +1,24 @@
+You can write the loop yourself in an afternoon, or adopt an agent framework that provides one with tracing, retries, handoffs and memory built in.
+
+Anthropic's advice is to start with the model API directly, and to understand a framework's underlying code if you do use one [bea]. Its concern is that frameworks can hide the actual prompts and responses [bea]. When you cannot see what the model received, failures are much harder to debug.
+
+That does not make frameworks wrong. They earn their place when you need things that are tedious and easy to get subtly wrong:
+
+- Durable state, so a run can resume after a crash (chapter 11).
+- Tracing and replay across many runs.
+- Handoffs between several agents (chapter 13).
+- Integrations with tool protocols such as MCP (chapter 14).
+
+### A sensible path
+
+1. **Write the dozen-line loop yourself** for your first version. Log every request and response in full.
+2. **Get evals working** on that loop (chapter 15). You now know what good looks like.
+3. **Adopt a framework only for a named need**, such as "we need runs to survive a deploy". Check that you can still see the raw prompts it sends.
+
+Whichever you choose, keep the ability to print exactly what the model received on any turn. If you cannot see it, you cannot debug it.
+
+<Tradeoff title="Hand-written loop versus an agent framework" gain={["Hand-written: every prompt and call is visible", "Hand-written: no abstractions to learn or fight", "Framework: durability, tracing and handoffs out of the box"]} cost={["Hand-written: you build persistence and tracing yourself", "Framework: hidden prompts make failures harder to read", "Framework: upgrades can change behaviour under you"]} />
+
+<Work>
+Whatever you run, add a `--dump` flag that writes each turn's exact request to disk. It costs ten lines and will be the first thing you reach for in every incident.
+</Work>

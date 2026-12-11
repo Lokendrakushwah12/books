@@ -1,0 +1,17 @@
+Here is the loop working on a real kind of task: a test started failing after a merge, and the agent is asked to fix it. Step through it and watch two things: what the model decides at each turn, and how big the context gets.
+
+<AgentLoop />
+
+A few things in this trace are worth noticing.
+
+**The model gathers before it acts.** Its first move is to run the failing test, not to guess at a fix. Then it searches, then it reads. The first three tool calls only gather information. Good agents look a lot like a careful engineer: reproduce, locate, understand, change, verify.
+
+**It verifies its own change.** After editing, it re-runs the tests. That one call is what turns "I think I fixed it" into "the tests pass". Chapter 3 shows why this habit matters more than almost anything else.
+
+**Tool output dominates the context.** Over the trace the conversation grows by about 3,300 tokens, and roughly 2,800 of those are tool results. The model's own words are a small fraction. On a real task with dozens of calls and full file reads, this is how a window fills up. Chapter 5 is about managing that budget.
+
+**The loop ends because the model stops calling tools.** The last turn is a plain answer. Nothing outside the model said "you are done". That is both the elegance and the danger of the design, which the next section takes up.
+
+<Work>
+Before writing any framework code, hand-run a task: paste a task into a chat with a model, play the tools yourself by pasting real outputs back, and watch what it asks for. In an hour you will learn which tools it needs and what their outputs should look like.
+</Work>

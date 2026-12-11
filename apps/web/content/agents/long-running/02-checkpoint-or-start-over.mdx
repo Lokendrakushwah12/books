@@ -1,0 +1,16 @@
+Start with the plainest model of failure. A job has `n` steps. Each step can crash with a small, independent probability `f`. A crash with no saved state means starting again from step one. The figure starts from a 200-step job with a 1% crash chance per step.
+
+<Checkpoint />
+
+To finish, the job must survive all `n` steps in a row, which happens with probability `(1 − f)^n`. When that number is small, you expect many failed attempts, each wasting the steps it got through. Expected work grows much faster than the job length.
+
+In the starting setting, surviving all 200 has probability about 0.99^200, roughly 13%. The expected work to finish once comes to about 646 steps, more than three times the useful work. Save a checkpoint every 10 steps and each segment only has to survive 10 steps, about 90% of the time. The expected total drops to about 211 steps, roughly 6% overhead. These numbers are our own arithmetic under the figure's assumptions (independent failures, checkpoints that are free and never fail), not measurements.
+
+Now drag the sliders. Two things stand out:
+
+- **Length is the enemy.** Double the steps without checkpoints and the expected work much more than doubles. Long agent runs are exactly where this bites.
+- **The checkpoint interval caps the loss.** With checkpoints, the only waste is the steps since the last save, so overhead stays close to 1x even for very long jobs.
+
+Real agent steps are not as tidy as the model. Failures cluster (a provider outage takes out many steps at once), and some "failures" are the model going wrong rather than the process dying. But the conclusion holds: without saved progress, the chance of finishing a long job falls off exponentially, and checkpoints are what turn one long gamble into many short ones.
+
+Anthropic's multi-agent research system took this route in production, using checkpoints and retry logic so a failure resumes from where it happened instead of restarting the research (as of June 2025) [anth-mars].

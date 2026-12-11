@@ -1,0 +1,18 @@
+If I had two weeks, in this order:
+
+1. **The sandbox.** A container with the repo mounted read-write, no network by default, no credentials. Nothing else is safe to test without it.
+2. **Four tools.** Search, ranged read, exact-replace edit, run. Absolute paths, capped output, errors that say how to fix the call.
+3. **The plain loop** on the API directly, no framework, so every prompt and response is visible [bea].
+4. **The instructions file** for one real repo, with the test command in it.
+5. **The stop gate.** Typecheck plus tests as a hook. The agent cannot finish red.
+6. **An eval of 20 past issues**, run nightly, three trials each, with transcripts saved.
+
+Deliberately postponed:
+
+- **Subagents.** Add a read-only explorer when transcripts show the main thread drowning in search output.
+- **Multi-session harness.** Add the progress file and feature list when tasks start exceeding one context window.
+- **Cheaper models.** Prototype with the strongest model, hit the quality bar, then try smaller ones against the eval [oai-guide].
+
+<Work>
+On Monday, pick five issues your team closed last month and run any off-the-shelf coding agent on them in a throwaway branch. Read every transcript. The failures you see (wrong test command, edits in generated files, giving up on a flaky test) are your first instructions file and your first eval set.
+</Work>

@@ -1,0 +1,15 @@
+Every tool in the list costs tokens on every turn and is one more option the model must rule out. The context-engineering guidance warns specifically against bloated, ambiguous toolsets [ctxeng]. But simply removing tools mid-task has its own cost.
+
+### Don't edit the list mid-run
+
+Tool definitions sit at the very front of the prompt. Change them and the provider's prompt cache is invalidated for everything after [anth-cache], which on a long run means paying full price for the whole history again (chapter 8 works through the numbers). Removing a tool also leaves earlier calls to it in the history, which can confuse the model. Manus's approach is to mask rather than remove: keep every definition in place and constrain which tools may be chosen at each step, using the shared name prefixes described earlier to restrict whole groups [manus].
+
+### Load rarely used tools on demand
+
+The opposite pressure comes from large catalogues. If an agent connects to many MCP servers (chapter 14), their definitions alone can crowd the window. As of 2026-12-11, Claude Code defers MCP tool definitions and loads them through a tool search when needed, and loads a skill's full text only when the skill is used [cc-how]. The model sees a short index up front and pays for detail only when it uses it.
+
+<Tradeoff title="All tools up front vs tool search"
+  gain={["Every tool visible: no extra step to discover it", "Stable prefix that caches well", "Simple to reason about and test"]}
+  cost={["Definitions cost tokens every turn, used or not", "More options to confuse the model", "Scales poorly as the catalogue grows"]} />
+
+A reasonable default: a small, fixed core toolset that is always present, plus a search tool over the long tail. Revisit when transcripts show the model missing a tool it needed or picking among near-duplicates.

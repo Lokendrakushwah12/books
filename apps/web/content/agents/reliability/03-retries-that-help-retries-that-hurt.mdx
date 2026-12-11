@@ -1,0 +1,19 @@
+Retrying is the obvious response to a failure. It only helps under specific conditions.
+
+### When a retry helps
+
+- **The failure was transient.** A timeout, a rate limit, a flaky network call. Retry the tool call in the harness with backoff, and do not bother the model.
+- **The failure was informative.** The tool returned "column `created` does not exist; columns are `created_at`, `updated_at`". The model now has what it needs to get it right on the next try.
+- **The output varies.** Sampling the model again gives a genuinely different attempt. This is the basis of picking the best of several tries.
+
+### When a retry hurts
+
+- **Same input, same mistake.** If the model misunderstands the task, asking again with the same context tends to produce the same misunderstanding. Claude Code's guidance for humans steering an agent applies here too: after two failed corrections, clear the context and write a better prompt rather than trying a third time (as of 2026-12-11) [cc-bp].
+- **The action has side effects.** Retrying "send email" or "charge card" after a timeout may do it twice. Side-effecting tools need idempotency keys or a check of whether the first attempt landed. Chapter 11 covers this in detail.
+- **Retries hide a systemic fault.** If 30% of calls to one tool need a retry, the tool is broken. Fix the tool.
+
+### Budget the retries
+
+Set limits at each level: tool calls retried a couple of times by the harness, a cap on how many times the model may retry the same action, and a turn cap on the whole run. OpenAI's guide lists exceeding a failure or retry threshold as one of the two main triggers for handing control to a human, the other being a high-risk action [oai-guide].
+
+<Tradeoff title="Retrying a failed step automatically" gain={["Transient faults disappear", "Informative errors get a second chance", "Cheap compared with a human escalation"]} cost={["Same context often gives the same mistake", "Side effects can happen twice", "Hides tools that fail too often"]} />

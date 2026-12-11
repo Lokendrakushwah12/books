@@ -1,0 +1,17 @@
+A repo is far bigger than a context window, so the agent cannot read it up front. Use the hybrid from chapter 5: load a small instructions file at the start, and fetch code on demand with search [ctxeng].
+
+**The instructions file** (`CLAUDE.md`, `AGENTS.md` [cc-how]) holds what the model cannot infer from the code: the test command, the odd build step, the directory never to touch. Keep it short, because every line is paid for on every task and dilutes attention. A good rule of thumb is to add a line only after correcting the agent on the same thing twice [cc-bp].
+
+**Within a session** the history grows with every file read and test run. Because each request resends the whole conversation [cc-bp], keep the prefix stable so the cache stays warm (chapter 8): tools and system prompt first and frozen, history append-only. When the window fills, compact. Claude Code's compaction keeps architectural decisions, unresolved bugs and the five most recently accessed files (as of Sep 2025) [ctxeng]. Detailed instructions given early in a chat can be lost in that summary, which is why durable rules belong in the instructions file rather than in conversation (as of 2026-12-11) [cc-how].
+
+**Across sessions** the agent starts blank. Give it state in the repo:
+
+- **git history** as the log of what changed and why;
+- **a progress file** the agent updates at the end of each session;
+- **a feature or task list** in JSON with a pass/fail field per item.
+
+Anthropic used JSON for that list because models were less likely to rewrite JSON wrongly than Markdown, and the agent was only allowed to flip each item's pass flag [harness-long].
+
+<Work>
+Before you tune prompts, write the instructions file for your own repo and time how long a new teammate would need to find the test command. If the answer is "ask someone", the agent will guess, and it will guess wrong in a different way each run.
+</Work>

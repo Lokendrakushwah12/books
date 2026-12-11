@@ -1,0 +1,22 @@
+An agent finishes a task only if every step along the way works. That simple fact has an unpleasant consequence. If each step succeeds with probability `p`, and steps fail independently, a task of `n` steps succeeds with probability `p` to the power `n`.
+
+Chip Huyen puts numbers on it: at 95% per step, a 10-step task succeeds about 60% of the time, and a 100-step task about 0.6% of the time [huyen-agents]. Anthropic makes the same point in words: in an agent, errors compound, so you need testing in sandboxes and guardrails [bea].
+
+Ninety-five percent sounds good for a single step. Before reading on, guess how often a 20-step task finishes cleanly at that rate.
+
+<Compounding />
+
+At the figure's defaults the answer is about 36%: a little better than one run in three. The figure also shows the longest task that still succeeds half the time, which at 95% per step is only 13 steps. Push per-step success to 99% and that horizon moves out to about 68 steps; at 99.9% it is several hundred. Small gains in step reliability buy large gains in task length.
+
+### What the model leaves out
+
+`p` to the `n` is a model, not a measurement, and it is wrong in two directions.
+
+- **Errors are often correlated.** A model that misunderstood the task on step 2 will misunderstand it on step 12 too. Failures cluster, so some tasks are nearly hopeless while others are easy.
+- **Agents can recover.** An observation can reveal a mistake, and the next step can fix it. A failed step need not sink the task.
+
+The second point is the one you can engineer. The rest of this chapter is about building recovery into the loop on purpose, rather than hoping the model happens to notice.
+
+<Note>
+Length is the enemy. Every step you remove from a task, and every step you make checkable, raises the success rate of the whole run multiplicatively.
+</Note>

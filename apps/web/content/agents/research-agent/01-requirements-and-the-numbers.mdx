@@ -1,0 +1,27 @@
+The system: a user asks an open question ("how do the three biggest vector databases handle deletes, and which suits a write-heavy workload?"). The agent searches the web and internal documents, reads what it finds, and returns a report in which every claim links to a source.
+
+Pin these down first:
+
+- **Output.** A structured report with citations, not a chat reply. A claim without a source is a defect.
+- **Read-only.** It searches and reads. It does not post, email or buy. That one decision removes most of the safety surface.
+- **Latency.** Minutes, not seconds. Users accept a wait for depth, but not an open-ended one, so set a budget.
+- **Effort scales with the question.** A fact lookup and a market survey need very different amounts of work.
+
+The numbers that drive the design come mostly from Anthropic's write-up of its research system (all as of Jun 2025) [anth-mars]:
+
+| Measure | Value |
+|---|---|
+| Tokens vs a chat turn | about 4x for one agent, about 15x for a multi-agent system |
+| Share of BrowseComp performance variance explained by token usage alone | 80% |
+| Explained by tokens, tool-call count and model together | 95% |
+| Opus 4 lead with Sonnet 4 subagents vs single-agent Opus 4, internal eval | 90.2% better |
+
+And the unit costs (as of 2026-12-11) [anth-pricing]: web search is $10 per 1,000 searches, a 10 kB page is about 2,500 tokens, and a 500 kB PDF about 125,000.
+
+A rough model, my arithmetic on those figures: four workers making 15 calls each, half of them searches, spend about $0.30 on search fees. Thirty fetched pages add about 75,000 tokens of raw text. One careless PDF fetch costs more than all thirty.
+
+Research quality is largely bought with tokens. The design question is where to spend them without piling them into one context.
+
+<Note>
+In research, tokens spent reading are the product. The architecture exists to spend more of them in parallel without letting them crowd the one context that has to write the answer.
+</Note>

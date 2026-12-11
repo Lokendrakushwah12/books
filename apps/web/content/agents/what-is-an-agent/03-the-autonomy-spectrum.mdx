@@ -1,0 +1,16 @@
+"Workflow or agent" is really a slider. Each notch hands the model more of the decisions, and with them more of the risk.
+
+1. **Single call.** The model transforms input to output. Summarise, classify, extract. No tools.
+2. **Fixed chain.** Several calls in an order you chose, with code checks between them.
+3. **Router.** The model picks which of a few fixed paths to take. Its choice is one value from a closed set.
+4. **Tool-using step.** Inside one stage, the model may call read-only tools as often as it likes before answering. Reads are cheap to get wrong.
+5. **Agent with write tools.** The model can change things: edit files, open tickets, issue refunds. Now its mistakes leave marks.
+6. **Long-running agent.** It works for hours across many context windows, resuming from saved state, with a human looking in rarely. See chapter 11.
+
+Two questions decide how far up you can go.
+
+**How bad is a wrong action, and can you undo it?** A wrong search costs little. A wrong refund costs money and trust. OpenAI's guide suggests rating each tool low, medium or high risk by whether it reads or writes, whether it can be reversed, what permissions it needs and what money it touches [oai-guide]. High-risk tools are where the slider should stop, or where a human approves.
+
+**Can you check the result?** If tests, a type checker or a database diff can say "this worked", you can afford more autonomy, because mistakes get caught. If the only judge is a human reading the output, keep the slider low. Chapter 3 turns this into numbers.
+
+<Tradeoff title="Moving up the autonomy slider" gain={["Handles inputs you didn't foresee", "Fewer hand-written branches to maintain", "One system covers a wider task surface"]} cost={["Paths you never tested run in production", "Cost and latency vary per request", "Mistakes can chain before anyone sees them"]} />

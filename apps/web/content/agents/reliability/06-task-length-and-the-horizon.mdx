@@ -1,0 +1,20 @@
+If errors compound with steps, longer tasks should be harder for agents in a measurable way. METR set out to measure exactly that, using how long a task takes a human as the yardstick.
+
+### The measure
+
+For each model, METR fits a curve of success probability against the time humans typically need for a task. The **50% time horizon** is the human task length at which the model succeeds half the time [metr-blog]. It is figure 3.1's "longest task at 50%", measured in human minutes on real tasks.
+
+### What they found
+
+- Claude 3.7 Sonnet's 50% horizon was about 50 minutes (as of Mar 2025) [mlh].
+- The frontier horizon had doubled roughly every seven months since 2019, possibly faster in 2024 [mlh].
+- Under a later, larger task suite, the highest 50% horizon reported was Claude Opus 4.5 at about 320 minutes, with a wide confidence interval of 170 to 729 minutes (as of Jan 2026) [metr-th11].
+- METR also warned that its task suite cannot measure horizons above about 16 hours reliably (as of May 2026) [metr-page].
+
+### What it means for design
+
+The horizon is an average, and 50% success is far below what most products need. Read it as a direction rather than a spec: the length of task a model can attempt is growing, but at any given moment the reliable length is much shorter than the possible one.
+
+The practical response is the same as before. Break long jobs into pieces that each fit comfortably inside what the model does reliably, and put a check at each boundary. A five-hour task done as twenty checked chunks is a different reliability problem from one unbroken run.
+
+<Tradeoff title="One long autonomous run versus checked chunks" gain={["Checked chunks: each piece is short and verifiable", "Checked chunks: a failure costs one chunk, not the run", "One long run: less orchestration code"]} cost={["Checked chunks: you must define the boundaries", "Checked chunks: state must be handed across each boundary", "One long run: errors compound with every step"]} />

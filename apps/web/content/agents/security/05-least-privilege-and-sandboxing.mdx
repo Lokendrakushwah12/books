@@ -1,0 +1,19 @@
+If filters cannot be the wall, the wall is capability: what the agent is able to do no matter what it is talked into. Chapter 9 covers how a harness implements permissions; this section covers how to choose them against the threat model.
+
+### Rate each tool
+
+OpenAI's guide suggests rating every tool low, medium or high risk by whether it reads or writes, whether it is reversible, what permissions it needs and whether it touches money [oai-guide]. Add one more column for security: which trifecta leg does it supply? A `fetch_url` tool is low risk for writes but is an outbound channel. A `read_inbox` tool is read-only but supplies private data.
+
+### Make "never" deterministic
+
+A rule in the prompt is a request; the model usually follows it, with no guarantee. Claude Code's docs draw this line sharply: instructions the model reads are non-deterministic, while hooks, deny rules and managed settings run every time, and anything that must always hold belongs in the second group [cc-bp]. The same page warns that an auto-approval classifier can be wrong, so "never" rules should not rely on it [cc-bp].
+
+### Close the side doors
+
+Tool-level rules leak if the agent has a shell. Claude Code's docs note that denying the web-fetch tool for a domain does not stop `curl` to the same domain unless the OS sandbox is on (as of December 2026) [cc-bp]. The sandbox is what confines shell commands. Codex offers three sandbox modes, `read-only`, `workspace-write` and `danger-full-access`, the last of which removes filesystem and network boundaries, enforced with Seatbelt on macOS and Bubblewrap on Linux (as of December 2026) [codex-sandbox].
+
+For trifecta purposes, network egress is the setting that matters most. An agent in a filesystem sandbox that can still reach any host has kept its outbound leg. Allow-list the hosts the task needs and deny the rest.
+
+<Work>
+Give each agent the narrowest sandbox that lets it finish, with outbound network denied by default. Add hosts one at a time, and write down which leg of the trifecta each one reopens.
+</Work>

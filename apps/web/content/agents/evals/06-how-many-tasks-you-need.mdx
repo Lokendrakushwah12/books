@@ -1,0 +1,23 @@
+Your agent passes 35 of 50 tasks. After a prompt change, it passes 37 of 50. Did the change help?
+
+<EvalCI />
+
+You can't tell. A pass rate from n tasks is an estimate with a standard error of the square root of p(1−p)/n, and a 95% interval of about 1.96 standard errors either side [errorbars]. At 70% on 50 tasks, that interval is roughly ±13 points: the true rate is somewhere between about 57% and 83%. A 4-point move sits well inside the noise.
+
+At the figure's defaults (70% true pass rate, 50 tasks), the smallest difference you could reliably detect between two independent runs is about 26 points, and detecting a 5-point improvement takes over 1,300 tasks per version. The error shrinks with the square root of n: four times the tasks only halves the interval.
+
+### What small suites are good for
+
+Starter sets of 20 to 50 tasks still work because they detect large effects: a broken tool, a prompt that makes the agent refuse everything. Early in a project most changes are like that [anth-mars]. As the agent improves, the changes you care about shrink and the suite has to grow.
+
+### Getting more from each task
+
+The figure assumes two separate, unpaired runs, the most pessimistic case. Three techniques from Evan Miller's paper on eval statistics do better [errorbars]:
+
+- **Pair the comparison.** Run both versions on the same tasks and analyse per-task differences. When the two versions' scores are correlated, the variance of the difference shrinks; in the paper's example, a correlation of 0.5 cut it from 1/6 to 1/9.
+- **Run several trials per task.** Averaging K trials per task reduces noise from the agent's randomness. With 198 questions, going from 1 to 10 trials lowered the minimum detectable effect from 13.2% to 7.5%.
+- **Plan the size up front.** In the paper's worked example, detecting a 3-point difference with paired data needed about 969 questions, which is why it recommends at least about 1,000 for a new eval.
+
+<Note title="Report the interval, not just the rate">
+"72% ± 12" and "72% ± 2" are different results. Put the interval next to every pass rate on your dashboard, and don't ship on a difference smaller than it.
+</Note>

@@ -1,0 +1,35 @@
+Pulling the chapter together, here is what to put in place before an agent runs without a human watching.
+
+### Shorten the task
+
+- Remove steps the model does not need to choose. If a step is always the same, do it in code before or after the loop.
+- Split long jobs into chunks with a clear hand-off and a check at each end.
+
+### Make steps checkable
+
+- Give the agent tools that report ground truth: run tests, validate schemas, query the resulting state.
+- Run the strongest available check in the harness before accepting "done", and send the model back if it fails (chapter 2).
+- Turn the goal into a list of checkable outcomes.
+
+### Retry with care
+
+- Retry transient tool failures in the harness, with backoff.
+- Return informative errors so a model retry has something new to work with.
+- Make side-effecting tools idempotent before allowing any retry (chapter 11).
+- Cap retries per action and turns per run, and escalate to a human when a cap fires [oai-guide].
+
+### Measure the right thing
+
+- If the agent runs unsupervised, track pass^k, not just single-run success.
+- Grade end states, not transcripts.
+- Keep a set of real tasks that failed before and rerun it on every change (chapter 15).
+
+### Watch it in production
+
+- Log every run's turns, tool calls, cost and outcome.
+- Alert on runs that hit their turn cap, on tools with rising error rates, and on outputs that fail validation.
+- Read failed transcripts every week. Anthropic's advice on evals boils down to the same habit: read the transcripts [anth-evals].
+
+<Work>
+Pick your agent's most common task and compute its pass^5 by running it five times on twenty inputs. If that number surprises you, start with the item on this list that would have caught the most failures, and work down.
+</Work>

@@ -1,0 +1,22 @@
+Checkpoints handle state the harness owns. They cannot undo the world. Claude Code's docs say this directly: its checkpoints snapshot edited files, but remote side effects such as databases, APIs and deploys cannot be checkpointed and are governed by permissions instead (as of December 2026) [cc-how].
+
+That creates the classic resume bug. Consider a refund agent:
+
+1. Step 12: call `issue_refund(order=A17, amount=40)`. The payment API succeeds.
+2. The process crashes before the checkpoint after step 12 is written.
+3. On resume, the agent restarts from the checkpoint after step 11 and calls `issue_refund` again.
+
+The customer gets 80, not 40. Nothing went wrong in the model; the harness repeated a step that was not safe to repeat.
+
+The standard fix is **idempotency**: make each side-effecting call safe to run twice.
+
+- **Idempotency keys.** Derive a key from the run id and step id, for example `run_9f2:step_12`, and pass it with the call. The receiving service stores the key and returns the original result on a repeat instead of acting again. Many payment and messaging APIs accept such a key; for your own services, add one.
+- **Check, then act.** Before acting, query whether the effect already happened: does a refund for this order exist, is this PR already open. Weaker than a key, since check and act can race.
+- **Record intent before acting.** Write "about to refund A17 with key K" to durable state, then call, then record the result. On resume, an intent with no result means "retry with the same key", never "start fresh".
+- **Prefer reversible actions.** A repeated draft is clutter; a repeated send is an incident.
+
+The model's own tool calls need the same care. If the agent regenerates its plan after a resume, it may choose a slightly different argument for the same intent. Derive the idempotency key from the logical step in your harness, not from the model's text.
+
+<Note>
+Resuming means some steps will run twice. Every side effect must be either safe to repeat or guarded so the repeat does nothing.
+</Note>

@@ -1,0 +1,27 @@
+Once a trial finishes, something has to decide whether it passed. There are three kinds of grader, and a real suite uses all of them [anth-evals].
+
+| Grader | Strengths | Weaknesses | Use for |
+|---|---|---|---|
+| **Code** | Fast, cheap, objective | Brittle with free-form output | End states, tests, formats, exact facts |
+| **Model** | Handles nuance and open-ended output | Non-deterministic, costs more, needs calibration | Quality, tone, completeness, reasoning |
+| **Human** | The reference standard | Slow and expensive | Calibrating the others, spot checks |
+
+### Prefer code where you can
+
+If success can be checked by code, check it by code. "The ticket is closed and has the label `refund`" is a database query. "The function passes these tests" is a test run. These graders don't drift, don't cost tokens and can run on every commit.
+
+### Grade the outcome, not the path
+
+For agents that change state, judge the end state rather than whether the agent took the steps you expected [anth-mars]. Agents find valid routes you didn't think of. A grader that requires "called `search` then `update`" fails the agent that called `update` directly with an id it already had. Path checks belong in a separate, softer set of metrics.
+
+### Track the path anyway
+
+Outcome is pass or fail; the transcript tells you what it cost. Collect, per trial, the number of tool calls, tool errors, total tokens and runtime [tools]. Average steps and cost per task are efficiency metrics in their own right [huyen-agents]. Two versions with the same pass rate can differ a lot in cost, and you want to see that.
+
+### Partial credit
+
+Some tasks have no clean pass line: a research answer that covers four of five points. Scoring 0 to 1 against a rubric and then applying a pass threshold gives you both a fine-grained score and a pass rate, which is the shape the research team used [anth-mars].
+
+<Tradeoff title="Code graders vs LLM judges for agent evals"
+  gain={["Code: deterministic, free, safe to run on every commit", "Judge: scores open-ended quality code can't parse", "Judge: one rubric covers many task shapes"]}
+  cost={["Code: brittle, rejects valid answers in unexpected form", "Judge: has biases and needs calibration against humans", "Judge: costs tokens and adds its own variance"]} />

@@ -1,0 +1,16 @@
+The most common failure is not a wrong edit. It is the agent saying "done" when it isn't. Anthropic's long-running harness work names it twice: later sessions declaring victory early, and features marked complete without an end-to-end test [harness-long].
+
+The fix is to make "done" a fact the harness checks, not a claim the model makes. Rank the checks by trust:
+
+1. **Typecheck and build.** Cheap, objective, catches a whole class of broken edits.
+2. **The existing test suite.** Catches regressions.
+3. **A new failing test.** Have the agent write a test that reproduces the issue, run it, watch it fail, then fix. Without this, "all tests pass" can mean the bug has no test.
+4. **End-to-end.** For UI work, browser automation markedly improved verification in Anthropic's harness, though it could not see native alert dialogs [harness-long].
+
+Then enforce it. A prompt that says "always run the tests" is usually followed, with no guarantee. A hook runs every time [cc-bp]. In Claude Code, a Stop hook that exits with code 2 sends the agent back to work, and the harness overrides it after 8 consecutive blocks without a tool call so it cannot loop forever (as of 2026-12-11) [cc-bp].
+
+<Tradeoff title="Coding agent: tests as a hard stop gate"
+  gain={["A green build is a precondition of done, not a promise", "Catches the early-victory failure mechanically", "Works the same in a terminal and in CI"]}
+  cost={["Slow suites stretch every task", "Flaky tests trap the agent in retries", "A narrow suite lets a wrong fix through as green"]} />
+
+That last cost is real. SWE-bench Verified exists partly because some original tests were too narrow or unrelated and rejected valid fixes [swebv]. Tests are a strong grader, not a perfect one. A read-only reviewer subagent covers some of the gap, as long as you tell it to skip style; a reviewer asked to find problems always finds some [cc-bp].

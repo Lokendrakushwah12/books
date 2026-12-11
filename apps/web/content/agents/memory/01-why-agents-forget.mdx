@@ -1,0 +1,26 @@
+An agent's only working memory is its context window, and the window is temporary twice over. It is wiped when the session ends: in Claude Code, for example, each session starts with a fresh context (as of 2026-12-11) [cc-how]. And within a session it is finite, so on a long task something has to give (chapter 5).
+
+Anthropic's work on long-running agents shows what happens when nothing is done about this. Their agent tried to build a full web app across many context windows. Even with compaction, it fell short of a production-quality result [harness-long]. The failure modes were very human [harness-long]:
+
+- it tried to build everything at once, ran out of context mid-feature, and left half-done, undocumented work for the next session;
+- later sessions declared the job finished too early;
+- it marked features done without testing them end to end.
+
+Each of these is a memory failure. The next session did not know what the last one had done, what was left, or what "done" meant.
+
+### Kinds of memory
+
+It helps to borrow a rough taxonomy and map each kind to a mechanism:
+
+| Kind | Question it answers | Typical mechanism |
+|---|---|---|
+| Working | What am I doing right now? | The context window, a scratchpad or todo list |
+| Episodic | What happened before? | Session summaries, progress notes, logs |
+| Semantic | What is true about this user or project? | Instruction files, a fact store |
+| Procedural | How do I do this kind of task? | Saved skills, scripts, examples |
+
+The rest of the chapter goes from the cheapest of these to the most elaborate. Most agents need the first two sections. Few need the last.
+
+<Note>
+An agent remembers nothing between model calls except what you put back in the context. Memory is a write path and a read path that you design: what to save, where, and when to load it.
+</Note>

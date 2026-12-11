@@ -1,0 +1,22 @@
+After caching, routing and parallelism, the remaining levers make each token cheaper or remove it entirely.
+
+### Make the tokens cheaper
+
+- **Batch pricing.** Anthropic's Batch API charges 50% off input and output and stacks with caching (as of 2026-12-11) [anth-pricing]. Use it for overnight evals, backfills and anything without a waiting user.
+- **Watch the tokenizer.** Claude 4.7 and later produce about 30% more tokens for the same text (as of 2026-12-11) [anth-pricing]. A per-token price comparison across model generations can mislead. Compare cost per task.
+
+### Make the tokens fewer
+
+- **Concise tool output.** Anthropic's tool-writing guide shows a detailed response of 206 tokens against 72 for a concise mode, and recommends a `response_format` option [tools]. Paginate and filter by default. Claude Code caps tool responses at 25,000 tokens (as of Sep 2025) [tools]. Chapter 4 covers tool design.
+- **Know your fixed overheads.** Tool use adds a system prompt of 286 to 804 tokens. A browser toolset adds about 6,600 tokens and a computer toolset about 4,500 (as of 2026-12-11) [anth-pricing]. Every one of those is resent each turn.
+- **Watch what you fetch.** A 10 kB web page is about 2,500 tokens; a 500 kB PDF about 125,000 (as of 2026-12-11) [anth-pricing]. One careless fetch can fill a window.
+- **Load tools and instructions on demand.** Claude Code defers MCP tool definitions until a tool search needs them, and loads skills in full only when used (as of 2026-12-11) [cc-how].
+- **Compact.** Summarising history resets the quadratic growth from the first section, at the price of breaking the cache once (chapter 6).
+
+### Measure per task
+
+Huyen suggests tracking average steps per task, cost per task and time per action [huyen-agents]. Add cache hit rate. Those four numbers tell you which lever to pull next.
+
+<Note>
+An agent's cost is mostly the same tokens read again and again. Make that re-reading cheap (a stable, append-only prefix), make it shorter (lean tools, compaction) and run independent work at the same time. Model choice comes after, and is judged by cost per finished task, not per call.
+</Note>

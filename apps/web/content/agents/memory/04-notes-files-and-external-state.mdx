@@ -1,0 +1,25 @@
+Compaction tries to keep memory inside the window. The more robust approach is to keep it outside, in files the agent writes as it goes and reads when it starts.
+
+Anthropic calls this structured note-taking: the agent maintains persistent notes, such as a `NOTES.md`, outside the context and reads them back when needed [ctxeng]. Their illustration is Claude playing Pokémon, keeping notes on its progress toward training goals across more than a thousand game steps. It is a demonstration of the idea, not a measured result [ctxeng].
+
+### A worked design
+
+The long-running harness from the first section shows what this looks like for real work [harness-long]:
+
+- An **initializer** agent runs once. It writes a setup script, a progress file, a first git commit and a feature list.
+- A **coding** agent runs every later session. It does one feature, leaves the code in a mergeable state with a descriptive commit, and adds a progress note.
+- Each session starts the same way: check the directory, read the git log and progress file, read the feature list, run the setup script and a basic end-to-end test, and only then start new work.
+
+The feature list is the clever part. It holds over 200 features in JSON, all marked failing at first, and the agent may only flip the `passes` field. They chose JSON over Markdown because the model was less likely to wrongly rewrite it [harness-long]. That one constraint stops a later session from quietly deleting the hard features and declaring victory.
+
+### Why files and git work
+
+- They survive any number of sessions and compactions.
+- Git gives history and rollback for free, and the commit log doubles as an episodic memory.
+- People can read and correct them.
+
+Anthropic's multi-agent research system does the same at a different scale: the lead agent saves its plan to external memory so the plan survives if the context is truncated [anth-mars]. Chapter 11 picks this up as checkpointing.
+
+<Work>
+For any task that spans sessions, define the progress file's format before you write the agent's prompt. Decide what a session must write before it stops and what the next must read before it starts, and make the harness check both.
+</Work>

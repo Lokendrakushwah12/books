@@ -1,0 +1,16 @@
+A model call has no memory of earlier calls. Each time the agent loop asks for the next step, it sends the model a fresh bundle of tokens, and that bundle is the model's entire world for that step:
+
+- the system prompt and any project instructions,
+- the tool definitions,
+- the conversation so far: the user's messages, the model's own earlier replies and tool calls,
+- every tool result that has not been removed.
+
+Anthropic defines context engineering as curating and maintaining that whole set of tokens at inference time, not only the prompt you wrote [ctxeng]. The distinction matters because in an agent most of the bundle is not written by you. It is written by the loop: tool output, file contents, search results, the model's own reasoning. A prompt engineer polishes a paragraph once. A context engineer decides, on every turn, what is in the window and what is not [ctxeng].
+
+Their guiding principle is to find the smallest set of high-signal tokens that maximises the chance of the outcome you want [ctxeng]. "Smallest" is doing real work in that sentence. Adding a token is never free: it costs money, it costs latency, and as the next sections show, it can make the model worse at using the tokens that matter.
+
+An example of how this goes wrong. A coding agent is asked to fix a failing test. It runs the whole test suite, which prints 3,000 lines of passing output and one failure. It reads three large files to find the function. Twenty turns later, the window holds a few hundred useful lines and tens of thousands of irrelevant ones, and the agent starts editing the wrong file. Nothing failed. The context simply filled with noise.
+
+<Note>
+The model only knows what is in this call's context. Context engineering is deciding, every turn, what earns a place there, because every token you add competes with every other for the model's attention.
+</Note>

@@ -1,0 +1,25 @@
+A checkpoint restores state. It does not restore understanding. A fresh session starts with an empty context window and has to orient itself before doing anything, and most long-run failures happen right here: the new session misreads where things stand, redoes finished work or, worse, declares victory.
+
+Anthropic's long-running harness gave every coding session the same start routine [harness-long]:
+
+1. Check the working directory.
+2. Read the git log and the progress file.
+3. Read the feature list and pick the next failing feature.
+4. Run `init.sh` to bring up the environment.
+5. Run a basic end-to-end test **before** starting new work.
+
+Step 5 is the important one. If the last session left the app broken, you want to know before you build on top of it. The same write-up found that giving the agent browser automation for end-to-end tests markedly improved its verification, though some things, like native alert dialogs, stayed invisible to it [harness-long].
+
+Notice that the initializer and the per-feature coding agent were the same agent with different initial prompts [harness-long]. Resumability came from the files they read and wrote, not from a special architecture.
+
+A practical checklist for any long-running agent:
+
+- **One unit of work per session.** A feature, a ticket, a batch. End each with a clean, committed, verifiable state.
+- **A progress file written for a stranger.** What was done, what is next, what is broken. The next session is a stranger.
+- **A done-list the agent cannot fake.** Structured, with only a status field writable.
+- **A smoke test at the start of every session.**
+- **Run metadata in every checkpoint:** harness version, model, start time, retry counts.
+
+<Work>
+Kill your agent mid-run on purpose, in staging, at a random step, ten times. Every resume should finish the job with no duplicated side effects. If you have never tested resume, you do not have resume.
+</Work>
