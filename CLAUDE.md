@@ -31,7 +31,8 @@ Available in every section (registered in `apps/web/mdx-components.tsx`):
 ## Conventions
 
 - Use Fluid components from `apps/web/components/ui` for every control: `Button` (links too, via
-  `LinkButton` in `components/link-button.tsx`), `Tabs`, `Tooltip`, `Breadcrumb`, `Slider`. Never
+  `LinkButton` in `components/link-button.tsx`), `Tabs`, `Tooltip`, `Breadcrumb`, `Slider`, and `Card`/`CardGroup` for every card-like surface
+  (helpers in `components/cards.tsx`: `CardGrid`, `CardList`, `LinkRow`, `PagerCards`, `CalloutCard`). Never
   hand-roll a button or toggle: Fluid's carry the press effect, focus ring and size ladder.
 
 - Font is Allo with roundness 15: every `font-variation-settings` string carries `'ROND' 15`.

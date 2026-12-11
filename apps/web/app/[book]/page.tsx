@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowUpRightIcon } from "@heroicons/react/20/solid"
 import { LinkButton } from "@/components/link-button"
+import { CardList, LinkRow } from "@/components/cards"
 import { notFound } from "next/navigation"
 import { books, getBook } from "@/books"
 import { appendices, chapterLabel, partsOf, sectionHref, sectionsOf } from "@/lib/chapters"
@@ -70,19 +71,11 @@ export default async function BookHome({ params }: { params: Promise<{ book: str
                     {c.n}. {c.title}
                     <ArrowUpRightIcon className="size-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </Link>
-                  <ol className="overflow-hidden rounded-2xl border border-border">
+                  <CardList>
                     {secs.map((s) => (
-                      <li key={s.slug} className="border-b border-border last:border-0">
-                        <Link href={sectionHref(book, c, s)} className="group flex items-center gap-3 px-3 py-2.5 text-[14px] text-foreground transition-colors hover:bg-muted">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors group-hover:border-[var(--fluid-accent)] group-hover:text-[var(--fluid-accent)]">
-                            <ArrowUpRightIcon className="size-3.5" />
-                          </span>
-                          <span className="w-8 shrink-0 font-mono text-[12px] text-muted-foreground">{s.n}</span>
-                          <span className="truncate">{secs.length === 1 ? `${chapterLabel(c)}: ${c.blurb}` : s.title}</span>
-                        </Link>
-                      </li>
+                      <LinkRow key={s.slug} href={sectionHref(book, c, s)} n={s.n} title={secs.length === 1 ? c.blurb : s.title} />
                     ))}
-                  </ol>
+                  </CardList>
                 </div>
               )
             })}

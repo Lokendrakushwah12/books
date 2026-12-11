@@ -1,5 +1,7 @@
 import Link from "next/link"
 import { LinkButton } from "@/components/link-button"
+import { StatTiles } from "@/components/cards"
+import { Card, CardGroup } from "@/components/ui/card"
 import { books } from "@/books"
 import { BookCover } from "@/components/book-cover"
 import { ContinueReading } from "@/components/progress"
@@ -23,11 +25,12 @@ export default function Library() {
         <span className="h-px flex-1 bg-border" />
       </p>
 
-      <ul className="grid gap-4">
+      <CardGroup separated border="outlined" fluidHover={false} className="gap-4">
         {books.map((book) => {
           const stats = statsOf(book)
           return (
-            <li key={book.slug} className="group relative grid gap-6 rounded-3xl border border-border bg-muted/40 p-4 transition-colors hover:bg-muted/70 sm:grid-cols-[200px_minmax(0,1fr)] sm:p-5">
+            <Card key={book.slug} className="bg-muted/40">
+              <div className="group grid gap-6 p-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:p-5">
               <Link href={`/${book.slug}`} className="block w-[200px] max-sm:mx-auto" aria-hidden="true" tabIndex={-1}>
                 <BookCover book={book} size="sm" className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-1deg]" />
               </Link>
@@ -38,32 +41,28 @@ export default function Library() {
                   </p>
                 )}
                 <h2 className="mt-1 text-[26px] leading-tight tracking-[-0.015em]" style={{ fontVariationSettings: "'wght' 650, 'opsz' 28, 'ROND' 15" }}>
-                  <Link href={`/${book.slug}`} className="after:absolute after:inset-0 after:rounded-3xl">{book.title}</Link>
+                  <Link href={`/${book.slug}`} className="hover:underline underline-offset-4 decoration-1">{book.title}</Link>
                 </h2>
                 <p className="mt-2 text-[16px] leading-[1.6] text-muted-foreground">{book.blurb}</p>
 
-                <dl className="mt-5 grid grid-cols-3 gap-2 sm:max-w-[420px]">
-                  {[
-                    ["Chapters", stats.chapters],
-                    ["Sections", stats.sections],
-                    ["Parts", partsOf(book).length],
-                  ].map(([label, v]) => (
-                    <div key={label} className="rounded-xl border border-border bg-background px-3 py-2">
-                      <dt className="text-[12px] text-muted-foreground">{label}</dt>
-                      <dd className="font-mono text-[20px] text-foreground">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <div className="mt-5 sm:max-w-[420px]">
+                  <StatTiles items={[
+                    { label: "Chapters", value: stats.chapters },
+                    { label: "Sections", value: stats.sections },
+                    { label: "Parts", value: partsOf(book).length },
+                  ]} />
+                </div>
 
-                <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-5">
+                <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
                   <ContinueReading bookSlug={book.slug} />
                   <LinkButton href={`/${book.slug}#contents`} trailingIcon="arrow-right">Contents</LinkButton>
                 </div>
               </div>
-            </li>
+              </div>
+            </Card>
           )
         })}
-      </ul>
+      </CardGroup>
     </main>
   )
 }
