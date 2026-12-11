@@ -8,7 +8,7 @@ import { Popover } from "@base-ui/react/popover"
 import { Bars3Icon, MoonIcon, SunIcon, XMarkIcon } from "@heroicons/react/20/solid"
 import { Button } from "@/components/ui/button"
 import { Tooltip } from "@/components/ui/tooltip"
-import { LogoMark } from "@/components/logo"
+import { Wordmark } from "@/components/logo"
 import { getBook } from "@/books"
 import type { Book } from "@/books/types"
 import { chapterLabel, locate, sectionHref, sectionsOf } from "@/lib/chapters"
@@ -24,14 +24,10 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="relative flex h-14 items-center gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 text-[16px] text-foreground" style={{ fontWeight: 600 }}>
-          <LogoMark />
-          <span className="hidden sm:inline">Books</span>
-        </Link>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="books, the library"><Wordmark /></Link>
         {book && !here && (
           <>
-            <span className="text-muted-foreground/50">/</span>
-            <Link href={`/${book.slug}`} className="truncate text-[15px] text-muted-foreground hover:text-foreground">{book.title}</Link>
+            <Link href={`/${book.slug}`} className="-ml-1 truncate pt-0.5 text-[22px] leading-none hover:opacity-80" style={{ fontFamily: "var(--font-script)", color: book.cover.inks[1] }}>{book.short}</Link>
           </>
         )}
 

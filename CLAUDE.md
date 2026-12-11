@@ -14,8 +14,8 @@ section, contents menu, progress strip, interactive figures.
    It writes `content/<book>/<chapter>/NN-<slug>.mdx` and `books/<book>/sections.json`.
 3. **Register it**: copy `books/system-design/index.tsx` to `books/<book>/index.tsx` and fill in the
    `Book` fields (`books/types.ts` documents each one): chapters in reading order with a `part` each
-   (numbered `n` for chapters, letters for appendices), cover colours, intro, optional featured
-   figure. Then add it to the array in `books/index.ts`.
+   (numbered `n` for chapters, letters for appendices), `short` (the hand-lettered sub-brand),
+   three `highlights`, intro, optional featured figure, and the `cover` (see Brand below). Then add it to the array in `books/index.ts`.
 4. **Write the practice** (the site is a learning loop, not a reader; see `/method`). For each
 chapter add `books/<book>/practice/<chapter>.ts` (schema in `books/practice-types.ts`, example
 `books/system-design/practice/rate-limiter.ts`) and list it in `practice/index.ts`. Every section gets
@@ -42,6 +42,19 @@ export/import on the book home.
 - `<Figure predict="...">` and every `<Tradeoff>` hide their content until the reader picks a prediction
   (choices from `books/<book>/predicts.ts`), then show it graded.
 - `?now=YYYY-MM-DD` on any page overrides the clock, for testing schedules.
+
+## Brand
+
+- Wordmark: the hardback-with-ribbon mark plus "books" in Allo (`components/logo.tsx`). Each book is
+  a sub-brand: "books" + its `short` name hand-lettered in Caveat, the one accent face, used only
+  for hand lettering and margin notes.
+- Every book is the same physical object (`components/book-cover.tsx`): a clothbound hardback with
+  spine hinge, page block, paper grain and a cloth ribbon whose length shows how much of the book
+  you've mastered. What changes per book is the print: a `board` colour and two riso `inks`
+  (overprinted with multiply, a hair out of register), and a bespoke `Art` plate drawn on a 300×400
+  viewBox, once per ink layer, with its own subject-specific picture and lettering
+  (`books/<book>/cover.tsx`). Don't reuse another book's plate recoloured: the art is the identity.
+- Library cards are tinted from the book's inks; meta is a mono pill; highlights are `+` lines.
 
 ## MDX building blocks
 

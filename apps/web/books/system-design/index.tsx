@@ -3,6 +3,7 @@ import { HashRing } from "@/components/HashRing"
 import sections from "./sections.json"
 import { practice } from "./practice"
 import { scenarios } from "./practice/scenarios"
+import { SystemDesignArt } from "./cover"
 
 const chapters: Chapter[] = [
   { part: "Foundations", slug: "scale", n: "1", title: "Scale from zero to millions", blurb: "Every big system is a small one that hit a wall. The walls, in order, and the move that gets past each." },
@@ -27,12 +28,13 @@ const chapters: Chapter[] = [
 export const systemDesign: Book = {
   slug: "system-design",
   title: "Learn System Design",
-  coverTitle: ["Learn", "System", "Design"],
+  short: "system design",
   tagline: "From one server to millions of users",
   source: { title: "System Design Interview, Vol. 1", author: "Alex Xu" },
   blurb:
     "The dozen parts every large system is built from, why each exists, and what each costs you. Rewritten from first principles for day-to-day engineering, with simulators you can drag.",
-  cover: { from: "#8f3cff", to: "#5b12d6" },
+  cover: { board: "#ebe7da", inks: ["#2a4c9c", "#ff4f9a"], Art: SystemDesignArt },
+  highlights: ["Twelve building blocks, from first principles", "Every tradeoff with its numbers", "Eight systems you design before reading"],
   chapters,
   sections,
   intro: {
