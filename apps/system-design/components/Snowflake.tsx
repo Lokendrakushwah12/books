@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
+import { Hint } from "./Slider";
+import { Button } from "@/components/ui/button";
 
 const EPOCH = 1288834974657n;
 const parts = [
   { name: "sign", bits: 1, color: "var(--muted)" },
-  { name: "timestamp (ms since epoch)", bits: 41, color: "var(--accent)" },
-  { name: "datacenter", bits: 5, color: "var(--gain)" },
-  { name: "machine", bits: 5, color: "var(--work)" },
-  { name: "sequence", bits: 12, color: "var(--cost)" },
+  { name: "timestamp (ms since epoch)", bits: 41, color: "var(--fluid-accent)" },
+  { name: "datacenter", bits: 5, color: "var(--success)" },
+  { name: "machine", bits: 5, color: "var(--warning)" },
+  { name: "sequence", bits: 12, color: "var(--destructive)" },
 ];
 
 export function Snowflake() {
@@ -23,8 +25,8 @@ export function Snowflake() {
   let at = 0;
   return (
     <div>
-      <div className="row" style={{ marginBottom: 14 }}>
-        <button onClick={make}>Generate an ID</button>
+      <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 14 }}>
+        <Button variant="primary" onClick={make}>Generate an ID</Button>
         {id !== null && <code style={{ fontSize: 15 }}>{id.toString()}</code>}
       </div>
       {id !== null && (
@@ -40,7 +42,7 @@ export function Snowflake() {
           })}
         </div>
       )}
-      <p className="hint">Click fast: the timestamp barely moves, the sequence climbs. Sorting IDs sorts by time. 41 bits of ms lasts ~69 years; 12 bits allows 4,096 IDs per ms per machine.</p>
+      <Hint>Click fast: the timestamp barely moves, the sequence climbs. Sorting IDs sorts by time. 41 bits of ms lasts ~69 years; 12 bits allows 4,096 IDs per ms per machine.</Hint>
     </div>
   );
 }

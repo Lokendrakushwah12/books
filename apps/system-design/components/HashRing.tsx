@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Slider, Stat } from "./Slider";
+import { Slider, Stat, Controls, Readout, Hint } from "./Slider";
 
 const KEYS = 20_000;
 const hash = (s: string) => {
@@ -45,13 +45,13 @@ export function HashRing() {
 
   return (
     <div>
-      <div className="controls">
+      <Controls>
         <Slider label="Servers" value={servers} min={2} max={10} onChange={setServers} />
         <Slider label="Virtual nodes per server" value={vnodes} min={1} max={200} onChange={setVnodes} />
-      </div>
+      </Controls>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,220px) 1fr", gap: 20, alignItems: "center" }}>
         <svg viewBox="-110 -110 220 220" role="img" aria-label="Hash ring with server positions">
-          <circle r="90" fill="none" stroke="var(--line)" strokeWidth="8" />
+          <circle r="90" fill="none" stroke="var(--border)" strokeWidth="8" />
           {r.points.map((p, i) => {
             const t = p.at * 2 * Math.PI - Math.PI / 2;
             return <circle key={i} cx={90 * Math.cos(t)} cy={90 * Math.sin(t)} r={vnodes > 40 ? 2 : 4} fill={COLORS[p.s]} />;
@@ -59,20 +59,20 @@ export function HashRing() {
         </svg>
         <div style={{ display: "grid", gap: 4 }}>
           {r.load.map((l, s) => (
-            <div key={s} style={{ display: "grid", gridTemplateColumns: "28px 1fr", alignItems: "center", gap: 8, fontSize: 12, fontFamily: "var(--mono)" }}>
+            <div key={s} style={{ display: "grid", gridTemplateColumns: "28px 1fr", alignItems: "center", gap: 8, fontSize: 12, fontFamily: "var(--font-mono)" }}>
               <span style={{ color: COLORS[s] }}>s{s}</span>
               <div style={{ height: 10, width: `${(l / KEYS) * servers * 50}%`, background: COLORS[s], borderRadius: 3, maxWidth: "100%" }} />
             </div>
           ))}
         </div>
       </div>
-      <div className="readout" style={{ marginTop: 16 }}>
+      <div className="mt-4"><Readout>
         <Stat label="Load spread (std dev)" value={`${r.sd.toFixed(0)}%`} tone={r.sd > 25 ? "bad" : "good"} />
         <Stat label="Hottest server vs mean" value={`${r.max.toFixed(2)}×`} tone={r.max > 1.3 ? "bad" : "good"} />
         <Stat label="Keys moved adding 1 server" value={`${(r.movedRing * 100).toFixed(0)}%`} tone="good" />
         <Stat label="…with hash mod N instead" value={`${(r.movedMod * 100).toFixed(0)}%`} tone="bad" />
-      </div>
-      <p className="hint">Push virtual nodes from 1 to 200 and watch the spread collapse. Adding a server moves about 1/(N+1) of keys on a ring, nearly all of them with mod N.</p>
+      </Readout></div>
+      <Hint>Push virtual nodes from 1 to 200 and watch the spread collapse. Adding a server moves about 1/(N+1) of keys on a ring, nearly all of them with mod N.</Hint>
     </div>
   );
 }
