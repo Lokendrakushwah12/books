@@ -247,21 +247,56 @@ export default {
   drill: {
     brief: "Design a URL shortener: 100 M new links a day, about 10 reads per write, links kept 10 years, codes as short as possible from [0-9a-zA-Z].",
     steps: [
-      "Requirements and numbers: estimate write QPS, read QPS and total storage over 10 years, and say what the shape of the load implies.",
-      "API: define the endpoints for creating a short link and following one, and what each returns.",
-      "High-level components: draw the path for creating a link and for redirecting one, naming the services, cache and stores.",
-      "Deep dive: how do you generate the short code? Decide its length and compare at least two generation schemes on collisions, length and guessability.",
-      "Failures: what happens when the cache, the ID generator or a database shard fails, or a client floods the create endpoint, and how do you handle each?",
-    ],
-    rubric: [
-      "Estimates roughly 1,160 writes/s, 11,600 reads/s and about 36.5 TB over 10 years",
-      "Two endpoints: POST to shorten, GET that responds with a redirect",
-      "Chooses 301 vs 302 deliberately: 301 cuts load, 302 enables click analytics",
-      "Derives a 7-character code from 62^n >= 365 billion",
-      "Compares hash-plus-collision-check (with a Bloom filter) against base-62 of a unique ID",
-      "Returns the existing code when the same long URL is shortened again",
-      "Cache in front of the database on the redirect path, with 404 for unknown codes",
-      "Stateless web tier, read replicas, sharding by code, and rate-limiting creation",
+      {
+        q: "Numbers: assuming about 100 bytes per stored link, what are write QPS, read QPS and storage over 10 years?",
+        options: [
+          { t: "~1,160 writes/s, ~11,600 reads/s, ~36.5 TB", ok: true, why: "100 M / 86,400 s is ~1,160; times 10 for reads; 100 M x 365 x 10 x 100 B is ~36.5 TB." },
+          { t: "~11,600 writes/s, ~116,000 reads/s, ~36.5 TB", ok: false, why: "Off by 10x: 100 M a day is about 1,160 per second, not 11,600." },
+          { t: "~69,000 writes/s, ~690,000 reads/s, ~36.5 TB", ok: false, why: "That divides by the 1,440 minutes in a day, not the 86,400 seconds." },
+          { t: "~1,160 writes/s, ~11,600 reads/s, ~3.65 TB", ok: false, why: "3.65 TB is one year of links; the brief keeps them 10 years." },
+          { t: "~1,160 writes/s, ~11,600 reads/s, ~36.5 PB", ok: false, why: "Wrong unit: 365 billion x 100 bytes is 36.5 TB, a thousand times less than a PB." },
+        ],
+      },
+      {
+        q: "API: which of these belong in the design? (select all that apply)",
+        options: [
+          { t: "POST /shorten taking the long URL and returning the short URL", ok: true, why: "Creating a link is a write that hands back the new code." },
+          { t: "GET /{code} answering with an HTTP redirect to the long URL", ok: true, why: "Short links are opened by plain browsers, which follow a redirect on their own." },
+          { t: "Use a 302 redirect if the product needs to count every click", ok: true, why: "A 302 isn't cached by the browser, so every click comes back through your server." },
+          { t: "Use a 301 redirect to count clicks, since permanent redirects get logged", ok: false, why: "A 301 is cached by the browser, so repeat clicks never reach you; it cuts load, not adds data." },
+          { t: "GET /{code} returns the long URL as JSON and the client navigates", ok: false, why: "A link pasted in an email or chat is opened by a browser that won't run your client code." },
+        ],
+      },
+      {
+        q: "Redirect path: a request for short.ly/abc1234 arrives. What happens next?",
+        options: [
+          { t: "Look up the code in a cache; on a miss read the DB and fill the cache; if it's nowhere, return 404", ok: true, why: "A few hot links get most clicks, so the cache absorbs almost all reads; unknown codes are a plain 404." },
+          { t: "Read the DB every time; a primary-key lookup is cheap enough", ok: false, why: "Each lookup is cheap, but the same hot links repeat endlessly; a cache saves the DB that work." },
+          { t: "Look up the cache; on a miss return 404, since every link is cached when created", ok: false, why: "365 billion links won't fit in memory, and most are rarely clicked." },
+          { t: "Put the request on a queue and redirect when a worker picks it up", ok: false, why: "The user is waiting for the redirect; going async only adds latency." },
+          { t: "Decode the long URL straight from the code by reversing the hash", ok: false, why: "Hashes are one-way and the code is a truncated hash or an ID, so you must look it up." },
+        ],
+      },
+      {
+        q: "Short code: which statements are true? (select all that apply)",
+        options: [
+          { t: "7 characters is enough: 62^7 is ~3.5 trillion, above the ~365 billion links in 10 years", ok: true, why: "Pick the smallest n with 62^n above the total link count." },
+          { t: "6 characters is enough: 62^6 is ~56.8 billion", ok: false, why: "56.8 billion is below the ~365 billion links you'll store." },
+          { t: "Base-62 of a unique ID never collides, but codes are sequential and guessable", ok: true, why: "Unique IDs can't repeat, and the next code is easy to predict." },
+          { t: "Hashing the URL and keeping 7 characters can't collide, since MD5 is collision-resistant", ok: false, why: "Truncating to 7 characters throws away that resistance; collisions happen and must be checked." },
+          { t: "Hash-and-truncate needs a 'taken?' check on every insert; a Bloom filter makes it cheap", ok: true, why: "A Bloom filter answers 'definitely not taken' without a DB read for most inserts." },
+        ],
+      },
+      {
+        q: "Failures and abuse: which are sound choices? (select all that apply)",
+        options: [
+          { t: "Rate-limit link creation per client", ok: true, why: "Stops one client from flooding the create path and burning codes." },
+          { t: "Keep the web tier stateless so any server can be replaced behind the load balancer", ok: true, why: "No server holds state, so losing one loses nothing." },
+          { t: "Read replicas, and shard the DB by short code", ok: true, why: "Replicas spread the heavy reads; sharding by code spreads data and load evenly." },
+          { t: "If the cache goes down, return 404 until it is warm again", ok: false, why: "The DB still has every link; fall back to it rather than break working links." },
+          { t: "Shard by creation date, one shard per year", ok: false, why: "All new writes land on the current year's shard, making it a hot spot." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice

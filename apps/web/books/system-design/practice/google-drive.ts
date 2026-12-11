@@ -397,21 +397,54 @@ export default {
   drill: {
     brief: "Design Google Drive: 50 M users, 10 M DAU, 10 GB each, files up to 10 GB, ~240 upload QPS, reliable sync across devices with history and sharing.",
     steps: [
-      "Pin down requirements and estimate storage and upload QPS. What can never be allowed to happen?",
-      "Define the API for upload, download, revisions and change notifications.",
-      "Draw the components: where file bytes go, where metadata goes, how clients learn of changes.",
-      "Deep dive sync efficiency and correctness: how do you avoid re-uploading big files and keep metadata consistent?",
-      "What fails (servers, storage region, DB primary, notification servers) and how does each recover? Include concurrent edits.",
-    ],
-    rubric: [
-      "States that data loss is unacceptable; estimates ~500 PB and ~240 QPS",
-      "Files in object storage with cross-region replication",
-      "Block servers split, compress, encrypt ~4 MB blocks with hash IDs",
-      "Delta sync uploads only changed blocks; hash-based dedupe",
-      "Relational ACID metadata DB with cache invalidated on every write",
-      "Upload completion confirmed by storage callback, not the client",
-      "Long polling notifications plus an offline backup queue",
-      "Conflicts surfaced to the user; plans for reconnect storms",
+      {
+        q: "Each of the 50 M signed-up users gets 10 GB free. How much storage is allocated?",
+        options: [
+          { t: "About 500 PB", ok: true, why: "50 M × 10 GB = 500 PB, so storage must scale out and losing any of it is unacceptable." },
+          { t: "About 100 PB", ok: false, why: "Uses the 10 M daily users, but every signed-up user's quota is allocated." },
+          { t: "About 50 PB", ok: false, why: "Off by 10x." },
+          { t: "About 500 TB", ok: false, why: "Off by 1,000x: mixes up TB and PB." },
+        ],
+      },
+      {
+        q: "Which API behaviours are right for upload and sync? (select all that apply)",
+        options: [
+          { t: "Clients hold a long poll open to hear about changes made on other devices", ok: true, why: "Updates are mostly one-way and infrequent, so long polling is enough." },
+          { t: "Mark an upload done only when storage confirms it with a callback", ok: true, why: "A client can crash or lie; the store is the one that knows the bytes arrived." },
+          { t: "Send metadata (status 'pending') and the file content as two requests in parallel", ok: true, why: "Other devices learn a file is coming while the bytes are still uploading." },
+          { t: "Use a WebSocket per client because sync must be real-time", ok: false, why: "Two-way streams buy little when the server only occasionally pushes a change notice." },
+          { t: "Mark the file uploaded as soon as the client reports it finished", ok: false, why: "If the upload broke midway, other devices would sync a file that isn't there." },
+        ],
+      },
+      {
+        q: "Which component choices are sound? (select all that apply)",
+        options: [
+          { t: "Split files into ~4 MB blocks, compress and encrypt each, and store them in object storage replicated across regions", ok: true, why: "Blocks make resume and partial sync possible; replication keeps files safe from a region loss." },
+          { t: "Keep metadata in a relational ACID database and invalidate its cache on every write", ok: true, why: "Two devices must never see different versions of the same file." },
+          { t: "Hold change notices for offline clients in a queue until they reconnect", ok: true, why: "A laptop that was closed still needs every change it missed." },
+          { t: "Store files on the web servers' local disks, sharded by user", ok: false, why: "One disk failure loses users' files." },
+          { t: "Keep metadata in an eventually consistent store with a long-lived cache", ok: false, why: "Devices could see stale versions and overwrite newer edits." },
+        ],
+      },
+      {
+        q: "A user edits one line in a 1 GB file. Roughly how much should the client upload?",
+        options: [
+          { t: "About 4 MB: the one block that changed", ok: true, why: "Delta sync compares block hashes and sends only blocks whose hash changed." },
+          { t: "The whole 1 GB file", ok: false, why: "Wastes bandwidth and time; most of the file is identical." },
+          { t: "A few bytes: just the edited line", ok: false, why: "Storage and sync work in fixed-size blocks; the smallest unit you can replace is one block." },
+          { t: "About 400 MB", ok: false, why: "No reason a one-line edit touches 40% of the file." },
+        ],
+      },
+      {
+        q: "Which failure and conflict handling is right? (select all that apply)",
+        options: [
+          { t: "If the metadata DB primary fails, promote a replica", ok: true, why: "Replicas already hold the data; promotion restores writes quickly." },
+          { t: "If a storage region goes down, read the blocks from another region", ok: true, why: "Cross-region replication means another copy is already there." },
+          { t: "If a notification server dies, clients reconnect to another, and you plan for the reconnect storm", ok: true, why: "Many long-poll clients rejoin at once, so reconnects are slow unless planned for." },
+          { t: "On concurrent edits, the last write silently replaces the other", ok: false, why: "That loses someone's work; the first version processed wins and the other is shown as a conflict." },
+          { t: "If a block server crashes, the user must restart the upload from scratch", ok: false, why: "Other block servers pick up its pending jobs." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice

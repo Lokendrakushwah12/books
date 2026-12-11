@@ -24,8 +24,11 @@ after reading) and 1–3 `recall` cards: why/how/when questions with a
 model answer, key points and 4–6 auto-graded `options` (one right = pick one; several = select all,
 ending the question with " (select all that apply)"). Wrong options are plausible misconceptions, each
 with a `why`. No definition questions. Card `id`s are permanent: review
-history is keyed to them, so never rename or reuse one. Design chapters also get a `drill`. Add
-cross-chapter "which one fits?" items to `practice/scenarios.ts`.
+history is keyed to them, so never rename or reuse one. Design chapters also get a `drill`: a brief
+plus 5 design decisions asked as choices before the chapter and graded after its last section. Add
+cross-chapter "which one fits?" items to `practice/scenarios.ts`. Every `<Figure predict>` and
+`<Tradeoff>` needs choices in `books/<book>/predicts.ts` (keyed `fig:<n>` / `tradeoff:<title>`),
+and the book listed in `books/predicts.ts`. Nothing is typed anywhere: every question is a choice.
 5. `node --experimental-strip-types scripts/check.ts` (scheduler + practice coverage), `pnpm build`,
 and check `/`, `/<book>`, a section's full attempt → read → recall loop, and `/<book>/review?now=<a date
 a few days ahead>` in the browser.
@@ -36,7 +39,8 @@ a few days ahead>` in the browser.
 - Cards are scheduled by `lib/srs.ts` (successive relearning on a 1/3/7/16/35/90/180-day ladder); misses
 repeat inside the session until recalled. Progress lives in `localStorage` (`lib/learn-store.ts`), with
 export/import on the book home.
-- `<Figure predict="...">` and every `<Tradeoff>` hide their content until the reader commits a prediction.
+- `<Figure predict="...">` and every `<Tradeoff>` hide their content until the reader picks a prediction
+  (choices from `books/<book>/predicts.ts`), then show it graded.
 - `?now=YYYY-MM-DD` on any page overrides the clock, for testing schedules.
 
 ## MDX building blocks

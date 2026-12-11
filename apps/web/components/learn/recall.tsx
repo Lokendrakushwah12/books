@@ -97,6 +97,17 @@ export function RecallCard({ item, onGraded, retry }: {
 
 export const isMulti = (options: Option[]) => options.filter((o) => o.ok).length > 1
 
+/** Picks are stored as the chosen options' texts, one per line; anything else (older typed answers) doesn't parse. */
+export function parsePicks(saved: string | undefined, options: Option[]): Set<number> | null {
+  if (!saved) return null
+  const idx = saved.split("\n").map((l) => options.findIndex((o) => o.t === l))
+  return idx.every((i) => i >= 0) ? new Set(idx) : null
+}
+
+export const savePicks = (picked: Set<number>, options: Option[]) => [...picked].sort().map((i) => options[i].t).join("\n")
+
+export const stripMulti = (q: string) => q.replace(/\s*\(select all that apply\)\s*$/i, "")
+
 export function togglePick(p: Set<number>, i: number, multi: boolean) {
   if (!multi) return new Set([i])
   const n = new Set(p); if (n.has(i)) n.delete(i); else n.add(i); return n
@@ -104,11 +115,11 @@ export function togglePick(p: Set<number>, i: number, multi: boolean) {
 
 export function ChoicePicker({ options, picked, onToggle }: { options: Option[]; picked: Set<number>; onToggle: (i: number) => void }) {
   return isMulti(options) ? (
-    <CheckboxGroup checkedIndices={picked}>
+    <CheckboxGroup checkedIndices={picked} className="w-full">
       {options.map((o, i) => <CheckboxItem key={o.t} index={i} label={o.t} checked={picked.has(i)} onToggle={() => onToggle(i)} />)}
     </CheckboxGroup>
   ) : (
-    <RadioGroup selectedIndex={[...picked][0] ?? -1}>
+    <RadioGroup selectedIndex={[...picked][0] ?? -1} className="w-full">
       {options.map((o, i) => <RadioItem key={o.t} index={i} label={o.t} selected={picked.has(i)} onSelect={() => onToggle(i)} />)}
     </RadioGroup>
   )

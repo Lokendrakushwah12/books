@@ -2,11 +2,9 @@
 
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { CheckboxGroup, CheckboxItem } from "@/components/ui/checkbox-group"
 import { Card, CardContent, CardEyebrow, CardGroup, CardHeader } from "@/components/ui/card"
 import { LinkButton } from "@/components/link-button"
-import { ChoicePicker, ChoiceResults, RecallSession, isMulti, shuffled, togglePick, type SessionResult } from "@/components/learn/recall"
+import { ChoicePicker, ChoiceResults, RecallSession, isMulti, parsePicks, savePicks, shuffled, stripMulti, togglePick, type SessionResult } from "@/components/learn/recall"
 import type { DesignDrill, Option, SectionPractice } from "@/books/practice-types"
 import { learn, useLearn } from "@/lib/learn-store"
 import { heroIcons } from "@/lib/icons-hero"
@@ -39,13 +37,13 @@ function Loop({ book, chapter, sectionKey, practice, drill, next, children, init
   const startDrill = drill?.at === "start" ? drill.spec : undefined
   const attempt = state.attempts[sectionKey]
   const options = useMemo(() => shuffled(practice.attemptOptions, sectionKey), [practice, sectionKey])
-  const guess = parseGuess(attempt, options)
+  const guess = parsePicks(attempt, options)
 
   return (
     <>
       {phase === "attempt" && (
         startDrill
-          ? <DrillGate spec={startDrill} onSubmit={(t) => { learn.setDrill(book, chapter, t); learn.setAttempt(book, sectionKey, t); setPhase("read") }} />
+          ? <DrillGate spec={startDrill} seed={chapter} onSubmit={(t) => { learn.setDrill(book, chapter, t); learn.setAttempt(book, sectionKey, t); setPhase("read") }} />
           : <AttemptGate q={practice.attempt} options={options} onSubmit={(t) => { learn.setAttempt(book, sectionKey, t); setPhase("read") }} />
       )}
 
@@ -70,7 +68,7 @@ function Loop({ book, chapter, sectionKey, practice, drill, next, children, init
         >
           {guess && (
             <div className="grid gap-2">
-              <p className="text-[14px] text-foreground">First, how your guess held up: {practice.attempt.replace(/\s*\(select all that apply\)\s*$/i, "")}</p>
+              <p className="text-[14px] text-foreground">First, how your guess held up: {stripMulti(practice.attempt)}</p>
               <ChoiceResults options={options} picked={guess} />
             </div>
           )}
@@ -92,7 +90,7 @@ function Loop({ book, chapter, sectionKey, practice, drill, next, children, init
 
       {phase === "done" && (
         <Summary results={results} cards={practice.recall.length} next={next} onRetest={() => { setPhase("recall"); window.scrollTo({ top: 0 }) }}>
-          {drill?.at === "end" && <DrillReview spec={drill.spec} draft={state.drills[chapter]} />}
+          {drill?.at === "end" && <DrillReview spec={drill.spec} seed={chapter} draft={state.drills[chapter]} />}
         </Summary>
       )}
     </>
@@ -114,27 +112,19 @@ function Gate({ eyebrow, title, body, children }: { eyebrow: string; title: stri
   )
 }
 
-/** The stored guess is the picked options' texts, one per line; older typed attempts don't parse. */
-function parseGuess(attempt: string | undefined, options: Option[]): Set<number> | null {
-  if (!attempt) return null
-  const lines = attempt.split("\n")
-  const idx = lines.map((l) => options.findIndex((o) => o.t === l))
-  return idx.every((i) => i >= 0) ? new Set(idx) : null
-}
-
 function AttemptGate({ q, options, onSubmit }: { q: string; options: Option[]; onSubmit: (t: string) => void }) {
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const multi = isMulti(options)
   return (
     <Gate
       eyebrow="Before you read"
-      title={q.replace(/\s*\(select all that apply\)\s*$/i, "")}
+      title={stripMulti(q)}
       body="Make a real guess first. A wrong guess now makes the right answer stick better once you read it. You'll see how it held up at the end."
     >
       <p className="font-mono text-[12px] text-muted-foreground">{multi ? "Select all that apply" : "Pick one"}</p>
       <ChoicePicker options={options} picked={picked} onToggle={(i) => setPicked((p) => togglePick(p, i, multi))} />
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" disabled={!picked.size} onClick={() => onSubmit([...picked].sort().map((i) => options[i].t).join("\n"))} trailingIcon={heroIcons["arrow-right"]}>
+        <Button variant="primary" disabled={!picked.size} onClick={() => onSubmit(savePicks(picked, options))} trailingIcon={heroIcons["arrow-right"]}>
           Lock in my guess and read
         </Button>
         <Button variant="ghost" onClick={() => onSubmit("")}>I have no idea yet</Button>
@@ -143,40 +133,51 @@ function AttemptGate({ q, options, onSubmit }: { q: string; options: Option[]; o
   )
 }
 
-function DrillGate({ spec, onSubmit }: { spec: DesignDrill; onSubmit: (t: string) => void }) {
-  const [answers, setAnswers] = useState(spec.steps.map(() => ""))
-  const filled = answers.filter((a) => a.trim().length >= 10).length
+function useDrillOptions(spec: DesignDrill, seed: string) {
+  return useMemo(() => spec.steps.map((st, i) => shuffled(st.options, `${seed}:drill:${i}`)), [spec, seed])
+}
+
+function DrillGate({ spec, seed, onSubmit }: { spec: DesignDrill; seed: string; onSubmit: (t: string) => void }) {
+  const opts = useDrillOptions(spec, seed)
+  const [picks, setPicks] = useState<Set<number>[]>(() => spec.steps.map(() => new Set()))
+  const answered = picks.filter((p) => p.size).length
   return (
-    <Gate eyebrow="Design it yourself first" title={spec.brief} body="Before reading how anyone else does it, design it. 10 to 15 minutes. You'll check your design against a rubric when you finish the chapter.">
-      {spec.steps.map((s, i) => (
-        <label key={s} className="grid gap-1.5">
-          <span className="text-[14px] text-foreground">{i + 1}. {s}</span>
-          <Textarea value={answers[i]} onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))} className="text-[15px]" />
-        </label>
-      ))}
+    <Gate eyebrow="Design it yourself first" title={spec.brief} body="Before reading how anyone else does it, make the calls. Your design gets graded when you finish the chapter.">
+      {spec.steps.map((st, i) => {
+        const multi = isMulti(opts[i])
+        return (
+          <div key={st.q} className="grid gap-1.5">
+            <span className="text-[14px] text-foreground">{i + 1}. {stripMulti(st.q)} <span className="font-mono text-[12px] text-muted-foreground">{multi ? "· select all that apply" : "· pick one"}</span></span>
+            <ChoicePicker options={opts[i]} picked={picks[i]} onToggle={(k) => setPicks((ps) => ps.map((p, j) => (j === i ? togglePick(p, k, multi) : p)))} />
+          </div>
+        )
+      })}
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" disabled={filled < Math.ceil(spec.steps.length / 2)} onClick={() => onSubmit(spec.steps.map((s, i) => `${i + 1}. ${s}\n${answers[i].trim()}`).join("\n\n"))} trailingIcon={heroIcons["arrow-right"]}>
+        <Button variant="primary" disabled={answered < spec.steps.length} onClick={() => onSubmit(JSON.stringify(picks.map((p, i) => savePicks(p, opts[i]))))} trailingIcon={heroIcons["arrow-right"]}>
           Commit design and read
         </Button>
-        <span className="ml-auto font-mono text-[12px] text-muted-foreground">{filled} / {spec.steps.length} answered</span>
+        <span className="ml-auto font-mono text-[12px] tabular-nums text-muted-foreground">{answered} / {spec.steps.length} answered</span>
       </div>
     </Gate>
   )
 }
 
-function DrillReview({ spec, draft }: { spec: DesignDrill; draft?: string }) {
-  const [ticked, setTicked] = useState<Set<number>>(new Set())
+function DrillReview({ spec, seed, draft }: { spec: DesignDrill; seed: string; draft?: string }) {
+  const opts = useDrillOptions(spec, seed)
+  let saved: string[] | null = null
+  try { const v = JSON.parse(draft ?? ""); if (Array.isArray(v)) saved = v } catch { /* older typed drafts */ }
+  const picks = saved ? opts.map((o, i) => parsePicks(saved![i], o)) : null
   return (
     <div className="grid gap-3">
-      <p className="text-[15px] text-foreground" style={{ fontVariationSettings: "'wght' 600, 'opsz' 16, 'ROND' 15" }}>Back to the design you wrote before the chapter</p>
-      {draft ? <pre className="max-h-[320px] overflow-auto whitespace-pre-wrap rounded-xl bg-muted/60 p-3.5 font-sans text-[14px] leading-[1.6]">{draft}</pre> : <p className="text-[14px] text-muted-foreground">No design saved for this chapter.</p>}
-      <p className="text-[13px] text-muted-foreground">Which of these did your design handle? Each unticked one is the thing to remember from this chapter.</p>
-      <CheckboxGroup checkedIndices={ticked}>
-        {spec.rubric.map((r, i) => (
-          <CheckboxItem key={r} index={i} label={r} checked={ticked.has(i)} onToggle={() => setTicked((t) => { const n = new Set(t); if (n.has(i)) n.delete(i); else n.add(i); return n })} />
-        ))}
-      </CheckboxGroup>
-      <p className="font-mono text-[12px] text-muted-foreground">{ticked.size} / {spec.rubric.length} covered</p>
+      <p className="text-[15px] text-foreground" style={{ fontVariationSettings: "'wght' 600, 'opsz' 16, 'ROND' 15" }}>Back to the design you committed before the chapter</p>
+      {!draft && <p className="text-[14px] text-muted-foreground">No design saved for this chapter.</p>}
+      {draft && !picks && <pre className="max-h-[320px] overflow-auto whitespace-pre-wrap rounded-xl bg-muted/60 p-3.5 font-sans text-[14px] leading-[1.6]">{draft}</pre>}
+      {picks && spec.steps.map((st, i) => (
+        <div key={st.q} className="grid gap-1.5">
+          <p className="text-[14px] text-foreground">{i + 1}. {stripMulti(st.q)}</p>
+          <ChoiceResults options={opts[i]} picked={picks[i] ?? new Set()} />
+        </div>
+      ))}
     </div>
   )
 }

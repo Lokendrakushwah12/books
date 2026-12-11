@@ -33,11 +33,12 @@ export type SectionPractice = {
 /** A "design it before you read it" exercise for a whole chapter. */
 export type DesignDrill = {
   brief: string
-  /** Prompts that structure the learner's own design. */
-  steps: string[]
-  /** What a strong design covers; ticked after comparing. */
-  rubric: string[]
+  /** Design decisions asked as choices before the chapter; graded after its last section. */
+  steps: Choice[]
 }
+
+/** A question asked as choices. Ends in " (select all that apply)" when several options are right. */
+export type Choice = { q: string; options: Option[] }
 
 export type ChapterPractice = {
   sections: Record<string, SectionPractice>

@@ -289,21 +289,54 @@ export default {
   drill: {
     brief: "Design YouTube: 5 M DAU watching 5 videos a day, 10% upload a 300 MB video daily (max 1 GB), multiple resolutions, global viewers, cost under control.",
     steps: [
-      "Pin down requirements and estimate daily storage and CDN cost. Which number worries you most?",
-      "Define the API: how does a client start an upload, report metadata, and get a playable stream?",
-      "Draw the high-level components for upload and for playback, and say which you would rent.",
-      "Deep dive the transcoding pipeline: how do you make it fast, parallel and configurable per creator?",
-      "What fails (transcode steps, bad files, servers, replicas) and how does the system recover? Where can you cut CDN cost?",
-    ],
-    rubric: [
-      "Estimates ~150 TB/day storage and a CDN bill around $150 K/day",
-      "Uses pre-signed URLs so bytes skip the API servers",
-      "Rents blob storage and a CDN; playback served from the edge",
-      "Streams chunks with HLS/DASH and adaptive bitrate",
-      "Transcoding as a DAG over GOP chunks with queues and workers",
-      "Parallel resumable chunked uploads and queues between stages",
-      "Popularity-tiered serving and on-demand encoding for the long tail",
-      "Separates recoverable (retry) from non-recoverable (fail fast) errors",
+      {
+        q: "Which estimates are right if CDN traffic costs $0.02/GB? (select all that apply)",
+        options: [
+          { t: "About 150 TB of new uploads per day", ok: true, why: "5 M × 10% × 300 MB = 150 TB, before any extra resolutions." },
+          { t: "A CDN bill of about $150,000 per day", ok: true, why: "5 M × 5 videos × 0.3 GB × $0.02 = $150K; this is the number to fight." },
+          { t: "About 15 TB of new uploads per day", ok: false, why: "Off by 10x; applies the 10% twice." },
+          { t: "A CDN bill of about $1.5 M per day", ok: false, why: "Off by 10x; check the GB-per-view figure." },
+          { t: "Storage, not streaming, will be the biggest cost", ok: false, why: "Every view is paid bandwidth, and views outnumber uploads 50 to 1." },
+        ],
+      },
+      {
+        q: "How should the client upload a video of up to 1 GB?",
+        options: [
+          { t: "Ask the API for a short-lived pre-signed URL and upload straight to blob storage", ok: true, why: "The bytes never pass through your servers, and the URL limits who can upload what, and for how long." },
+          { t: "POST the file to the API servers, which forward it to storage", ok: false, why: "Huge uploads tie up app servers and double the bandwidth for nothing." },
+          { t: "Send the video base64-encoded inside a JSON request", ok: false, why: "Base64 inflates size by about a third and the whole body sits in memory." },
+          { t: "Upload directly to a transcoding server", ok: false, why: "Couples upload to transcode capacity and loses the original if that server dies." },
+        ],
+      },
+      {
+        q: "Which choices fit the upload and playback design? (select all that apply)",
+        options: [
+          { t: "Rent blob storage and a CDN instead of building them", ok: true, why: "At this size, building either is a huge project that doesn't differentiate the product." },
+          { t: "Serve playback from the nearest CDN edge", ok: true, why: "Global viewers get low latency and your servers never touch video bytes." },
+          { t: "Stream small chunks with HLS or DASH, switching bitrate as bandwidth changes", ok: true, why: "Playback starts fast and adapts mid-stream instead of buffering." },
+          { t: "Have API servers serve the full video file for download", ok: false, why: "Puts the heaviest traffic on the wrong tier and makes viewers wait for the whole file." },
+          { t: "Store one high-resolution file and let devices downscale it", ok: false, why: "Slow connections and old devices can't handle it; you need several encodings." },
+        ],
+      },
+      {
+        q: "How do you make transcoding fast, parallel and configurable per creator?",
+        options: [
+          { t: "Split the video into GOP chunks and run a configurable DAG of tasks on workers fed by queues", ok: true, why: "Chunks encode in parallel, and each creator's config just changes the graph (watermark, thumbnails, resolutions)." },
+          { t: "Run one ffmpeg job per video on the largest machine available", ok: false, why: "One box per video doesn't parallelise, and a crash restarts the whole job." },
+          { t: "Use one fixed pipeline of steps, the same for every video", ok: false, why: "Creators need different processing, and a fixed chain can't run independent steps at once." },
+          { t: "Transcode on the viewer's device at playback time", ok: false, why: "Phones can't do it in real time, and the work would be repeated for every view." },
+        ],
+      },
+      {
+        q: "Which ways of handling failures and cost hold up? (select all that apply)",
+        options: [
+          { t: "Retry a failed transcode step a few times, then return an error", ok: true, why: "Transient failures are common; bounded retries recover them without looping forever." },
+          { t: "Stop at once on a malformed video and tell the uploader", ok: true, why: "No retry can fix a broken file." },
+          { t: "Serve popular videos from the CDN and the long tail from your own storage, encoding rare ones on demand", ok: true, why: "Most views hit a few videos, so you only pay CDN rates where it matters." },
+          { t: "Retry a malformed upload until transcoding succeeds", ok: false, why: "It never will; you burn workers on a file that can't be decoded." },
+          { t: "Push every video to every CDN region right after upload", ok: false, why: "Most videos get few views, often in one region; this pays for traffic nobody uses." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice

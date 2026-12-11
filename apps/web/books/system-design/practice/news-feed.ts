@@ -269,21 +269,54 @@ export default {
   drill: {
     brief: "Design a news feed: users publish posts with media and read a reverse-chronological feed of friends' posts, 10 M DAU, up to 5,000 friends each.",
     steps: [
-      "Pin down the requirements and numbers: users, friends per user, read versus write volume, media.",
-      "Define the API for publishing a post and reading the feed.",
-      "Draw the high-level components for both the publish flow and the read flow.",
-      "Deep dive: when do you combine posts with the follow graph, and how do you handle a user with 10 M followers?",
-      "What fails or gets hot (a celebrity post, a cache miss on old posts, a slow fan-out queue) and how do you handle it?",
-    ],
-    rubric: [
-      "Separate publish and read flows",
-      "Fan-out on write versus fan-out on read, with the tradeoffs stated",
-      "Hybrid: push for normal users, pull and merge for celebrities",
-      "Fan-out via graph DB, settings filtering, a message queue and workers",
-      "Feed cache holds post IDs only, latest N per user, DB fallback for old entries",
-      "Read path hydrates IDs from post and user caches; media from a CDN",
-      "Caches split by access pattern (feed, content, graph, action, counters)",
-      "Stateless web tier, queues to decouple, monitoring of feed latency",
+      {
+        q: "Requirements and numbers: which follow from the brief? (select all that apply)",
+        options: [
+          { t: "One post by a user with 5,000 friends can mean up to 5,000 feed updates", ok: true, why: "Each friend's feed needs the new post." },
+          { t: "Feeds are read far more often than posts are written, so reads must be fast", ok: true, why: "People scroll many times for each post they make." },
+          { t: "Images and video should be served from a CDN, not the app servers", ok: true, why: "Media is large and static; a CDN serves it close to users." },
+          { t: "With 10 M DAU, every post must update 10 M feeds", ok: false, why: "Only the poster's friends see it, at most 5,000 for a normal user." },
+          { t: "Build each feed with one query when it's opened; it's only friends' posts", ok: false, why: "That's a merge across up to 5,000 friends on every open, too slow for a read-heavy app." },
+        ],
+      },
+      {
+        q: "API: which pair of endpoints fits?",
+        options: [
+          { t: "POST /v1/me/feed with the content and an auth token; GET /v1/me/feed with an auth token", ok: true, why: "The token says who you are, so the server knows whose feed to write or read." },
+          { t: "POST /v1/me/feed with the content; GET /v1/users/{id}/feed with no token", ok: false, why: "Anyone could read anyone's feed." },
+          { t: "POST /v1/feed with the content and the list of friends to deliver it to", ok: false, why: "The server owns the friend graph and privacy rules; the client shouldn't decide delivery." },
+          { t: "One POST that publishes and returns the refreshed feed", ok: false, why: "Publishing and reading have very different load; keep them separate to scale each." },
+        ],
+      },
+      {
+        q: "Components for the two flows: which belong? (select all that apply)",
+        options: [
+          { t: "Publish: save the post to DB and cache, then hand the fan-out to a queue and workers", ok: true, why: "The poster gets a quick reply; delivery to friends happens in the background." },
+          { t: "Fan-out: read friend IDs from the graph store and drop muted or blocked friends before queueing", ok: true, why: "Settings and privacy filters must run before anything lands in a feed." },
+          { t: "Read: get post IDs for my feed from a feed cache, then fill in posts and authors from their caches", ok: true, why: "Hydrating IDs at read time keeps feeds small and always shows the current post." },
+          { t: "The feed cache stores a full copy of each post in every friend's feed", ok: false, why: "Copies a post up to 5,000 times, and an edit must be fixed in every copy." },
+          { t: "Publish returns only after every friend's feed is updated", ok: false, why: "A 5,000-write loop on the request path makes posting slow and fragile." },
+        ],
+      },
+      {
+        q: "A user with 10 M followers posts. How do you get it into feeds?",
+        options: [
+          { t: "Push to followers' feeds for normal users; for celebrities skip the fan-out and merge their recent posts in at read time", ok: true, why: "Push keeps most reads instant; pull avoids 10 M writes per celebrity post." },
+          { t: "Push to all 10 M feeds; the workers will catch up", ok: false, why: "10 M writes per post, mostly to inactive users, and hot keys on every celebrity post." },
+          { t: "Pull for everyone: build every feed at read time", ok: false, why: "Fixes celebrities but makes every feed load many queries, for everyone." },
+          { t: "Push only to followers who were active in the last few minutes", ok: false, why: "Everyone else never sees the post, unless you also pull, which is the hybrid anyway." },
+        ],
+      },
+      {
+        q: "Hot spots and misses: which handle them? (select all that apply)",
+        options: [
+          { t: "The feed cache keeps only the latest N post IDs per user; older ones load from the DB on a miss", ok: true, why: "Most people only scroll recent posts, so memory goes where reads are." },
+          { t: "Keep hot posts in their own cache and counters in a separate cache", ok: true, why: "Caches split by access pattern can use different eviction and invalidation." },
+          { t: "Monitor fan-out queue depth and feed latency, and add workers when the queue grows", ok: true, why: "A growing queue means friends see posts late." },
+          { t: "Cache every user's entire feed history forever so misses never happen", ok: false, why: "Huge memory spent on posts almost nobody scrolls back to." },
+          { t: "Update the like count in the post's DB row on every like", ok: false, why: "A viral post turns that one row into a write hot spot." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice

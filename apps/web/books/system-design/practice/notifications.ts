@@ -257,21 +257,55 @@ export default {
   drill: {
     brief: "Design a notification system: push, SMS and email, about 10 M push, 1 M SMS and 5 M email a day, triggered by services and schedules, users can opt out.",
     steps: [
-      "Pin down the requirements and numbers: channels, latency tolerance, daily volume and peak rate per channel.",
-      "Define the API that internal services call to send a notification, including auth and what the caller passes.",
-      "Draw the high-level components from calling service to vendor, including where contact info and settings come from.",
-      "Deep dive: how do you guarantee no notification is lost and keep duplicates to a minimum when vendors and workers fail?",
-      "What fails (a vendor outage, a worker crash, a traffic spike) and how does your design keep the other channels healthy?",
-    ],
-    rubric: [
-      "Contact info stored at signup, with a device table supporting many devices per user",
-      "Authenticated, rate-limited notification API in front",
-      "Notification servers check settings, read cached contact info and render templates",
-      "A separate queue and worker pool per channel to isolate vendor outages",
-      "Notifications persisted to a log before sending, with retries from it",
-      "Event IDs and dedupe for at-least-once delivery with an idempotent consumer",
-      "Per-user opt-out and per-user rate limiting checked before every send",
-      "Retry with backoff, alerts on persistent failure, monitoring of queue depth",
+      {
+        q: "Numbers: what's the average send rate, and how fast must a notification go out?",
+        options: [
+          { t: "~185/s in total (push ~116, email ~58, SMS ~12); peaks run several times higher; a short delay is fine", ok: true, why: "16 M a day / 86,400 s is ~185; notifications are soft real-time." },
+          { t: "~1,850/s in total; a short delay is fine", ok: false, why: "Off by 10x: 16 M a day is about 185 a second." },
+          { t: "~11,000/s in total; a short delay is fine", ok: false, why: "That divides by the 1,440 minutes in a day, not seconds." },
+          { t: "~185/s in total, each delivered within milliseconds", ok: false, why: "Vendors like APNs and SMS gateways add their own delay; soft real-time is the realistic target." },
+          { t: "~19/s in total; a short delay is fine", ok: false, why: "Off by 10x low: 16 M / 86,400 is ~185." },
+        ],
+      },
+      {
+        q: "The send API for internal services: which belong in it? (select all that apply)",
+        options: [
+          { t: "Callers authenticate, e.g. with an app key and secret", ok: true, why: "Otherwise anything on the network can message your users." },
+          { t: "The API is rate-limited per caller", ok: true, why: "A buggy service in a loop must not spam users or swamp the queues." },
+          { t: "The caller passes the user ID, a template ID and its parameters", ok: true, why: "The system owns contact info and templates; the caller says who and what." },
+          { t: "The caller passes the user's phone number and device tokens", ok: false, why: "Contact info lives in one place, stored at signup; callers copying it leads to stale tokens and missed opt-outs." },
+          { t: "No auth, since only internal services can reach it", ok: false, why: "Internal networks get compromised and misconfigured; an unauthenticated send API is a spam cannon." },
+        ],
+      },
+      {
+        q: "Components: how should a request get from the calling service to the vendor?",
+        options: [
+          { t: "Notification servers check opt-outs, read cached contact info (a device table, many devices per user) and render the template, then enqueue on a queue per channel; per-channel workers call the vendor", ok: true, why: "Lookups happen once in a scalable tier, and each channel's vendor calls are isolated." },
+          { t: "One notification server does the lookups, rendering and every vendor call", ok: false, why: "A single point of failure, and one slow vendor call blocks everything else." },
+          { t: "Each calling service calls APNs, FCM, Twilio or the mail provider itself", ok: false, why: "Opt-outs, templates and retries get reimplemented, and drift, in every service." },
+          { t: "Notification servers put every message on one shared queue served by one worker pool", ok: false, why: "When the SMS vendor stalls, push and email wait behind it." },
+        ],
+      },
+      {
+        q: "No loss, few duplicates: which are part of the answer? (select all that apply)",
+        options: [
+          { t: "Write each notification to a durable log before sending, and retry from it", ok: true, why: "A crash after the write can always be recovered." },
+          { t: "Give each event an ID and drop any ID already sent", ok: true, why: "Delivery is at-least-once; an idempotent consumer turns repeats into no-ops." },
+          { t: "Retry failed sends with backoff, and alert when one keeps failing", ok: true, why: "Backoff spares a struggling vendor; alerts catch what retries can't fix." },
+          { t: "Rely on the vendor's exactly-once delivery", ok: false, why: "Networks and vendors can still duplicate; exactly-once isn't something you can buy." },
+          { t: "Remove the message from the queue before calling the vendor, so a crash can't send it twice", ok: false, why: "Then a crash mid-send loses it, which is worse than a duplicate." },
+        ],
+      },
+      {
+        q: "The SMS vendor is down for an hour. What should happen?",
+        options: [
+          { t: "SMS messages build up in the SMS queue and retry with backoff; push and email keep flowing; queue-depth alerts fire", ok: true, why: "Per-channel queues contain the outage, and the backlog drains when the vendor returns." },
+          { t: "Drop SMS messages during the outage to protect the system", ok: false, why: "That loses notifications; the queue exists to absorb exactly this." },
+          { t: "Retry each failed SMS immediately in a tight loop", ok: false, why: "Hammers a vendor that's already down and burns workers for nothing." },
+          { t: "Pause every channel until SMS recovers, so messages stay in order", ok: false, why: "Turns one vendor's outage into a full outage." },
+          { t: "Send those messages by email instead, without checking the user's settings", ok: false, why: "Ignores opt-outs; settings are checked before every send." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice

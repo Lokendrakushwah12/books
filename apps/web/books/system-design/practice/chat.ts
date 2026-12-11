@@ -268,21 +268,54 @@ export default {
   drill: {
     brief: "Design a chat app: one-on-one and groups up to 100, multi-device sync, online presence, offline push, history kept forever, 50 M DAU.",
     steps: [
-      "Pin down the requirements and numbers: users, group size, devices, message size, retention, connection count.",
-      "Define the API: how clients log in, find their chat server, send messages and receive them.",
-      "Draw the high-level components: which are stateless, which are stateful, and where messages are stored.",
-      "Deep dive: how does a message get from sender to every one of the receiver's devices in order, including devices that were offline?",
-      "What fails (a chat server crash, a flapping network, an offline receiver) and how do you handle it?",
-    ],
-    rubric: [
-      "WebSockets for real-time delivery, with polling and long polling rejected for stated reasons",
-      "Stateless services separated from stateful chat servers",
-      "Service discovery assigning users to chat servers by region and load",
-      "Chat history in a horizontally scalable key-value store, keyed by channel for groups",
-      "Message IDs unique and time-sortable, global or per channel",
-      "Multi-device sync via each device's last seen message ID",
-      "Presence with heartbeats and a timeout, pub/sub fan-out for small groups",
-      "Push notifications for offline users and reconnect plus resend on server failure",
+      {
+        q: "Say all 50 M daily users are online at once, each holding an open connection that costs ~10 KB of server memory. How much memory do the connections need in total?",
+        options: [
+          { t: "About 500 GB", ok: true, why: "50 M × 10 KB = 500 GB, far more than one box, so you need many chat servers." },
+          { t: "About 50 GB", ok: false, why: "Off by 10x; that would almost fit on one large machine and hide the need to scale out." },
+          { t: "About 5 TB", ok: false, why: "Off by 10x the other way; 10 KB × 50 M is 5 × 10^11 bytes, not 5 × 10^12." },
+          { t: "About 500 MB", ok: false, why: "Mixes up KB and bytes: 500 MB would be 10 bytes per connection." },
+        ],
+      },
+      {
+        q: "Messages must reach the receiver the moment they are sent. How should clients talk to the chat servers?",
+        options: [
+          { t: "A WebSocket per client, used for both sending and receiving", ok: true, why: "One long-lived two-way connection lets the server push instantly and runs over ports 80/443." },
+          { t: "Poll the server every few seconds for new messages", ok: false, why: "Most polls come back empty and delivery lags by the poll interval." },
+          { t: "Long polling: the server holds each request open until a message arrives", ok: false, why: "Sender and receiver may land on different servers, and the server can't tell when a client is gone." },
+          { t: "Server-Sent Events for everything", ok: false, why: "SSE is one-way server to client; chat clients send constantly too, so you'd bolt on a second channel." },
+          { t: "Plain HTTP requests opened by the server to the client's device", ok: false, why: "Clients sit behind NATs and firewalls; the server can't open connections to them." },
+        ],
+      },
+      {
+        q: "Which parts of the design are sound? (select all that apply)",
+        options: [
+          { t: "Chat servers are stateful: each client is pinned to one by its WebSocket", ok: true, why: "A long-lived connection lives on one box; confine that state to this one tier." },
+          { t: "Login, profile and group management are stateless services behind a load balancer", ok: true, why: "They don't hold connections, so any instance can answer any request." },
+          { t: "Service discovery tells each client which chat server to connect to, by region and load", ok: true, why: "Clients need a way to find a healthy, nearby, not-overloaded server." },
+          { t: "History goes in a horizontally scaled key-value store, group messages keyed by channel", ok: true, why: "Volume is huge and kept forever, reads are mostly recent, and channel keys keep a group's messages together." },
+          { t: "Any chat server can take any message, picked round-robin per request", ok: false, why: "The receiver's socket lives on one specific server, so routing must know where each user is connected." },
+        ],
+      },
+      {
+        q: "A user's laptop was offline for a day while their phone kept chatting. How does the laptop catch up, in the right order?",
+        options: [
+          { t: "Each device remembers the highest message ID it has seen and fetches everything with a larger ID", ok: true, why: "IDs are unique and time-sortable within a conversation, so 'greater than my last ID' is exactly what's new." },
+          { t: "Fetch messages whose created_at is later than the laptop's last online time", ok: false, why: "Two messages can share a millisecond and device clocks drift, so timestamps miss or reorder messages." },
+          { t: "The phone forwards its copy of each message to the laptop", ok: false, why: "Devices aren't online together reliably; the server is the source of truth." },
+          { t: "Re-download the whole chat history and dedupe on the client", ok: false, why: "History is kept forever; resending all of it on every reconnect is wasteful." },
+        ],
+      },
+      {
+        q: "Which ways of handling failures and offline users hold up? (select all that apply)",
+        options: [
+          { t: "Clients send a heartbeat every few seconds; mark a user offline only after ~30 s without one", ok: true, why: "Networks flap; a short timeout window stops presence flickering on every brief drop." },
+          { t: "If a chat server dies, clients reconnect to a new one from service discovery and unacknowledged messages are resent", ok: true, why: "The server's state is just connections, so reconnect plus retry recovers it." },
+          { t: "If the receiver is offline, store the message and send a push notification", ok: true, why: "History is kept anyway; push tells them to open the app and sync." },
+          { t: "Mark a user offline the instant their socket drops", ok: false, why: "Mobile connections drop and return constantly; status would flicker for everyone watching." },
+          { t: "Push every presence change to every member of every group the user is in", ok: false, why: "Fine for small groups, but fan-out grows with group size; large groups should fetch presence on demand." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice

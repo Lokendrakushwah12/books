@@ -276,21 +276,53 @@ export default {
   drill: {
     brief: "Design search autocomplete: top 5 popular completions per keystroke within ~100 ms, 10 M DAU, about 24k QPS average and 48k at peak.",
     steps: [
-      "Pin down the requirements and numbers: matching rules, ranking, QPS from users and keystrokes, latency budget, data growth.",
-      "Define the API the browser calls per keystroke and what it returns, including caching headers.",
-      "Draw the high-level components, separating data gathering from the query path.",
-      "Deep dive: how do you return the top 5 for any prefix in constant time, and what does that cost?",
-      "What fails or goes stale (a trie too big for one box, an offensive suggestion, breaking news) and how do you handle it?",
-    ],
-    rubric: [
-      "QPS estimate from users, searches and characters, with a ~100 ms budget",
-      "Separate offline data gathering and a fast query service",
-      "Trie with prefix length capped and top k cached at every node",
-      "Logs, aggregation and scheduled trie rebuilds rather than per-search updates",
-      "Trie DB plus in-memory trie cache for serving",
-      "Browser caching, AJAX and log sampling to cut load",
-      "Filter layer for removing harmful suggestions immediately",
-      "Sharding by historical distribution via a shard map manager, plus a path for trending queries",
+      {
+        q: "Each of the 10 M daily users runs 10 searches of ~20 characters, and every typed character sends one request. How many requests is that per day?",
+        options: [
+          { t: "About 2 billion", ok: true, why: "10 M × 10 × 20 = 2 × 10^9; divided by 86,400 s that's the ~24k QPS in the brief." },
+          { t: "About 100 million", ok: false, why: "Counts searches, not keystrokes; each search fires ~20 requests." },
+          { t: "About 20 billion", ok: false, why: "Off by 10x; check the multiplication." },
+          { t: "About 200 million", ok: false, why: "Off by 10x low; drops a factor of 10 somewhere." },
+        ],
+      },
+      {
+        q: "The browser calls the server on every keystroke. Which choices cut load without hurting results? (select all that apply)",
+        options: [
+          { t: "Let the browser cache each prefix's results for about an hour", ok: true, why: "Popular completions for a prefix barely change in an hour, so repeats never reach the server." },
+          { t: "Send the request as AJAX so the page doesn't reload", ok: true, why: "Only the small suggestion list moves, keeping each keystroke cheap and fast." },
+          { t: "Log only 1 in N queries for the frequency counts", ok: true, why: "Rankings come from large counts, so a sample gives the same top 5 at a fraction of the processing." },
+          { t: "Mark responses no-cache so users always see the latest ranking", ok: false, why: "Rankings change slowly; turning off caching multiplies load for no visible gain." },
+          { t: "Return every completion for the prefix and let the browser rank them", ok: false, why: "Short prefixes match millions of queries; the payload would be huge." },
+        ],
+      },
+      {
+        q: "How should new searches feed into the suggestions users see?",
+        options: [
+          { t: "Log queries, aggregate counts offline, rebuild the trie on a schedule, and serve it from memory", ok: true, why: "Keeps the read path tiny and fast; suggestions being hours or a week stale is acceptable." },
+          { t: "Update the trie's counts on every search as it happens", ok: false, why: "At this write rate, and with top lists to fix up along each path, live updates would swamp the serving path." },
+          { t: "Keep a (query, frequency) SQL table and run LIKE 'prefix%' ORDER BY frequency LIMIT 5", ok: false, why: "Works for tiny data, but scanning and sorting matches at 24k QPS won't fit 100 ms." },
+          { t: "Scan the raw search logs per keystroke and count matches", ok: false, why: "Raw logs are huge; counting at query time is hopeless for a 100 ms budget." },
+        ],
+      },
+      {
+        q: "In a trie, how do you return the top 5 for any prefix in constant time?",
+        options: [
+          { t: "Cap prefix length (~50 chars) and store each node's top 5 list on the node itself", ok: true, why: "Finding the node is bounded and the answer is precomputed; the cost is much more memory and slower updates." },
+          { t: "Walk to the prefix node, collect every completion below it, and sort by frequency", ok: false, why: "That's O(c log c); a one-letter prefix has millions of completions." },
+          { t: "Keep a hash map from full query to frequency and pick the top 5 at query time", ok: false, why: "A hash map can't find all keys sharing a prefix without scanning everything." },
+          { t: "Keep a heap at the root holding the globally most popular queries", ok: false, why: "The global top queries mostly won't match the typed prefix." },
+        ],
+      },
+      {
+        q: "Which fixes for growth, bad suggestions and news fit? (select all that apply)",
+        options: [
+          { t: "A filter layer in front of the cache hides an offensive suggestion at once; the next rebuild removes it", ok: true, why: "Waiting for a rebuild is too slow, and editing the trie in place is costly." },
+          { t: "When one trie won't fit, shard by ranges set from historical query distribution, tracked by a shard map", ok: true, why: "Gives each shard roughly equal data, unlike splitting naively by letter." },
+          { t: "Catch breaking news with short time windows and stream processing that weights recent queries", ok: true, why: "A weekly rebuild can't see something that started an hour ago." },
+          { t: "Shard by first letter, one shard per letter", ok: false, why: "Far more queries start with 's' than 'x', so shards end up badly uneven." },
+          { t: "Rebuild the full trie immediately whenever a bad suggestion is reported", ok: false, why: "A full rebuild takes too long and costs too much to run per report." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice

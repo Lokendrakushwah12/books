@@ -51,7 +51,7 @@ export function QueueSim() {
         </Stage>
         <Stats>
           <StatCard color={C.violet} label="Peak backlog" value={compact(series.at(-1)!.peak)} unit="msgs" caption="Messages waiting at the worst moment" />
-          <StatCard label="Back to empty" value={drain < 0 ? "never" : drain + 1} unit={drain < 0 ? undefined : "s"} caption={drain < 0 ? "Workers can't keep up even at base load" : "Add workers to drain faster"} tone={drain < 0 ? "bad" : "good"} />
+          <StatCard label="Back to empty" value={drain < 0 ? "> 60" : drain + 1} unit="s" caption={drain < 0 ? "Still draining when the run ends" : "Add workers to drain faster"} tone={drain < 0 ? "bad" : "good"} />
           <StatCard color={C.amber} label="Dropped without a queue" value={compact(series.reduce((a, p) => a + Math.max(0, p.inRate - cap), 0))} unit="reqs" caption="What a synchronous design would shed" />
         </Stats>
       </Body>

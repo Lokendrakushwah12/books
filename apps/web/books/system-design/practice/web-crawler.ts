@@ -296,21 +296,54 @@ export default {
   drill: {
     brief: "Design a web crawler: 1 B HTML pages a month, stored for 5 years, skipping duplicates, while staying polite to every site.",
     steps: [
-      "Requirements and numbers: estimate pages per second and storage over 5 years, and name the qualities the crawler must have.",
-      "API: what does the crawler take as input (seeds, rules) and what does it produce for the systems that consume the crawl?",
-      "High-level components: draw the loop from seed URLs back to the queue of URLs to fetch, naming each stage.",
-      "Deep dive: design the URL frontier so it fetches important pages first while never hammering any single host.",
-      "Failures: what happens with crashes, slow or hostile sites, spider traps and duplicate content, and how do you handle each?",
-    ],
-    rubric: [
-      "Estimates about 400 pages/s (peak about 800) and about 30 PB over 5 years",
-      "Full loop: frontier, downloader, DNS, parser, content-seen, storage, URL extractor, URL filter, URL-seen",
-      "Deduplicates pages by content hash and URLs with a Bloom filter or hash table",
-      "Uses BFS and explains why plain BFS is impolite and unprioritized",
-      "Frontier with priority front queues feeding per-host back queues, one worker per queue with a delay",
-      "Respects and caches robots.txt, caches DNS, uses short timeouts",
-      "Consistent hashing across downloaders and saved crawl state for resuming",
-      "Handles spider traps with URL length caps and blacklists, and recrawls by change rate",
+      {
+        q: "Numbers: assuming an average page of about 500 KB, what are the fetch rate and storage over 5 years?",
+        options: [
+          { t: "~400 pages/s (peak ~800), ~30 PB", ok: true, why: "1 B / 30 days / 86,400 s is ~400; 1 B x 500 KB is 500 TB a month, x 60 months is 30 PB." },
+          { t: "~4,000 pages/s, ~30 PB", ok: false, why: "Off by 10x: 1 B a month is about 400 a second." },
+          { t: "~23,000 pages/s, ~30 PB", ok: false, why: "That divides by minutes in a month, not seconds." },
+          { t: "~400 pages/s, ~6 PB", ok: false, why: "6 PB is one year of pages; the brief keeps them 5 years." },
+          { t: "~400 pages/s, ~30 TB", ok: false, why: "Wrong unit: 500 TB a month already exceeds 30 TB." },
+        ],
+      },
+      {
+        q: "Inputs: what should the crawler be given to start?",
+        options: [
+          { t: "Seed URLs spread across topics or countries, plus filter rules such as blocked sites and unwanted file types", ok: true, why: "Varied seeds reach more of the web; filters keep junk out of the frontier." },
+          { t: "One big portal URL; following its links eventually reaches the whole web", ok: false, why: "The web isn't fully connected from any one page; many regions would never be found." },
+          { t: "A complete list of every URL to fetch, supplied up front", ok: false, why: "Finding URLs is the crawler's job; no such list exists and the web keeps changing." },
+          { t: "Seed URLs only; each site's robots.txt does all the filtering", ok: false, why: "robots.txt states what a site allows, not what you consider spam or out of scope." },
+        ],
+      },
+      {
+        q: "The crawl loop: which order of stages works?",
+        options: [
+          { t: "frontier -> downloader (with DNS) -> parser -> content seen? -> store + extract links -> URL filter -> URL seen? -> frontier", ok: true, why: "Parse and dedupe pages before storing; filter and dedupe links before queueing them." },
+          { t: "frontier -> downloader -> extract links -> frontier, with no seen checks", ok: false, why: "Without URL and content checks the crawler loops on the same pages forever." },
+          { t: "frontier -> downloader -> store -> parser -> extract links -> frontier", ok: false, why: "Storing before parsing and dedupe keeps malformed and duplicate pages, a big share of the web." },
+          { t: "frontier -> downloader -> parser -> extract links -> frontier, with duplicate pages removed in a nightly batch", ok: false, why: "By night, the duplicates' links have already been queued and crawled." },
+        ],
+      },
+      {
+        q: "URL frontier: which help fetch important pages first without hammering any host? (select all that apply)",
+        options: [
+          { t: "Front queues by priority (PageRank, traffic, update rate) feeding back queues, one per host", ok: true, why: "Front queues decide what matters; back queues decide how fast each host is hit." },
+          { t: "One worker per back queue, fetching one page at a time with a delay", ok: true, why: "Serializing each host with a pause is what makes the crawl polite." },
+          { t: "Plain BFS with one FIFO queue, since FIFO is fair", ok: false, why: "Most links on a page point to the same host, so a FIFO hits it in a burst, with no notion of importance." },
+          { t: "DFS, so each site is finished before moving on", ok: false, why: "DFS dives absurdly deep into one site and hammers it." },
+          { t: "Keep most of the frontier on disk, with in-memory buffers for enqueue and dequeue", ok: true, why: "Hundreds of millions of URLs don't fit in memory, and pure disk is too slow." },
+        ],
+      },
+      {
+        q: "Failures and hostile content: which handle the problem? (select all that apply)",
+        options: [
+          { t: "Crash: save crawl state so a restarted crawler resumes", ok: true, why: "Restarting a month-long crawl from scratch is unaffordable." },
+          { t: "Slow site: short download timeouts", ok: true, why: "A slow server shouldn't hold a worker hostage." },
+          { t: "Spider trap: cap URL length and blacklist known traps", ok: true, why: "Trap URLs keep growing like /a/b/a/b/..., so a length cap cuts them off." },
+          { t: "Spider trap: the URL-seen check is enough, since each URL is fetched once", ok: false, why: "A trap mints a new URL every time, so each one passes the seen check." },
+          { t: "Duplicate content: compare each page's full text against every stored page", ok: false, why: "Far too slow at billions of pages; compare hashes instead." },
+        ],
+      },
     ],
   },
 } satisfies ChapterPractice
