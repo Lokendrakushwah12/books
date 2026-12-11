@@ -47,9 +47,9 @@ export/import on the book home.
 
 - Wordmark: the hardback-with-ribbon mark plus "books" in Allo (`components/logo.tsx`). Each book is
   a sub-brand: its `short` name in mono caps after a bookmark-ribbon glyph in the book's bright ink.
-  Margin notes use the same glyph. Display emphasis is `<Overprint>`: the words printed twice in two
-  inks, a hair out of register, as on the covers. Allo is the only typeface besides mono: no script
-  faces, no hand-drawn underlines.
+  Margin notes use the same glyph. Headlines stay plain: emphasis is a second tone (muted), not an
+  effect. The print treatment lives on the covers only. Allo is the only typeface besides mono: no
+  script faces, no hand-drawn underlines, no overprinted type.
 - Every book is the same physical object (`components/book-cover.tsx`): a clothbound hardback with
   spine hinge, page block, paper grain and a cloth ribbon whose length shows how much of the book
   you've mastered. What changes per book is the print: a `board` colour and two riso `inks`

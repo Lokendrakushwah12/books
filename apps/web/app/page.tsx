@@ -4,7 +4,7 @@ import { DueBadge } from "@/components/learn/today"
 import { Card, CardGroup } from "@/components/ui/card"
 import { books } from "@/books"
 import { BookCover } from "@/components/book-cover"
-import { Overprint, RibbonGlyph } from "@/components/logo"
+import { RibbonGlyph } from "@/components/logo"
 import { ContinueReading } from "@/components/progress"
 import { cardsOf, statsOf } from "@/lib/chapters"
 
@@ -15,7 +15,7 @@ export default function Library() {
       <header className="max-w-[44rem]">
         <h1 className="text-[clamp(40px,6.4vw,72px)] leading-[0.98] tracking-[-0.035em]" style={{ fontVariationSettings: "'wght' 640, 'opsz' 48, 'ROND' 15" }}>
           Learn it once.{" "}
-          <Overprint>Keep it.</Overprint>
+          <span className="text-muted-foreground">Keep it.</span>
         </h1>
         <p className="mt-6 max-w-[36rem] text-[18px] leading-[1.6] text-muted-foreground">
           Books to practise, not to read. Every section makes you guess first, answer with the page hidden, and come back on a schedule.

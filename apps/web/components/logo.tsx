@@ -27,15 +27,3 @@ export function RibbonGlyph({ color = "currentColor", className = "h-[0.9em] w-[
   )
 }
 
-/**
- * Two-ink overprint for display type, like the covers: the same words printed twice, a hair out of
- * register, multiplied on paper (light) or screened on dark.
- */
-export function Overprint({ children, inks = ["#2a4c9c", "#ff4f9a"] }: { children: string; inks?: [string, string] }) {
-  return (
-    <span className="relative inline-block whitespace-nowrap">
-      <span className="text-[var(--op-a)] dark:text-[var(--op-a-dark)]" style={{ "--op-a": inks[0], "--op-a-dark": `color-mix(in oklab, ${inks[0]} 70%, white)` } as React.CSSProperties}>{children}</span>
-      <span aria-hidden className="pointer-events-none absolute left-[0.03em] top-[-0.02em] whitespace-nowrap mix-blend-multiply dark:mix-blend-screen" style={{ color: inks[1] }}>{children}</span>
-    </span>
-  )
-}
