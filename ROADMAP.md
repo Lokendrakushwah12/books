@@ -176,7 +176,7 @@ and short, and keep the card that follows as the real check.
 - **Behind a button.** `<Video>` loads nothing until it's clicked.
 - **One look and one voice across a book** (riso, Caramel-2), so the videos read as a series.
 
-**Made so far:** `agents/reliability/errors-compound` (pilot, 40 s).
+**Made so far:** `agents/reliability/errors-compound` (pilot, 40 s). How to make the rest, one card each: `VIDEOS.md`.
 
 **Next, one per moving figure** (an existing simulator is the storyboard):
 
