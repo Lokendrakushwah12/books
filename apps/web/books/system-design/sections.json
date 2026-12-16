@@ -1,4 +1,26 @@
 {
+ "before-you-start": [
+  {
+   "slug": "a-request-end-to-end",
+   "title": "A request, end to end",
+   "file": "01-a-request-end-to-end"
+  },
+  {
+   "slug": "where-data-lives",
+   "title": "Where data lives",
+   "file": "02-where-data-lives"
+  },
+  {
+   "slug": "how-we-measure-a-system",
+   "title": "How we measure a system",
+   "file": "03-how-we-measure-a-system"
+  },
+  {
+   "slug": "hashing-and-spreading-work",
+   "title": "Hashing and spreading work",
+   "file": "04-hashing-and-spreading-work"
+  }
+ ],
  "scale": [
   {
    "slug": "split-the-database-out",
@@ -91,22 +113,22 @@
  "framework": [
   {
    "slug": "step-1-understand-the-problem-and-set-scope-3-10",
-   "title": "Step 1: Understand the problem and set scope (3\u201310 min)",
+   "title": "Step 1: Understand the problem and set scope (3–10 min)",
    "file": "01-step-1-understand-the-problem-and-set-scope-3-10"
   },
   {
    "slug": "step-2-high-level-design-and-get-buy-in-10-15-mi",
-   "title": "Step 2: High-level design and get buy-in (10\u201315 min)",
+   "title": "Step 2: High-level design and get buy-in (10–15 min)",
    "file": "02-step-2-high-level-design-and-get-buy-in-10-15-mi"
   },
   {
    "slug": "step-3-deep-dive-10-25-min",
-   "title": "Step 3: Deep dive (10\u201325 min)",
+   "title": "Step 3: Deep dive (10–25 min)",
    "file": "03-step-3-deep-dive-10-25-min"
   },
   {
    "slug": "step-4-wrap-up-3-5-min",
-   "title": "Step 4: Wrap up (3\u20135 min)",
+   "title": "Step 4: Wrap up (3–5 min)",
    "file": "04-step-4-wrap-up-3-5-min"
   },
   {

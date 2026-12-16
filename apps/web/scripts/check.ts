@@ -70,6 +70,12 @@ for (const book of bookSlugs) {
     }
     if (p.drill) { drills++; p.drill.steps.forEach((st, i) => { checkChoice(`${book}/${chapter} drill step ${i + 1}`, st); tally(st.options) }) }
   }
+  // chapter 0 teaches what the book assumes, and prereqs.ts lets a reader who knows it skip ahead
+  assert.ok(readdirSync(new URL(`../content/${book}`, import.meta.url)).includes("before-you-start"), `${book}: needs chapter 0, content/${book}/before-you-start`)
+  assert.ok(practice["before-you-start"], `${book}: chapter 0 needs practice like any chapter`)
+  const { prereqs } = await import(new URL(`../books/${book}/prereqs.ts`, import.meta.url).href) as { prereqs: { assumes: string; check: Ch[] } }
+  assert.ok(prereqs.assumes && prereqs.check.length >= 3, `${book}: prereqs.ts needs an assumes line and at least 3 check questions`)
+  prereqs.check.forEach((c, i) => { checkChoice(`${book} prereq check ${i + 1}`, c); tally(c.options) })
   for (const [word, pick] of [["longest", Math.max], ["shortest", Math.min]] as const) {
     const n = singles.filter((o) => o.find((x) => x.ok)!.t.length === pick(...o.map((x) => x.t.length))).length
     assert.ok(n <= singles.length * 0.35, `${book}: the right option is the ${word} in ${n}/${singles.length} single-answer questions (max 35%)`)

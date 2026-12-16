@@ -1,4 +1,5 @@
 import type { ChapterPractice } from "@/books/practice-types"
+import beforeYouStart from "./before-you-start"
 import autocomplete from "./autocomplete"
 import chat from "./chat"
 import consistentHashing from "./consistent-hashing"
@@ -16,6 +17,7 @@ import webCrawler from "./web-crawler"
 import youtube from "./youtube"
 
 export const practice: Record<string, ChapterPractice> = {
+  "before-you-start": beforeYouStart,
   "autocomplete": autocomplete,
   "chat": chat,
   "consistent-hashing": consistentHashing,

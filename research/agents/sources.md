@@ -1296,3 +1296,35 @@ itself is not printed there. Label them as models, not findings.
   - Partially read: τ-bench HTML (first 100k of 178k characters) and Anthropic prompt-caching docs (first 100k of 157k).
   - METR tracker page: per-model values (YAML) were not read.
   - Most arXiv entries: abstract only.
+
+### [oai-tokens] What are tokens and how to count them. OpenAI Help Center
+URL: https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them
+Date accessed: 2026-12-16.
+
+Claims:
+- For English text, 1 token is roughly 4 characters, or about three-quarters of a word; 100 tokens ≈ 75 words. The page calls these rough estimates, not exact counts.
+
+### [anth-tooluse] Tool use overview. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+Date accessed: 2026-12-16.
+
+Claims:
+- Each tool is passed with a name, a description and an `input_schema` (an object with `type`, `properties`, `required`). The model picks a tool from the user's request and the tool's description.
+- When it wants a tool, the response has `stop_reason: "tool_use"` and one or more `tool_use` blocks.
+- Client tools run in your application. Your code runs the operation and sends back a `tool_result` block (with the `tool_use_id`) in a `user` message, then calls the API again.
+
+### [anth-messages] Working with messages. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/build-with-claude/working-with-messages
+Date accessed: 2026-12-16.
+
+Claims:
+- By default the Messages API is stateless: you send the full conversation history with each request.
+- Messages carry the roles `user` and `assistant`; the system prompt goes in a top-level `system` field.
+
+### [anth-ctxwin] Context windows. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/build-with-claude/context-windows
+Date accessed: 2026-12-16.
+
+Claims:
+- The context window is all the text a model can reference when generating a response, including the response itself: input and output both count.
+- Most current Claude models have a 1M-token window; others have 200k (as of 2026-12-16).

@@ -1,0 +1,17 @@
+Design arguments are settled with a handful of measurements. You will see these on nearly every page.
+
+- **Latency** is how long one request takes, end to end, usually in milliseconds (ms). A thousandth of a millisecond is a microsecond (µs). Users notice a page that takes more than a few hundred milliseconds.
+- **Throughput** is how many requests the system handles per unit of time. In this book it is usually **QPS**, queries (requests) per second. **Peak QPS** is the busiest moment, often a few times the average.
+- **Availability** is the share of time the system answers correctly, written in "nines": 99.9% allows about 8.8 hours of downtime a year. Chapter 2 has the full table.
+- **Data size** is counted in bytes: kilobytes (KB), megabytes (MB), gigabytes (GB), terabytes (TB), each about a thousand times the last.
+
+Latency and throughput are different things. A highway can carry thousands of cars an hour (throughput) while each trip still takes forty minutes (latency). Adding servers usually raises throughput; it rarely makes one request faster.
+
+Two more words for how you grow:
+
+- **Vertical scaling** is a bigger machine: more CPU, memory and disk. Simple, but it has a ceiling and is still one machine.
+- **Horizontal scaling** is more machines sharing the work. No ceiling, but now the machines must coordinate, and most of this book is about that coordination.
+
+<Note>
+Before any design, write down three numbers: peak QPS, data stored, data moved per second. Chapter 2 shows how to estimate them in a minute.
+</Note>

@@ -1,0 +1,13 @@
+Models don't read characters or words. They read **tokens**: chunks of text, often a word or part of one. For English, a token is roughly four characters, or about three-quarters of a word, so 100 tokens is about 75 words [oai-tokens]. Code, numbers and other languages split differently, so count with the provider's tokenizer when it matters.
+
+Tokens are the unit of everything you pay for and everything you run out of.
+
+- **Cost.** Providers bill per token, with separate prices for the tokens you send (input) and the tokens the model writes (output) [anth-pricing].
+- **Space.** The **context window** is the most text one call can involve: everything the model can see while it writes, *including its own reply* [anth-ctxwin]. As of 2026-12-16 most current Claude models have a 1M-token window and some have 200k [anth-ctxwin].
+- **Time.** More tokens in means slower first output, and the model writes its reply one token at a time.
+
+Because the model only knows what is in its window, the usual way to give it knowledge is to paste the relevant text into the request. Fetching the right passages first and including them is called **retrieval-augmented generation (RAG)**. It is a fixed recipe, retrieve then answer, and chapter 1 explains why that makes it a workflow rather than an agent.
+
+### Why this matters for agents
+
+An agent calls the model many times in one task, and because calls are stateless, each one resends everything so far. Tool results pile up in that history. Token counts, not model intelligence, are why long agent runs get slow, expensive and eventually stop. Chapters 5 and 8 are about managing that budget.

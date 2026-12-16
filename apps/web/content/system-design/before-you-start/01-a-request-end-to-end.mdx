@@ -1,0 +1,18 @@
+Every system in this book answers **requests**. Before scaling anything, it helps to see one request from start to finish.
+
+- **Client and server.** The **client** is the program that asks: a browser, a phone app, or another service. The **server** is a program on a machine somewhere that listens for requests and answers them. "Server" often also means the machine itself.
+- **DNS.** You type `example.com`, but machines find each other by **IP address**, a number like `203.0.113.7`. DNS is the internet's phone book: the client asks it for the address behind a name, and caches the answer for a while.
+- **HTTP.** The client opens a connection to that address and sends an HTTP request: a method (`GET` to read, `POST` to create), a path such as `/users/42`, some headers and sometimes a body. The server sends back a **status code** (`200` OK, `404` not found, `500` server error) and a body.
+- **API and JSON.** The set of requests a server accepts is its **API**. Most APIs send data as **JSON**, a text format for nested data such as `{"id": 42, "name": "Ada"}`.
+
+```
+client ──DNS lookup──▶ IP address
+client ──GET /users/42──▶ server ──query──▶ database
+client ◀──200 {"id":42,"name":"Ada"}── server
+```
+
+Chapter 1 starts from exactly this picture, one server answering everything, and grows it one bottleneck at a time.
+
+<Note>
+Each arrow in that diagram takes time and can fail. System design is mostly deciding what to do about the arrows.
+</Note>

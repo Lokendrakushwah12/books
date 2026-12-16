@@ -1021,6 +1021,9 @@ html {
 .prose li { margin: 4px 0; }
 .prose li::marker { color: var(--muted-foreground); }
 .prose a:not(.not-prose a, .not-prose) { color: var(--fluid-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* glossary terms: the reader's own text colour, a dotted underline, so a page of them doesn't read as a page of links */
+.prose a.term.term { color: inherit; text-decoration-style: dotted; text-decoration-color: var(--muted-foreground); }
+.prose li:target, .prose tr:target { background: color-mix(in oklab, var(--fluid-accent) 12%, transparent); border-radius: 6px; scroll-margin-top: 96px; }
 .prose .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); margin: 0; }
 .prose .lede { font-size: 19px; line-height: 1.5; color: var(--muted-foreground); margin-bottom: 32px; }
 .prose :not(pre) > code { font-family: var(--font-mono); font-size: 0.85em; background: var(--muted); padding: 1px 5px; border-radius: 6px; }

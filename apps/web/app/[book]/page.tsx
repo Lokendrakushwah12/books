@@ -8,6 +8,8 @@ import { books, getBook } from "@/books"
 import { appendices, chapterLabel, partsOf, sectionHref, sectionsOf } from "@/lib/chapters"
 import { ContinueReading } from "@/components/progress"
 import { BookCover } from "@/components/book-cover"
+import { ReadyCheck } from "@/components/learn/ready-check"
+import { firstHref } from "@/lib/chapters"
 
 export const dynamicParams = false
 
@@ -48,6 +50,7 @@ export default async function BookHome({ params }: { params: Promise<{ book: str
 
         <h2>{book.intro.heading}</h2>
         {book.intro.body.map((p, i) => <p key={i} className="text-muted-foreground">{p}</p>)}
+        <ReadyCheck prereqs={book.prereqs} zeroHref={firstHref(book)} oneHref={firstHref(book, book.chapters[1])} />
         {book.source && (
           <p className="text-[15px] text-muted-foreground">
             A companion to <em>{book.source.title}</em> by {book.source.author}, in my own words.

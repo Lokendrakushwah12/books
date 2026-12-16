@@ -1,0 +1,23 @@
+A model can only produce text. It cannot run code, open a file or call an API. **Tool use** is the convention that lets it ask *you* to do those things.
+
+You describe each tool in the request: a name, a plain-language description, and the shape of its arguments [anth-tooluse]. That shape is a **JSON Schema**: a small JSON document that lists each argument's name and type and which ones are required. **JSON** itself is just a text format for nested data, like `{"city": "Paris", "days": 3}`.
+
+```ts
+tools: [{
+  name: "get_order",
+  description: "Look up an order by its number. Returns status and items.",
+  input_schema: { type: "object", properties: { order_id: { type: "string" } }, required: ["order_id"] },
+}]
+```
+
+When the model decides a tool would help, it doesn't answer in prose. It replies with a structured request to call that tool with specific arguments, and the response says it stopped for a tool [anth-tooluse]. Then:
+
+1. **Your code runs the tool.** The model never touches your systems; your program does, and it can refuse.
+2. **You send the result back** as a new message, tagged with the request it answers [anth-tooluse].
+3. **You call the model again** with the longer list. It reads the result and either asks for another tool or writes a final answer.
+
+That three-step exchange, repeated, is an agent. Chapter 2 calls it the loop.
+
+<Note>
+The model proposes; your code disposes. Every permission, sandbox and approval rule in this book lives in step 1, the part you write.
+</Note>

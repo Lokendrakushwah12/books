@@ -1,4 +1,26 @@
 {
+ "before-you-start": [
+  {
+   "slug": "what-a-model-call-is",
+   "title": "What a model call is",
+   "file": "01-what-a-model-call-is"
+  },
+  {
+   "slug": "tokens-and-the-context-window",
+   "title": "Tokens and the context window",
+   "file": "02-tokens-and-the-context-window"
+  },
+  {
+   "slug": "messages-and-the-system-prompt",
+   "title": "Messages and the system prompt",
+   "file": "03-messages-and-the-system-prompt"
+  },
+  {
+   "slug": "how-a-model-asks-for-a-tool",
+   "title": "How a model asks for a tool",
+   "file": "04-how-a-model-asks-for-a-tool"
+  }
+ ],
  "coding-agent": [
   {
    "slug": "requirements-and-the-numbers",

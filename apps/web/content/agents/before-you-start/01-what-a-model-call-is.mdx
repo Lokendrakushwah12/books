@@ -1,0 +1,20 @@
+Everything in this book is built from one operation: you send a model some text, and it sends text back. That is a **model call**. Agents, tools, memory and orchestration are all ways of deciding what text to send next.
+
+The model is a **large language model (LLM)**: a program trained on a huge amount of text to continue text well. Training sets billions of internal numbers, its **weights**. After training the weights are fixed. Running the model on your text, called **inference**, never changes them.
+
+That gives you two facts to hold on to.
+
+- **It knows two things only:** what it absorbed in training, and the text in front of it on this call. Your database, today's date and the file you just edited are invisible to it unless you put them in the request.
+- **It remembers nothing between calls.** The API is stateless: to continue a conversation you send the whole conversation again, every time [anth-messages]. A chat app that "remembers" you is resending the history behind the scenes.
+
+```ts
+// one call: text in, text out
+const reply = await model.call({ system: "You are terse.", messages: [{ role: "user", content: "Capital of France?" }] })
+// reply.text → "Paris."
+```
+
+The rest of chapter 0 covers what that request is made of: tokens, messages, and the description of tools the model may ask you to run. Chapter 1 then shows what changes when the model, rather than your code, decides which call comes next.
+
+<Note>
+A model call is a pure function of the text you send. If it got something wrong, the first question is always what was in the request.
+</Note>

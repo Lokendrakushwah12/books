@@ -2,6 +2,7 @@
 |---|---|
 | ACID | Atomicity, Consistency, Isolation, Durability: the guarantees of a database transaction. |
 | Anti-entropy | Background process that finds and repairs differences between replicas. |
+| API | The set of requests a server accepts and what each returns. |
 | API gateway | Front door service that handles auth, rate limiting, TLS, routing. |
 | At-least-once | Delivery that never loses a message but may duplicate it. |
 | Availability | Fraction of time a system answers requests successfully. |
@@ -9,9 +10,11 @@
 | Base 62 | Encoding numbers with 0-9, a-z, A-Z; used for short codes. |
 | Bloom filter | Compact structure answering "definitely not in set" or "maybe in set". |
 | Blob / object storage | Store for large immutable files (S3, GCS). |
+| Cache | Fast copy of frequently read data kept in memory, in front of a slower store. |
 | CAP theorem | Under a partition, pick consistency or availability. |
 | Cache-aside | App checks cache, on miss reads DB and fills cache. |
 | CDN | Network of edge servers caching static content near users. |
+| Client | The program that sends a request: a browser, an app, or another service. |
 | Cold storage | Cheap, slow storage tier for rarely accessed data. |
 | Commit log / WAL | Append-only log written before data, for durability. |
 | Compaction | Merging and cleaning SSTables in an LSM tree. |
@@ -30,11 +33,17 @@
 | GeoDNS | DNS that answers based on the user's location. |
 | Gossip protocol | Nodes share membership info with random peers to detect failures. |
 | GOP | Group of pictures; independently decodable chunk of video. |
+| Hash function | Turns any key into a number: same key, same number, spread evenly. |
 | Heartbeat | Periodic "I'm alive" signal. |
 | Hinted handoff | Stand-in node holds writes for a down node, hands them back later. |
 | Horizontal scaling | Adding more machines. |
 | Hotspot / hot key | One key receiving disproportionate traffic. |
+| HTTP | The request-response protocol of the web: a method and path in, a status code and body out. |
 | Idempotency | Doing an operation twice has the same effect as once. |
+| Index | Sorted structure beside a table that finds rows without scanning them all. |
+| IP address | The numeric address machines use to find each other on a network. |
+| JSON | Text format for nested data, such as `{"id": 42}`. |
+| Latency | Time one request takes, end to end. |
 | Leader / primary | The replica that accepts writes. |
 | Load balancer | Spreads traffic across servers, removes dead ones. |
 | Long polling | Client request held open until server has data or timeout. |
@@ -52,6 +61,8 @@
 | QPS | Queries (requests) per second. |
 | Quorum | Minimum replicas (W, R) that must agree on a write or read. |
 | Rate limiter | Caps requests per client per time window. |
+| Relational database | Stores tables of rows; supports joins and transactions (Postgres, MySQL). |
+| Replica | A copy of the data on another machine. |
 | Replication lag | Delay before a replica reflects the primary's writes. |
 | Read replica | Copy of the DB that serves reads. |
 | Resharding | Moving data when shards are added or rebalanced. |
@@ -65,6 +76,7 @@
 | SSTable | Sorted string table: immutable sorted file on disk. |
 | Stateless server | Keeps no per-user data in memory between requests. |
 | Sticky session | Load balancer pins a user to one server. |
+| Throughput | Requests handled per unit of time; see QPS. |
 | Token bucket | Rate limiter with burst capacity and steady refill. |
 | Trie | Prefix tree; each node one more character. |
 | TTL | Time to live: when a cached value expires. |

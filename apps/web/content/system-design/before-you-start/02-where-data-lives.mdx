@@ -1,0 +1,16 @@
+A server's code is usually **stateless**: it can be restarted or copied freely. The data is what you can't lose, so where it lives drives most designs.
+
+- **Memory (RAM)** is fast, measured in nanoseconds, but small and wiped when the machine restarts.
+- **Disk** (SSD or spinning) survives restarts and holds far more, but is much slower to read. Chapter 2's latency table puts numbers on the gap.
+
+A **database** is a program that keeps data on disk safely and answers questions about it. Two families come up constantly:
+
+- **Relational (SQL)** databases store **tables** of rows and columns, let you join tables together, and wrap changes in **transactions** that either fully happen or don't. Postgres and MySQL are examples.
+- **Key-value and other NoSQL** stores trade those features for simplicity and scale: give a key, get a value back. Redis and DynamoDB are examples.
+
+Two tools make reads fast:
+
+- **An index** is a sorted structure the database keeps beside a table, like a book's index, so it can jump to the rows it needs instead of scanning every row.
+- **A cache** is a copy of frequently read data kept in memory, in front of the slow store. A read the cache can answer is a **hit**; one it can't is a **miss**.
+
+Finally, a **replica** is a copy of the data on another machine, so a single failure doesn't lose it. Keeping copies in step is the hard part, and chapter 6 is about exactly that.

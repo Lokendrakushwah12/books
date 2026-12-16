@@ -1,11 +1,13 @@
 import type { Book, Chapter } from "@/books/types"
 import { Compounding } from "@/components/Compounding"
 import sections from "./sections.json"
+import { prereqs } from "./prereqs"
 import { practice } from "./practice"
 import { scenarios } from "./practice/scenarios"
 import { AgentsArt } from "./cover"
 
 const chapters: Chapter[] = [
+  { part: "Start here", slug: "before-you-start", n: "0", title: "Before you start", blurb: "Start with the basics a model call is made of: text in, text out, tokens, messages, and how a model asks for a tool." },
   { part: "Foundations", slug: "what-is-an-agent", n: "1", title: "What an agent is", blurb: "A model in a loop with tools. When that beats a fixed workflow, and when it's an expensive way to be unreliable." },
   { part: "Foundations", slug: "the-loop", n: "2", title: "The agent loop", blurb: "Call the model, run the tool it asked for, append the result, repeat. Everything else hangs off these four lines." },
   { part: "Foundations", slug: "reliability", n: "3", title: "Why agents fail", blurb: "Per-step errors compound over long tasks. Verification, retries and pass^k are how you fight the exponent." },
@@ -47,6 +49,7 @@ export const agents: Book = {
       "This book is original, written from the primary sources (papers, lab engineering posts, protocol specs) listed in the References. Every number cites its source and the date it was read, because in this field numbers go stale fast. The mechanisms don't.",
     ],
   },
+  prereqs,
   practice,
   scenarios,
   featured: { from: "Chapter 3", caption: "Set the per-step success rate and task length, then add a checker, and watch the exponent bend.", Figure: Compounding },

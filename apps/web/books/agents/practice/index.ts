@@ -1,4 +1,5 @@
 import type { ChapterPractice } from "@/books/practice-types"
+import beforeYouStart from "./before-you-start"
 import whatIsAnAgent from "./what-is-an-agent"
 import theLoop from "./the-loop"
 import reliability from "./reliability"
@@ -19,6 +20,7 @@ import researchAgent from "./research-agent"
 import supportAgent from "./support-agent"
 
 export const practice: Record<string, ChapterPractice> = {
+  "before-you-start": beforeYouStart,
   "what-is-an-agent": whatIsAnAgent,
   "the-loop": theLoop,
   "reliability": reliability,

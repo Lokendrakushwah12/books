@@ -1,0 +1,26 @@
+A request is not one block of text. It is a short list of parts, and where you put something changes how the model treats it.
+
+- **The system prompt** is the standing instruction: who the model is, the rules it follows, the format you want. On Anthropic's API it is a separate top-level `system` field [anth-messages].
+- **Messages** are the conversation, each with a role: `user` for what came from the person or your program, `assistant` for what the model said earlier [anth-messages].
+
+```ts
+{
+  system: "You are a support agent for Acme. Refunds over $100 need a manager.",
+  messages: [
+    { role: "user", content: "My order arrived broken." },
+    { role: "assistant", content: "Sorry about that. What's the order number?" },
+    { role: "user", content: "A-1043" },
+  ],
+}
+```
+
+The model writes the next `assistant` message. To continue, you append its reply and the next user message, and send the whole list again.
+
+Two settings shape the reply.
+
+- **Maximum output tokens** caps how long it may be. A reply that hits the cap stops mid-sentence.
+- **Temperature** controls randomness when the model picks each next token. Low values make it pick the likeliest token nearly every time; higher values make it vary. Even at low temperature, don't assume two calls give identical text.
+
+### Why this matters for agents
+
+An agent's whole state is this list. The system prompt is where its rules live, and every tool result becomes another message in the list. When an agent misbehaves, reading the exact list it was sent is the first debugging step, and chapter 2 does exactly that.

@@ -30,7 +30,19 @@ plus 5 design decisions asked as choices before the chapter and graded after its
 cross-chapter "which one fits?" items to `practice/scenarios.ts`. Every `<Figure predict>` and
 `<Tradeoff>` needs choices in `books/<book>/predicts.ts` (keyed `fig:<n>` / `tradeoff:<title>`),
 and the book listed in `books/predicts.ts`. Nothing is typed anywhere: every question is a choice.
-5. `node --experimental-strip-types scripts/check.ts` (scheduler + practice coverage), `pnpm build`,
+5. **Prerequisites** (`check.ts` fails a book without them). List the basics the book takes for
+granted: scan the first chapters for terms used before they are explained, and the terms used most
+often anywhere. Teach them in **chapter 0**, `content/<book>/before-you-start/` (`n: "0"`, part
+"Start here", a few short sections with practice like any chapter; cite sources the way the book
+does). Write `books/<book>/prereqs.ts`: one `assumes` sentence and three `check` questions on chapter
+0's basics. The book's home page shows them, and a reader who gets all three right is sent to
+chapter 1 (expertise reversal: don't make experts reread basics). Put every basic term in the
+**glossary** too: `- **Term:** definition` or `| Term | definition |`. `lib/remark-glossary.mjs` then
+links each term's first use on every page, with its definition on hover. It skips terms on over half
+the book's pages (the book's own subject), and a term written `Head (qualifier)` unless the head is an
+acronym. The dev server caches compiled pages, so after a glossary edit restart it with
+`rm -rf apps/web/.next`.
+6. `node --experimental-strip-types scripts/check.ts` (scheduler + practice coverage), `pnpm build`,
 and check `/`, `/<book>`, a section's full attempt → read → recall loop, and `/<book>/review?now=<a date
 a few days ahead>` in the browser.
 

@@ -75,22 +75,26 @@ Every term the book uses, defined once in plain words.
 - **Idempotency:** Making an action safe to run twice, so the repeat does nothing.
 - **Idempotency key:** A key derived from the run and step, sent with a side-effecting call so the service returns the original result on a repeat.
 - **Indirect prompt injection:** Instructions planted in content the agent will later read, such as a web page, issue or email.
+- **Inference:** Running a trained model on an input to get its output. It never changes the weights.
 - **Initializer agent:** In the long-running harness, the first session that writes the setup script, progress file, first commit and feature list.
 - **Input filter:** In a handoff, the setting that decides how much history the receiving agent sees.
 - **Instruction file:** A file of persistent project instructions loaded every session. It is semantic memory, and advice rather than enforcement.
 - **Interleaved thinking:** The model reasoning again after each tool result, before its next action.
+- **JSON Schema:** A small JSON document describing data's shape: each field's name and type, and which are required. Tools use one to describe their arguments.
 - **JSON-RPC 2.0:** The message format MCP uses: requests with an id and method, matched responses, and notifications.
 - **Just-in-time retrieval:** Keeping references (paths, URLs, ids) in context and loading content only when the agent needs it.
 - **Key-value cache:** The internal state a model builds for each token of a prompt. Prompt caching reuses it.
 - **Lead agent:** The agent in a multi-agent system that plans, writes briefs, starts subagents and combines their results.
 - **Least privilege:** Giving an agent only the tools, data and network access its task needs, so a hijacked model can do little.
 - **Lethal trifecta:** Access to private data, exposure to untrusted content and a way to send data out. All three together let injection become theft.
+- **LLM (large language model):** A model trained on a large amount of text to continue text well. The model in every agent in this book.
 - **LLM-as-judge:** Using a model to grade outputs, usually against a rubric. It must be calibrated against human labels.
 - **Long-running agent:** An agent that works for hours or days across many context windows and processes, resuming from saved state.
 - **Lost in the middle:** The finding that models use information at the start and end of a long input better than in the middle.
 - **Managed settings:** Harness configuration that, like hooks and deny rules, is enforced every time rather than read by the model as advice.
 - **Manager pattern:** A central agent calls other agents as tools and keeps control of the conversation.
 - **Masking:** Keeping every tool definition in place and restricting which may be chosen at a step, instead of removing tools and breaking the cache.
+- **Max output tokens:** The cap on how long one reply may be. A reply that hits it stops mid-sentence.
 - **MCP (Model Context Protocol):** A protocol for connecting agents to tools and data: each system is wrapped once as a server any client can use.
 - **MemGPT:** A tiered-memory design borrowed from operating systems: data moves between the small fast context and a large slow store.
 - **MEMORY.md:** Claude Code's auto-memory file; only its first part is loaded at the start of each session.
@@ -185,6 +189,7 @@ Every term the book uses, defined once in plain words.
 - **Voting:** Running the same call several times and combining answers by majority, any-flag or all-agree.
 - **Voyager:** A Minecraft agent that kept a growing library of verified, executable skills and reused them on later tasks.
 - **WebShop:** An interactive benchmark where ReAct beat imitation- and reinforcement-learning baselines.
+- **Weights:** The billions of numbers a model learns in training. Fixed afterwards; using the model never changes them.
 - **Workflow:** An LLM system whose path is fixed in code you wrote in advance.
 - **Workflow-shaped tool:** A tool that does a whole common operation in one call, such as `schedule_meeting`, instead of wrapping each endpoint.
 - **Working memory:** What the agent is doing right now: the context window, a scratchpad or a todo list.

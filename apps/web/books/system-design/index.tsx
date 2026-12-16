@@ -1,11 +1,13 @@
 import type { Book, Chapter } from "@/books/types"
 import { HashRing } from "@/components/HashRing"
 import sections from "./sections.json"
+import { prereqs } from "./prereqs"
 import { practice } from "./practice"
 import { scenarios } from "./practice/scenarios"
 import { SystemDesignArt } from "./cover"
 
 const chapters: Chapter[] = [
+  { part: "Start here", slug: "before-you-start", n: "0", title: "Before you start", blurb: "The vocabulary the rest assumes: one request end to end, where data lives, how systems are measured, and hashing." },
   { part: "Foundations", slug: "scale", n: "1", title: "Scale from zero to millions", blurb: "Every big system is a small one that hit a wall. The walls, in order, and the move that gets past each." },
   { part: "Foundations", slug: "estimation", n: "2", title: "Back-of-the-envelope estimation", blurb: "Five numbers and a calculator decide most architecture arguments before they start." },
   { part: "Foundations", slug: "framework", n: "3", title: "A framework for any design", blurb: "Scope, sketch, dive, wrap. How to think about a design problem at work or in an interview." },
@@ -44,6 +46,7 @@ export const systemDesign: Book = {
       "This companion follows the book's chapters, rewritten from first principles for day-to-day engineering, with simulators for the ideas you grasp faster by dragging a slider than by reading a paragraph.",
     ],
   },
+  prereqs,
   practice,
   scenarios,
   featured: { from: "Chapter 5", caption: "Add servers and virtual nodes, and watch how evenly keys spread and how many move.", Figure: HashRing },

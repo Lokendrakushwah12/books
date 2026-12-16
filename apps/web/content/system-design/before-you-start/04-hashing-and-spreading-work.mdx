@@ -1,0 +1,23 @@
+Once data lives on many machines, every request has to answer one question fast: *which machine has this?* The standard tool is a **hash function**.
+
+A hash function turns any input, such as a user id or a URL, into a number. Three properties make it useful:
+
+- **Deterministic.** The same input always gives the same number, so every server computes the same answer without asking anyone.
+- **Spread out.** Similar inputs give unrelated numbers, so keys scatter evenly instead of clumping.
+- **Fast.** It costs microseconds or less.
+
+The simplest use: number your servers 0 to N−1 and send key `k` to server `hash(k) mod N`. Splitting data across machines this way is called **sharding** (or partitioning), and each piece is a **shard**.
+
+```
+# made-up hash values, to show the arithmetic
+hash("user:42")  = 9_184_337   → 9_184_337 mod 4 = 1  → server 1
+hash("user:43")  = 2_071_502   → 2_071_502 mod 4 = 2  → server 2
+```
+
+That works until N changes. Add a fifth server and `mod 5` sends most keys somewhere new, so most of the data has to move. Chapter 5, consistent hashing, is the fix: only about 1/N of the keys move.
+
+Hashes show up all over this book for the same reasons: picking a shard, deduplicating URLs in a crawler, generating short codes, and checking whether a file has changed.
+
+<Note>
+Same input, same output, evenly spread: that's all you need to know about hashing to follow every design here.
+</Note>
