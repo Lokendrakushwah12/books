@@ -22,8 +22,9 @@ import { Trifecta } from "@/components/Trifecta";
 import { Checkpoint } from "@/components/Checkpoint";
 import { FanOutCost } from "@/components/FanOutCost";
 import { EvalCI } from "@/components/EvalCI";
+import { Video } from "@/components/Video";
 
-const components: MDXComponents = { Note, Work, Tradeoff, Estimator, TokenBucket, HashRing, Quorum, Snowflake, Fanout, CacheSim, QueueSim, LatencyLadder, Availability, ShortCode, AgentLoop, Compounding, PassK, ContextBudget, CacheCost, PrefixBreak, RouterCost, Trifecta, Checkpoint, FanOutCost, EvalCI };
+const components: MDXComponents = { Note, Work, Tradeoff, Estimator, TokenBucket, HashRing, Quorum, Snowflake, Fanout, CacheSim, QueueSim, LatencyLadder, Availability, ShortCode, AgentLoop, Compounding, PassK, ContextBudget, CacheCost, PrefixBreak, RouterCost, Trifecta, Checkpoint, FanOutCost, EvalCI, Video };
 
 export function useMDXComponents(): MDXComponents {
   return components;

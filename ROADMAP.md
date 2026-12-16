@@ -155,6 +155,54 @@ Add the checklist to CLAUDE.md so new figures start compliant.
 **Measure.** For predict-gated figures: the share of correct picks on the recall card tied to that
 figure, before and after its redesign.
 
+## 5b. Narrated explainer videos, on the pages that need them
+
+**Mechanism.** Some ideas are about change: a curve that falls, a queue that grows, a cache that
+breaks. A narrated animation puts the voice and the moving picture on one clock, which a static page
+can't. In S27, narration beats on-screen text (modality, g = 0.38), words timed to the picture beat
+words apart from it (temporal contiguity, g = 0.78), and animation beats a static graphic (g = 0.23).
+These effects are larger for system-paced media, which a video is.
+
+**What it can't do.** Watching is passive, so a video adds no retrieval practice. Keep it optional
+and short, and keep the card that follows as the real check.
+
+**Rules**
+- **Only a page whose idea moves gets a video:** a curve, a process or a mechanism. Checklists,
+  definitions, comparisons and design walkthroughs don't. Reading them is faster.
+- **The video comes after the figure's predict gate, never before it.** A video above the gate
+  gives the answer away.
+- **One idea, 30–90 s.** The video comes from the page's own numbers, checked against the same two
+  sources.
+- **Behind a button.** `<Video>` loads nothing until it's clicked.
+- **One look and one voice across a book** (riso, Caramel-2), so the videos read as a series.
+
+**Made so far:** `agents/reliability/errors-compound` (pilot, 40 s).
+
+**Next, one per moving figure** (an existing simulator is the storyboard):
+
+| Book | Page | Why it moves |
+| --- | --- | --- |
+| agents | the-loop / one task, turn by turn | the loop is a process |
+| agents | reliability / pass^k | two curves split as k grows |
+| agents | context / the window is a budget | the window fills, then something gets cut |
+| agents | cost-latency / prompt caching, keeping the prefix stable | one changed byte invalidates the cache after it |
+| agents | multi-agent / what it costs | the fan-out trade: tokens against wall-clock time |
+| agents | security / the lethal trifecta | three capabilities meet, and data leaves |
+| system-design | rate-limiter / the algorithms | tokens refill and drain |
+| system-design | consistent-hashing / virtual nodes | keys move when a node joins |
+| system-design | scale / message queue | the queue grows as load nears capacity |
+| system-design | scale / cache | hit rate against cache size |
+| system-design | key-value-store / building blocks | quorum overlap, R + W > N |
+| system-design | news-feed / fan-out | push against pull as follower count grows |
+
+Skip the rest of the moving figures (estimator, latency ladder, availability, Snowflake, short
+code, router, eval CI, checkpoint) unless their recall cards keep lapsing. They're arithmetic the
+static figure already shows.
+
+**Measure.** On pages with a video: the play rate, the completion rate, and the correct-pick rate
+on that page's recall cards, compared between readers who watched and readers who didn't. That
+needs the opt-in event log below. If watchers don't do better, stop making videos.
+
 ## 6. Calibration feedback, shown where it changes behaviour
 
 **Mechanism.** Comparing your confidence against an external standard improves monitoring (S28: g =
@@ -186,7 +234,8 @@ that lapsed.
 1. Item 1: "Reread this" links, `why` on right options, end-of-batch feedback in review.
 2. Item 3: two-correct rule for new cards.
 3. Item 2: variants, starting with the 30 cards that lapse most.
-4. Item 5: figure audit.
+4. Item 5: figure audit, then item 5b: one video for each moving figure in the table, agents first.
+   Stop if readers who watched don't recall better than readers who didn't.
 5. Item 4: worked-then-faded drills.
 6. Item 6: calibration nudges.
 

@@ -68,6 +68,12 @@ Available in every section (registered in `apps/web/mdx-components.tsx`):
   `Figure > Body > Stage > Panel`, `Stats > StatCard`, `Adjust > Knob` (equal-width scrubber
   sliders) and `RunButton` with `useClock` for anything that plays over time. Register each new
   figure in `mdx-components.tsx`.
+- `<Video src poster length title />`: an optional narrated explainer. It shows as a button and
+  loads nothing until clicked. Put it after the figure's predict gate, never before it, and only
+  on pages whose idea moves (ROADMAP item 5b). Make it with the claude-s `explainer-lesson`
+  skill: riso look, Caramel-2 voice (`ENGINE=caramel node narrate.mjs`). Keep the project in
+  `~/Movies/explainer-lessons/<slug>`, and save the MP4 and a JPG poster to
+  `apps/web/public/videos/<book>/`.
 
 ## Conventions
 
