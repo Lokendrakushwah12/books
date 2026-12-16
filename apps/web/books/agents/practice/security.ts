@@ -76,11 +76,11 @@ export default {
       ],
     },
     "the-lethal-trifecta": {
-      attempt: "An agent reads your private email and browses the web, but has no tool that sends anything anywhere. A page it reads contains an injection. What is the realistic worst case?",
+      attempt: "An agent reads your private email and summarises web pages you paste into it, but has no tool that makes requests or sends anything. A pasted page contains an injection. What is the realistic worst case?",
       attemptOptions: [
         { t: "It can be misled but has nowhere to send the secret, so it stays put", ok: true, why: "Without an outbound leg the trifecta is broken; a silly summary wastes time but steals nothing." },
         { t: "It leaks your email, because injection always means data theft", ok: false, why: "Theft needs all three legs; this agent lacks a way to send data out." },
-        { t: "Nothing at all, because reading email and browsing are both read-only", ok: false, why: "It can still be misled into a wrong answer; it just can't exfiltrate." },
+        { t: "Nothing at all, because reading email and reading pages are both read-only", ok: false, why: "It can still be misled into a wrong answer; it just can't exfiltrate." },
         { t: "It leaks only if the email is encrypted, since the model can't read it otherwise", ok: false, why: "Encryption isn't the issue; the missing outbound channel is." },
         { t: "It is safe only if the page is on a domain you don't trust", ok: false, why: "Trusting the domain doesn't matter; text you didn't write is untrusted wherever it sits." },
       ],

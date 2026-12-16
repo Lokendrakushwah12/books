@@ -150,10 +150,6 @@ Length targets are before narration; Caramel usually comes in 10–20% longer.
 - **Sources:** [anth-mars].
 
 **6. The lethal trifecta** (`security/03-the-lethal-trifecta`, ~40 s)
-- **Before making it,** fix the page. Its prose says the starting agent "reads your email and
-  browses the web, but has no outbound channel", but browsing is itself an outbound channel. That
-  is the same error the predict question had. Change it to match the figure's question: it
-  summarises web pages *you paste in* and has no tool that makes requests.
 - **Claim:** Injection turns into theft only when one agent has all three legs. Cut one leg and
   the chain breaks.
 - **Figure:** three legs as connected boxes, with a secret travelling along them. It is stopped at
