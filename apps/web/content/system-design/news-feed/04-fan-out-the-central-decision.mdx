@@ -18,6 +18,6 @@ Build the feed when the user opens it: fetch recent posts from everyone they fol
 - **Push** for most users (fast reads, cheap because they have few followers).
 - **Pull** for celebrities: their posts are fetched at read time and merged in.
 
-Consistent hashing helps spread the hot keys.
+Consistent hashing spreads users across servers, but one celebrity's key still lands on one server, so cache it there and in front of it.
 
 <Fanout />

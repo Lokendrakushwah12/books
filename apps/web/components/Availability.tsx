@@ -22,7 +22,7 @@ export function Availability() {
   const down = dur((1 - total) * YEAR_MIN)
   const downOne = dur((1 - a) * YEAR_MIN)
   return (
-    <Figure predict={"Three services each at 99.9% sit in a chain; a request needs all three. Is the whole thing more or less available than 99.9%, and by how much?"} n="2.3" title="How availability composes." caption="Dependencies in a chain multiply: the whole is less available than any part. Redundant copies in parallel only fail together, which is how you claw the nines back.">
+    <Figure predict={"Three services, each 99.9% available, sit in a chain and a request needs all three. How available is the whole path?"} n="2.3" title="How availability composes." caption="Dependencies in a chain multiply: the whole is less available than any part. Redundant copies in parallel only fail together, which is how you claw the nines back.">
       <Body>
         <Stage>
           <Panel title="Request path" meta={`${chain} hops × ${copies} cop${copies > 1 ? "ies" : "y"}`}>
@@ -41,7 +41,7 @@ export function Availability() {
           </Panel>
         </Stage>
         <Stats>
-          <StatCard label="Whole system" value={(total * 100).toFixed(total > 0.9999 ? 4 : 3)} unit="%" tone={total >= a ? "good" : "bad"} caption={total >= a ? "Better than one component" : "Worse than any one component"} />
+          <StatCard label="Whole system" value={(total * 100).toFixed(total > 0.9999 ? 4 : 3)} unit="%" tone={total > a ? "good" : total < a ? "bad" : undefined} caption={total > a ? "Better than one component" : total < a ? "Worse than any one component" : "Same as one component"} />
           <StatCard color={C.rose} label="Downtime per year" value={down.v} unit={down.u} caption={`One component alone: ${downOne.v} ${downOne.u}`} />
           <StatCard color={C.violet} label="Each hop with copies" value={(one * 100).toFixed(one > 0.99999 ? 5 : 3)} unit="%" caption="1 − (1 − a)^copies" />
         </Stats>

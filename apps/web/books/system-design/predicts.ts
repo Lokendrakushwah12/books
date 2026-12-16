@@ -60,7 +60,7 @@ export const predicts: Record<string, Choice> = {
     q: "Four servers, one point each on the hash ring. How even is the load, and what share of keys moves when a fifth server joins?",
     options: [
       { t: "Even load; about 80% of keys move", ok: false, why: "80% is what hash mod N moves; and one random point per server gives arcs of very different lengths." },
-      { t: "Very uneven, with one server over twice its fair share; about a third of keys move", ok: true, why: "With one point each the arcs are random lengths, and only keys on the new server's arc move, far fewer than with mod N." },
+      { t: "Very uneven, with one server over twice its fair share; about a third of keys move", ok: true, why: "With one point each the arcs are random lengths, and only keys on the new server's arc move, far fewer than with mod N. On average that's about 1/(N+1) of keys, a fifth here; with one point each, the share you see swings around that." },
       { t: "Even load; no keys move at all", ok: false, why: "The new server takes over the keys on its arc, so some keys must move." },
       { t: "Very uneven; every key moves because the ring is rebuilt", ok: false, why: "Existing points stay where they are, so keys outside the new server's arc keep their owner." },
     ],

@@ -26,9 +26,10 @@ export function QueueSim() {
   const maxDepth = Math.max(1, ...series.map((p) => p.depth))
   const maxIn = Math.max(cap, ...series.map((p) => p.inRate))
   const last = shown.at(-1)!
-  const drain = series.findIndex((p, i) => i >= 30 && p.depth === 0)
+  const peakDepth = series.at(-1)!.peak
+  const drain = series.findIndex((p, i) => i >= 30 && p.depth === 0) // first empty second after the spike ends at 30 s
   return (
-    <Figure predict={"Traffic triples for 15 seconds while workers keep their normal capacity. With a queue in front, what happens to those extra requests, and when does the backlog clear?"} n="1.9" title="A queue absorbs a spike." caption="Traffic triples for 15 seconds. Without a queue, everything above worker capacity is dropped; with one, it waits and drains once the spike passes." note="Simulated over 60 seconds">
+    <Figure predict={"Traffic triples from 800/s to 2,400/s for 15 seconds; workers handle 1,000/s. With a queue in front, what happens to the extra requests?"} n="1.9" title="A queue absorbs a spike." caption="Traffic triples for 15 seconds. Without a queue, everything above worker capacity is dropped; with one, it waits and drains after the spike, as fast as the spare capacity allows." note="Simulated over 60 seconds">
       <Body>
         <Stage>
           <Panel title="Incoming vs capacity" status={running ? { label: "Running", color: C.sky } : { label: "Done", color: C.green }} meta={`${last.s + 1}s / ${SECONDS}s`}>
@@ -51,7 +52,7 @@ export function QueueSim() {
         </Stage>
         <Stats>
           <StatCard color={C.violet} label="Peak backlog" value={compact(series.at(-1)!.peak)} unit="msgs" caption="Messages waiting at the worst moment" />
-          <StatCard label="Back to empty" value={drain < 0 ? "> 60" : drain + 1} unit="s" caption={drain < 0 ? "Still draining when the run ends" : "Add workers to drain faster"} tone={drain < 0 ? "bad" : "good"} />
+          <StatCard label="Back to empty" value={peakDepth === 0 ? "0" : drain < 0 ? "> 30" : drain - 29} unit="s after spike" caption={peakDepth === 0 ? "Workers kept up: nothing queued" : drain < 0 ? "Still draining when the run ends" : "Add workers to drain faster"} tone={drain < 0 ? "bad" : "good"} />
           <StatCard color={C.amber} label="Dropped without a queue" value={compact(series.reduce((a, p) => a + Math.max(0, p.inRate - cap), 0))} unit="reqs" caption="What a synchronous design would shed" />
         </Stats>
       </Body>

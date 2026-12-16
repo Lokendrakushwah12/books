@@ -17,6 +17,6 @@ An agent's next request is its last request plus a little more. Almost the entir
 
 <CacheCost />
 
-The figure models the run from the previous section (40 turns, 10k growing by 3k per turn, reads at 10%, writes at 125%). Its outputs are a model, not measurements. At a 90% hit rate the run costs about 26% of the uncached price; at 100%, about 15%; at 0%, 125%, because you pay to write entries nobody reads. Its break-even hit rate, about 22%, averages over a run with misses and is not the same thing as the per-entry "one read" rule above.
+The figure models the run from the previous section (40 turns, 10k growing by 3k per turn, reads at 10%, the common rate, writes at 125%). Its outputs are a model, not measurements. At a 90% hit rate the run costs about 26% of the uncached price; at 100%, about 15%; at 0%, 125%, because you pay to write entries nobody reads. Its break-even hit rate, about 23%, averages over a run with misses and is not the same thing as the per-entry "one read" rule above.
 
 Anthropic's pricing page gives a concrete case: an Opus 5.5 session of 50k input and 15k output over an hour costs $0.58, and $0.428 when 40k of that input is read from cache (as of 2026-12-11) [anth-pricing]. Both totals include $0.08 of session runtime, so the token saving alone is larger in proportion.

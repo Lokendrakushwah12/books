@@ -3,7 +3,7 @@ You will see agent results reported as a success rate. Ask which one.
 - **pass@k**: run the task `k` times. Did *at least one* run succeed?
 - **pass^k**: run the task `k` times. Did *every* run succeed?
 
-The τ-bench paper defines pass^k for the second kind: per task, the probability that `k` separate tries all come out right, then averaged across the task set [taubench]. For a simple picture, assume one success rate `p` per try and independent tries. Then pass@k is one minus `(1 - p)` to the `k`, and pass^k is `p` to the `k`. The real estimators work task by task and average, but the shapes are the same. Try a guess before using the figure.
+The τ-bench paper defines pass^k for the second kind: per task, the probability that `k` separate tries all come out right, then averaged across the task set [taubench]. For a simple picture, assume one success rate `p` per try and independent tries. Then pass@k is one minus `(1 - p)` to the `k`, and pass^k is `p` to the `k`. The real estimators work task by task and average, but the direction is the same. Try a guess before using the figure.
 
 <PassK />
 

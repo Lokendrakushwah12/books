@@ -90,7 +90,11 @@ for (const book of bookSlugs) {
     const src = read(`../components/${f}`), name = f.slice(0, -4)
     const n = src.match(/<Figure predict=\{[^}]*\} n=(?:"([\d.]+)"|\{n\})/)
     if (!n || !new RegExp(`<${name}[\\s/>]`).test(mdx)) continue
-    gates.push(`fig:${n[1] ?? src.match(/\bn = "([\d.]+)"/)![1]}`)
+    const key = `fig:${n[1] ?? src.match(/\bn = "([\d.]+)"/)![1]}`
+    gates.push(key)
+    // the gate shows predicts.ts's question; the component's own copy must not drift from it
+    const own = src.match(/<Figure predict=\{"([^"]*)"\}/)?.[1]
+    if (own && predicts[key]) assert.equal(own, predicts[key].q, `${book} ${key}: ${name}.tsx's predict text differs from predicts.ts`)
   }
   for (const g of gates) assert.ok(predicts[g], `${book}: ${g} has no predict choices`)
   console.log(`${book} ok: ${Object.keys(practice).length} chapters, ${ids.size} cards, ${drills} drills, ${gates.length} predict gates, ${scenarios.length} scenarios`)

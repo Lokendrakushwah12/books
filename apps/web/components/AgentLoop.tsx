@@ -28,7 +28,7 @@ export function AgentLoop() {
   const calls = shown.filter((s) => s.call).length
   const done = i === TRACE.length
   return (
-    <Figure predict={"In a basic agent loop, what makes the loop stop?"} n="2.1" title="The loop." caption="An agent is a model called in a loop. Each turn it either asks for a tool call, whose result is appended to the conversation, or answers without one, which ends the loop. Everything else, planning included, happens inside that.">
+    <Figure predict={"In this trace, an agent fixes a failing checkout test. What ends the loop?"} n="2.1" title="The loop." caption="An agent is a model called in a loop. Each turn it either asks for a tool call, whose result is appended to the conversation, or answers without one, which ends the loop. Everything else, planning included, happens inside that.">
       <Body>
         <Stage>
           <Panel title="Trace" status={done ? { label: "finished", color: C.green } : { label: "running", color: C.amber }} meta={`turn ${shown.filter((s) => s.who === "model").length}`}>

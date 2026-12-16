@@ -10,17 +10,17 @@ export function Fanout() {
   const [posts, setPosts] = useState(5)
   const [reads, setReads] = useState(20)
   const f = Math.round(10 ** followersExp)
-  const push = { write: f * posts, read: 1 }
-  const pull = { write: 1, read: FOLLOWS }
+  const push = { write: f * posts, read: 1 } // one read per feed load: the feed is prebuilt
+  const pull = { write: posts, read: FOLLOWS } // one write per post; each load reads everyone followed
   const hybrid = f >= CELEB ? pull : push
   const rows = [
-    { name: "Fan-out on write (push)", write: push.write, read: push.read, color: C.amber },
+    { name: "Fan-out on write (push)", write: push.write, read: push.read * reads, color: C.amber },
     { name: "Fan-out on read (pull)", write: pull.write, read: pull.read * reads, color: C.sky },
   ]
   const max = Math.log10(Math.max(...rows.flatMap((r) => [r.write, r.read]), 10))
   const w = (v: number) => `${Math.max(2, (Math.log10(Math.max(1, v)) / max) * 100)}%`
   return (
-    <Figure predict={"An account with 50 million followers posts once. Should the system copy that post into every follower's feed right away? What breaks if it does?"} n="11.1" title="Push vs pull feeds." caption="Push precomputes every follower's feed when you post; pull assembles yours when you open the app. Bars are operations per day on a log scale.">
+    <Figure predict={"An account with 50 million followers posts once. What should the feed system do with that post?"} n="11.1" title="Push vs pull feeds." caption="Push precomputes every follower's feed when you post; pull assembles yours when you open the app. Bars are operations per day on a log scale.">
       <Body>
         <Stage>
           {rows.map((r) => (

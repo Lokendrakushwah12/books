@@ -15,7 +15,7 @@ export function Compounding() {
   const fixed = stepOk ** n
   const steps = Array.from({ length: 40 }, (_, i) => i + 1)
   return (
-    <Figure predict={"Each step of an agent's task succeeds 95% of the time. Roughly how often does a 20-step task finish with no mistakes?"} n="3.1" title="Errors compound." caption="A task succeeds only if every step does, so per-step reliability gets raised to the power of the number of steps. Checking each step and redoing the ones that fail is what bends the curve back up.">
+    <Figure predict={"Each step of an agent's task succeeds 95% of the time and nothing checks the steps. Roughly how often does a 20-step task finish with no mistakes?"} n="3.1" title="Errors compound." caption="A task succeeds only if every step does, so per-step reliability gets raised to the power of the number of steps. Checking each step and redoing the ones that fail is what bends the curve back up.">
       <Body>
         <Stage>
           <Panel title="Task success by length" meta={`p = ${p}% per step`}>
@@ -36,7 +36,7 @@ export function Compounding() {
         <Stats>
           <StatCard color={C.rose} label={`${n}-step task, no checking`} value={(raw * 100).toFixed(1)} unit="%" caption="p to the power n" tone={raw < 0.5 ? "bad" : undefined} />
           <StatCard color={C.green} label="With checking and redo" value={(fixed * 100).toFixed(1)} unit="%" caption={`Each step now ${(stepOk * 100).toFixed(2)}% reliable`} tone={fixed >= 0.9 ? "good" : undefined} />
-          <StatCard label="Longest task at 50%" value={Math.floor(Math.log(0.5) / Math.log(p / 100))} unit="steps" caption="Where a coin flip beats the agent" />
+          <StatCard label="Longest task at 50%, no checking" value={Math.floor(Math.log(0.5) / Math.log(p / 100))} unit="steps" caption="Where a coin flip beats the agent" />
         </Stats>
       </Body>
       <Adjust>

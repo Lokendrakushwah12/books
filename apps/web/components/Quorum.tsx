@@ -12,12 +12,12 @@ export function Quorum() {
   const writeOk = up >= W, readOk = up >= R
   const wrote = (i: number) => writeOk && i < W
   const readSet = Array.from({ length: n }, (_, i) => i).filter((i) => i < up).slice(-R)
-  const overlap = readSet.some((i) => wrote(i))
+  const overlap = readOk && writeOk && readSet.some((i) => wrote(i)) // a blocked read sees nothing
   return (
-    <Figure predict={"With 3 replicas, writes waiting for 2 acks and reads asking 2 replicas: can a read ever miss the latest write? What if one replica dies?"} n="6.1" title="Quorum reads and writes." caption="A write waits for W acks (amber), a read asks R replicas (blue). The read sees the latest write only if the two sets overlap, which W + R > N guarantees." note={undefined}>
+    <Figure predict={"Three replicas, writes wait for 2 acks, reads ask 2 replicas. Can a read miss the latest write, and what happens if one replica dies?"} n="6.1" title="Quorum reads and writes." caption="A write waits for W acks (amber), a read asks R replicas (blue). The read sees the latest write only if the two sets overlap, which W + R > N guarantees." note={undefined}>
       <Body>
         <Stage>
-          <Panel title="Replicas" status={overlap ? { label: "Read sees latest write", color: C.green } : { label: readOk && writeOk ? "Read may be stale" : "Unavailable", color: C.rose }} meta={`N=${n} W=${W} R=${R}`}>
+          <Panel title="Replicas" status={overlap ? { label: "Read sees latest write", color: C.green } : { label: readOk && writeOk ? "Read may be stale" : !readOk && !writeOk ? "Unavailable" : !readOk ? "Reads blocked" : "Writes blocked", color: C.rose }} meta={`N=${n} W=${W} R=${R}`}>
             <div className="flex flex-wrap gap-2">
               {Array.from({ length: n }, (_, i) => {
                 const isUp = i < up

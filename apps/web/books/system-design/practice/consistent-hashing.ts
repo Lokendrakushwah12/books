@@ -75,11 +75,11 @@ export default {
           id: "ch.vnodes",
           q: "How do virtual nodes even out load and handle servers of different capacity? (select all that apply)",
           a: "Each physical server is placed at many points on the ring (100 to 200 is typical), so its share is the sum of many small random slices and averages out to within a few percent. A more powerful server simply gets more virtual nodes.",
-          points: ["Many ring positions per physical server", "Many small slices average out", "100 to 200 vnodes gives a few percent variance", "More vnodes for bigger servers"],
+          points: ["Many ring positions per physical server", "Many small slices average out", "100 to 200 vnodes keeps the spread to about 5–10%", "More vnodes for bigger servers"],
           options: [
             { t: "Each physical server is placed at many points on the ring", ok: true },
             { t: "A server's share is the sum of many small slices, which averages out", ok: true },
-            { t: "Around 100 to 200 virtual nodes per server keeps variance to a few percent", ok: true },
+            { t: "Around 100 to 200 virtual nodes per server keeps the load spread to about 5–10%", ok: true },
             { t: "A more powerful server is given more virtual nodes", ok: true },
             { t: "Each virtual node uses a different hash function to avoid collisions", ok: false, why: "Usually one hash is applied to labels like server#1, server#2; the point is many positions, not avoiding collisions." },
             { t: "You need around 10,000 virtual nodes per server before load evens out", ok: false, why: "A few hundred already gets within a few percent; 10,000 mostly bloats metadata." },

@@ -13,16 +13,16 @@ export function ContextBudget() {
   const raw: number[] = [], comp: number[] = []
   let c = base, compactions = 0
   for (let t = 0; t < turns; t++) {
-    raw.push(base + perTurn * t)
+    raw.push(base + perTurn * (t + 1)) // turn t+1 holds S + (t+1)·Δ, the prose's formula
     if (c + perTurn > (windowK * at) / 100) { c = base + summary; compactions++ }
     else c += perTurn
     comp.push(c)
   }
   const fullAt = Math.ceil((windowK - base) / perTurn)
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
-  const rawUsable = raw.map((x) => Math.min(x, windowK))
+  const rawUsable = raw.filter((x) => x <= windowK) // without compaction the run stops at the window
   return (
-    <Figure predict={"An agent adds about 4k tokens of tool output per turn. Over 120 turns, how does the total input it re-reads grow with the number of turns?"} n="5.1" title="The context window is a budget." caption="Every turn re-sends the whole conversation, so the input you pay for grows with the square of the session length, and the window fills long before the task is done. Compaction trades detail for room: summarise, drop the raw history, keep going.">
+    <Figure predict={"System prompt and tools take 12k tokens, each turn adds 4k, the window is 200k and nothing is compacted. When is the window full, and how does the total input re-read grow with session length?"} n="5.1" title="The context window is a budget." caption="Every turn re-sends the whole conversation, so the input you pay for grows with the square of the session length, and the window fills long before the task is done. Compaction trades detail for room: summarise, drop the raw history, keep going.">
       <Body>
         <Stage>
           <Panel title="Context per turn" meta={`${windowK}k window`}>

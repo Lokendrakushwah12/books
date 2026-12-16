@@ -24,7 +24,7 @@ export function PrefixBreak() {
   const total = SEGS.reduce((a, s) => a + s.t, 0)
   const reused = SEGS.slice(0, at).reduce((a, s) => a + s.t, 0)
   return (
-    <Figure predict={"A prompt cache only reuses an exact prefix. If you put the current time at the top of the system prompt, how much of a long agent prompt can be served from cache on the next turn?"} n="8.2" title="Caches match prefixes." caption="The cache key is the prompt up to the first changed token. Anything that varies, like a timestamp, a reordered tool list or an edited old turn, throws away every token after it. Keep the stable parts first and only ever append.">
+    <Figure predict={"A 79k-token prompt is cached as tools, then system prompt, then messages. If you put the current time at the top of the system prompt, how much of it can be served from cache on the next turn?"} n="8.2" title="Caches match prefixes." caption="The cache key is the prompt up to the first changed token. Anything that varies, like a timestamp, a reordered tool list or an edited old turn, throws away every token after it. Keep the stable parts first and only ever append.">
       <Body>
         <Stage>
           <Panel title="The prompt, top to bottom" meta={`${total}k tokens`}>

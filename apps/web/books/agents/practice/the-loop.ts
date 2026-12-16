@@ -53,7 +53,7 @@ export default {
           a: "About 2,800 tokens, so tool output dominates the context and the model's own words are a small fraction. On real tasks with dozens of calls and full file reads, this is how a window fills up.",
           points: ["About 2,800 of 3,300 tokens", "Tool output dominates", "Model's own words are a small fraction"],
           options: [
-            { t: "About 500 tokens; most of the growth is the model's reasoning", ok: false, why: "That reverses it: about 500 is the model's share, and tool results are about 2,800." },
+            { t: "About 500 tokens; most of the growth is the model's reasoning", ok: false, why: "That reverses it: about 400 is the model's share, and tool results are about 2,800." },
             { t: "About 2,800 tokens; tool results dominate", ok: true },
             { t: "About 1,650 tokens; it splits evenly between tool output and the model", ok: false, why: "The model's own words are a small fraction; tool results are about 2,800." },
             { t: "Almost none; tool results are dropped once the model has read them", ok: false, why: "Results are appended and stay in the conversation; that is why context grows." },

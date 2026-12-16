@@ -14,7 +14,7 @@ export function RouterCost() {
   const cost = smallShare * sp + (1 - smallShare) * 1
   const quality = 1 - (1 - e) * (1 - a) * (1 - smallHard / 100)
   return (
-    <Figure predict={"70% of requests are easy. A small model costs a tenth as much and handles easy ones well. With a router that's right 90% of the time, roughly what share of the big-model-only cost do you pay?"} n="8.3" title="Routing trades a little quality for a lot of cost." caption="Most traffic is easy. Sending it to a smaller, cheaper model cuts cost almost in proportion; what you pay for is the router's mistakes, mainly hard requests it sends to the small model.">
+    <Figure predict={"70% of requests are easy. A small model costs a tenth as much, solves every easy request and 30% of hard ones. With a router that's right 90% of the time, roughly what share of the big-model-only cost do you pay?"} n="8.3" title="Routing trades a little quality for a lot of cost." caption="Most traffic is easy. Sending it to a smaller, cheaper model cuts cost almost in proportion; what you pay for is the router's mistakes, mainly hard requests it sends to the small model.">
       <Body>
         <Stage>
           <Panel title="Where requests go" meta={`router ${acc}% right`}>

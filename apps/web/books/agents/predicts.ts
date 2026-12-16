@@ -44,7 +44,7 @@ export const predicts: Record<string, Choice> = {
       { t: "About 10%, the cached read price", ok: false, why: "The new tail of each turn is written at 125%, and 10% of turns miss and rewrite everything." },
       { t: "About 26%", ok: true, why: "Most of each request is read at 10%; misses and new tokens at 125% bring the run to about 26% of the uncached price." },
       { t: "About 90%: only the new 3k each turn is saved", ok: false, why: "It is the other way round: the long repeated prefix is what gets cheap, and only the new tail pays full price." },
-      { t: "More than uncached, because writes cost 125%", ok: false, why: "That happens only below the break-even hit rate of about 22%; at 0% hits the run costs 125%." },
+      { t: "More than uncached, because writes cost 125%", ok: false, why: "That happens only below the break-even hit rate of about 23%; at 0% hits the run costs 125%." },
     ],
   },
   "fig:8.2": {

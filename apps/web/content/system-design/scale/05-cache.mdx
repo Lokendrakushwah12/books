@@ -1,4 +1,4 @@
-A cache is fast memory (Redis, Memcached) holding results of expensive or frequent reads. The standard pattern is **cache-aside** (read-through by the app):
+A cache is fast memory (Redis, Memcached) holding results of expensive or frequent reads. The standard pattern is **cache-aside** (also called lazy loading): the app, not the cache, loads from the database on a miss.
 
 <CacheSim />
 
@@ -11,4 +11,4 @@ Rules for using one:
 - **Set an expiry (TTL).** Too short and you hammer the DB; too long and you serve stale data.
 - **Consistency is hard.** Updating the DB and the cache is not atomic. Most systems invalidate (delete the key) on write and accept a brief window of staleness.
 - **Avoid a single cache box.** It becomes a single point of failure. Run several, and over-provision memory.
-- **Eviction policy:** LRU (least recently used) is the default; LFU and FIFO exist for specific patterns.
+- **Eviction policy:** LRU (least recently used) is the usual choice; LFU and FIFO exist for specific patterns.

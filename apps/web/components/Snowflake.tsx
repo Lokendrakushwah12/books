@@ -18,11 +18,12 @@ export function Snowflake() {
   const seq = useRef({ ms: 0n, n: 0n })
   const make = () => {
     const now = BigInt(Date.now()) - EPOCH
-    if (now === seq.current.ms) seq.current.n = (seq.current.n + 1n) & 4095n
+    // ponytail: a real generator waits for the next millisecond when the 4,096 sequence numbers run out; moving to the next ms models that
+    if (now <= seq.current.ms) { seq.current.n = (seq.current.n + 1n) & 4095n; if (seq.current.n === 0n) seq.current.ms += 1n }
     else seq.current = { ms: now, n: 0n }
-    return (now << 22n) | (3n << 17n) | (17n << 12n) | seq.current.n
+    return (seq.current.ms << 22n) | (3n << 17n) | (17n << 12n) | seq.current.n
   }
-  const burst = () => setIds((prev) => [...Array.from({ length: rate }, make), ...prev].slice(0, 8))
+  const burst = () => setIds((prev) => [...Array.from({ length: rate }, make).reverse(), ...prev].slice(0, 8)) // newest first
   useEffect(() => {
     if (!running) return
     const id = setInterval(burst, 400)
@@ -33,7 +34,7 @@ export function Snowflake() {
   const bits = latest === undefined ? "0".repeat(64) : latest.toString(2).padStart(64, "0")
   const starts = FIELDS.map((_, i) => FIELDS.slice(0, i).reduce((a, f) => a + f.bits, 0))
   return (
-    <Figure predict={"If you sort Snowflake IDs numerically, what order do the records come out in, and why?"} n="7.1" title="Snowflake IDs." caption="64 bits: time first, so sorting by ID sorts by creation; machine fields make every generator unique; the sequence separates IDs made in the same millisecond.">
+    <Figure predict={"If you sort Snowflake IDs as numbers, what order do the records come out in?"} n="7.1" title="Snowflake IDs." caption="64 bits: time first, so sorting by ID sorts by creation; machine fields make every generator unique; the sequence separates IDs made in the same millisecond.">
       <Body>
         <Stage>
           <Panel title="Latest ID" status={running ? { label: "Generating", color: C.green } : undefined} meta={latest?.toString() ?? "press Run"}>
