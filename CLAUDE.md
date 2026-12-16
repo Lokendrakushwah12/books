@@ -6,6 +6,9 @@ section, contents menu, progress strip, interactive figures.
 
 ## Adding a book
 
+Use the **add-book** skill (`~/.claude/skills/add-book/`): it runs the whole job below in order, from a
+PDF or from a topic, with the lessons from the books so far. The steps here are the mechanics it follows.
+
 1. **Write the chapters** as `apps/web/content/<book>/<chapter>.mdx`, one file per chapter, each
    section starting with `## Title`. Write in your own words: summarise and explain, never copy the
    source's text, figures or code. Keep what someone uses at work: the idea from first principles,
