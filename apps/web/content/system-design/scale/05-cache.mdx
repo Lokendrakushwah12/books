@@ -7,6 +7,8 @@ A cache is fast memory (Redis, Memcached) holding results of expensive or freque
 1. Look in the cache. Hit → return.
 2. Miss → read the database, write the result to the cache, return.
 
+<Video src="/videos/system-design/cache-aside.mp4" poster="/videos/system-design/cache-aside.jpg" length="0:45" title="Cache-aside: 20 times less database load, explained in 45 seconds" />
+
 Rules for using one:
 
 - **Cache read-heavy, rarely-changing data.** Caches are volatile; never the only copy of anything important.

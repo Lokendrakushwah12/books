@@ -6,6 +6,8 @@ A queue is a durable buffer between **producers** (who publish work) and **consu
 
 Example: a user uploads a photo. The web server puts "resize photo 123" on a queue and responds immediately. Workers pull jobs and resize. If the queue grows, add workers.
 
+<Video src="/videos/system-design/queue-spike.mp4" poster="/videos/system-design/queue-spike.jpg" length="0:52" title="A queue absorbs a spike, explained in 52 seconds" />
+
 <Tradeoff title="Queue between services"
   gain={["Decoupling: either side can fail or deploy independently", "Absorbs spikes: the queue grows instead of requests failing", "Scale producers and consumers separately"]}
   cost={["Work becomes asynchronous: no instant result", "Need retries, idempotency and dead-letter handling", "One more system to run and monitor"]} />

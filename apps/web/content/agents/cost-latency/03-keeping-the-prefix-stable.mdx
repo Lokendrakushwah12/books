@@ -4,6 +4,8 @@ A cache matches a prefix, so the first changed token decides everything. Manus p
 
 The figure is a 79k-token prompt in the order Anthropic's API caches it: tools, then system, then messages [anth-cache]. Appending a new message reuses 97% of it. Editing an old turn reuses only what came before that turn, here 22%. A timestamp in the system prompt keeps only the tool definitions, 10%. Changing a tool definition invalidates everything after it, including the system prompt [anth-cache], so nothing is reused. Changing `tool_choice` or images invalidates the message level [anth-cache].
 
+<Video src="/videos/agents/prefix-stable.mp4" poster="/videos/agents/prefix-stable.jpg" length="0:41" title="One changed token, explained in 41 seconds" />
+
 ### What breaks caches in practice
 
 - **Timestamps and request ids early in the prompt.** Put dynamic values at the end, or leave them out [manus], [oai-cache].

@@ -4,6 +4,8 @@ Here is the loop working on a real kind of task: a test started failing after a 
 
 A few things in this trace are worth noticing.
 
+<Video src="/videos/agents/agent-loop.mp4" poster="/videos/agents/agent-loop.jpg" length="0:55" title="One task, turn by turn, explained in 55 seconds" />
+
 **The model gathers before it acts.** Its first move is to run the failing test, not to guess at a fix. Then it searches, then it reads. The first three tool calls only gather information. Good agents look a lot like a careful engineer: reproduce, locate, understand, change, verify.
 
 **It verifies its own change.** After editing, it re-runs the tests. That one call is what turns "I think I fixed it" into "the tests pass". Chapter 3 shows why this habit matters more than almost anything else.

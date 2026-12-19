@@ -65,6 +65,25 @@ across twelve videos.
 | 3 | cache, token bucket, queue (system-design, simulators already define the numbers) |
 | 4 | hash ring, quorum, push vs pull |
 
+## Status (2026-12-19)
+
+All twelve are made and live behind their buttons:
+- **agents:** `pass-k`, `window-budget`, `prefix-stable`, `agent-loop`, `fanout-cost`, `trifecta`
+- **system-design:** `cache-aside`, `token-bucket`, `queue-spike`, `virtual-nodes`, `quorum`, `push-vs-pull`
+
+The projects are under `~/Movies/explainer-lessons/<slug>`. Each `lesson.js` header shows its arithmetic.
+
+**Checks:** every video is at −14 LUFS ±0.1, has no red in filmgate (the only yellow is "fast motion", which is this format's look), passes `--mix` with every line heard, and plays from its button. None has been listened to with sound yet.
+
+**Where the video follows the page or component instead of the card:**
+- **Context budget:** doubling the turns gives 3.5×, not 4×. Compaction starts at the 80% line.
+- **Cache:** a miss costs 1 + 25 ms, so the average is 6.0 → 1.25 ms.
+- **Token bucket:** 19 of 40 are rejected over 10 s, not a flat half.
+- **Queue:** it is empty 105 s after the spike ends, and still has 15,000 waiting at 60 s.
+- **Virtual nodes:** the spread is 9% at 100 points, and 19.8% of keys move.
+- **Fan-out:** "1.36×".
+- **Quorum:** the video adds the sloppy-quorum and concurrent-write caveat.
+
 ## The cards
 
 Each card gives:

@@ -4,6 +4,8 @@ With 100 virtual nodes per server, the standard deviation of load drops to about
 
 <HashRing />
 
+<Video src="/videos/system-design/virtual-nodes.mp4" poster="/videos/system-design/virtual-nodes.jpg" length="0:44" title="Virtual nodes, explained in 44 seconds" />
+
 <Tradeoff title="Virtual nodes"
   gain={["Even load across servers", "Weight servers by capacity", "When a node leaves, its load spreads over many others, not one neighbour"]}
   cost={["More metadata to store the ring", "Lookup is a binary search over more points (still cheap)"]} />

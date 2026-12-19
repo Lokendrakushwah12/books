@@ -9,6 +9,8 @@ The τ-bench paper defines pass^k for the second kind: per task, the probability
 
 At 70% per try and 8 tries, pass@8 is essentially 100%, and pass^8 is under 6%. Same agent, opposite stories. Anthropic gives a smaller example: 75% per trial means all three of three trials succeed only about 42% of the time [anth-evals]. The two metrics agree at `k` equal to 1 and pull far apart by `k` of 10 [anth-evals].
 
+<Video src="/videos/agents/pass-k.mp4" poster="/videos/agents/pass-k.jpg" length="0:42" title="pass@k and pass^k, explained in 42 seconds" />
+
 ### Which one you need
 
 - **pass@k fits when a human or a checker picks the winner.** A developer who generates five candidate patches and keeps the one that passes tests lives in pass@k.
