@@ -5,8 +5,16 @@ import { Adjust, Body, C, Figure, Knob, Panel, Stage, StatCard, Stats } from "./
 const NINES = [99, 99.5, 99.9, 99.95, 99.99, 99.999]
 const YEAR_MIN = 365.25 * 24 * 60
 
+function pct(x: number) {
+  const d = Math.max(3, Math.ceil(-Math.log10(1 - x)) - 1)
+  return d > 8 ? "> 99.99999999" : (x * 100).toFixed(d)
+}
+
 function dur(min: number) {
-  if (min < 1) return { v: (min * 60).toFixed(0), u: "s" }
+  const s = min * 60
+  if (s < 0.001) return { v: "< 1", u: "ms" }
+  if (s < 1) return { v: (s * 1000).toFixed(0), u: "ms" }
+  if (min < 1) return { v: s.toFixed(0), u: "s" }
   if (min < 120) return { v: min.toFixed(0), u: "min" }
   if (min < 60 * 48) return { v: (min / 60).toFixed(1), u: "h" }
   return { v: (min / 1440).toFixed(1), u: "days" }
@@ -41,9 +49,9 @@ export function Availability() {
           </Panel>
         </Stage>
         <Stats>
-          <StatCard label="Whole system" value={(total * 100).toFixed(total > 0.9999 ? 4 : 3)} unit="%" tone={total > a ? "good" : total < a ? "bad" : undefined} caption={total > a ? "Better than one component" : total < a ? "Worse than any one component" : "Same as one component"} />
+          <StatCard label="Whole system" value={pct(total)} unit="%" tone={total > a ? "good" : total < a ? "bad" : undefined} caption={total > a ? "Better than one component" : total < a ? "Worse than any one component" : "Same as one component"} />
           <StatCard color={C.rose} label="Downtime per year" value={down.v} unit={down.u} caption={`One component alone: ${downOne.v} ${downOne.u}`} />
-          <StatCard color={C.violet} label="Each hop with copies" value={(one * 100).toFixed(one > 0.99999 ? 5 : 3)} unit="%" caption="1 − (1 − a)^copies" />
+          <StatCard color={C.violet} label="Each hop with copies" value={pct(one)} unit="%" caption="1 − (1 − a)^copies" />
         </Stats>
       </Body>
       <Adjust>

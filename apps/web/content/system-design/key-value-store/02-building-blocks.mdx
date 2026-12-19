@@ -12,7 +12,7 @@ Each key is copied to **N** nodes: walk clockwise from the key and take the firs
 - **W** = replicas that must acknowledge a write before it's "done".
 - **R** = replicas that must answer a read.
 
-If **W + R > N**, every read set overlaps every write set in at least one node, so reads see the latest write: strong consistency.
+If **W + R > N**, every read set overlaps every write set in at least one node, so reads see the latest write: strong consistency. Two cases break this in practice. A sloppy quorum (used when nodes are down) counts stand-in nodes outside the usual N, so the overlap is no longer guaranteed. And two writes to the same key at the same moment can both succeed on different nodes, leaving a conflict for versioning to sort out (below).
 
 | Setting | Effect |
 |---|---|
