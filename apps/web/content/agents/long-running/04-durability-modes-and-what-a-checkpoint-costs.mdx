@@ -1,3 +1,5 @@
+<LongRunScene at={3} />
+
 The figure assumed checkpoints were free. They are not. Each save is a database write, sometimes of a large state blob, and it sits on the path between steps. How you pay for it is a real choice.
 
 LangGraph exposes the choice directly as three durability modes (as of December 2026) [lg-persist]. The risk column is our reading of what each mode implies:

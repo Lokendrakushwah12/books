@@ -24,6 +24,8 @@ export type SceneDef = {
   bounds: { x: number; y: number; width: number; height: number }
   navLabel: string
   minWidth?: number
+  // ids of boxes, and wires as "a-b", to light up on a step that adds nothing new (a flow, a failure)
+  focus?: (k: number) => string[]
 }
 
 const H = 48
@@ -43,9 +45,9 @@ const NewBadge = () => (
   <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[var(--fluid-accent)] px-1.5 text-[10px] leading-4 text-white" style={{ fontWeight: 600 }}>New</span>
 )
 
-function BoxNode({ data }: NodeProps<Node<{ label: string; sub?: string; fresh: boolean; w: number; pill?: boolean }>>) {
+function BoxNode({ data }: NodeProps<Node<{ label: string; sub?: string; fresh: boolean; lit: boolean; w: number; pill?: boolean }>>) {
   return (
-    <div style={{ width: data.w }} className={cn("scene-box relative grid place-content-center bg-background text-center", data.pill ? "h-8 rounded-full" : "h-12 rounded-[10px]", data.fresh && "scene-box-fresh")}>
+    <div style={{ width: data.w }} className={cn("scene-box relative grid place-content-center bg-background text-center", data.pill ? "h-8 rounded-full" : "h-12 rounded-[10px]", (data.fresh || data.lit) && "scene-box-fresh")}>
       {data.fresh && <NewBadge />}
       <span className={cn("leading-tight text-foreground", data.pill ? "text-[12px]" : "text-[13px]")} style={{ fontWeight: data.pill ? 400 : 600 }}>{data.label}</span>
       {data.sub && <span className="font-mono text-[10.5px] leading-tight text-muted-foreground">{data.sub}</span>}
@@ -69,8 +71,8 @@ function FrameNode({ data }: NodeProps<Node<{ label?: string; fresh: boolean }>>
 const nodeTypes = { box: BoxNode, dot: DotNode, frame: FrameNode }
 
 function build(def: SceneDef, k: number): { nodes: Node[]; edges: Edge[] } {
-  const last = def.steps.length - 1
-  const fresh = (since: number) => since === k && k > 0 && k < last
+  const fresh = (since: number) => since === k && k > 0
+  const lit = new Set(def.focus?.(k) ?? [])
   const bs = def.boxes(k)
   const at = new Map(bs.map((b) => [b.id, b]))
   const nodes: Node[] = def.frames(k).map((f, i) => ({
@@ -79,7 +81,7 @@ function build(def: SceneDef, k: number): { nodes: Node[]; edges: Edge[] } {
   }))
   for (const b of bs) {
     const w = b.w ?? 120
-    nodes.push({ id: b.id, type: "box", position: { x: b.x - w / 2, y: b.y - (b.pill ? 16 : H / 2) }, data: { label: b.label, sub: b.sub, fresh: fresh(b.since), w, pill: b.pill } })
+    nodes.push({ id: b.id, type: "box", position: { x: b.x - w / 2, y: b.y - (b.pill ? 16 : H / 2) }, data: { label: b.label, sub: b.sub, fresh: fresh(b.since), lit: lit.has(b.id), w, pill: b.pill } })
   }
   const ws = def.wires(k, new Set(at.keys()))
   const pos = (id: string) => at.get(id) ?? def.bus![id]
@@ -89,7 +91,7 @@ function build(def: SceneDef, k: number): { nodes: Node[]; edges: Edge[] } {
   }
   const edges: Edge[] = ws.map(({ a, b }) => {
     const [s, t] = handles(pos(a), pos(b))
-    const f = fresh(Math.max(since(a), since(b)))
+    const f = fresh(Math.max(since(a), since(b))) || lit.has(`${a}-${b}`)
     return {
       id: `${a}-${b}`, source: a, target: b, sourceHandle: `s${s}`, targetHandle: `t${t}`,
       type: "smoothstep", animated: f, className: f ? "scene-edge-fresh" : "scene-edge",

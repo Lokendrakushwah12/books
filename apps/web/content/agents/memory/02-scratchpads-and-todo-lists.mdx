@@ -1,3 +1,5 @@
+<MemoryScene at={1} />
+
 The simplest memory lives inside the current session: a place where the agent writes down its plan and its progress, separate from the raw history of tool calls.
 
 The mechanism can be as plain as a file. Manus has its agent keep a `todo.md` and rewrite it as items are completed [manus]. Chapter 5 described why that helps attention: each rewrite puts the goal at the end of the context. It also helps memory. The todo list is a compact, current statement of what has been done and what remains, which the full history is not. When the history is later summarised or truncated, the list survives intact.

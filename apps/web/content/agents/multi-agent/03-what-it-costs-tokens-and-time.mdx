@@ -1,3 +1,5 @@
+<MultiAgentScene at={2} />
+
 The headline cost figure from the same source: an agent uses about 4x the tokens of a chat interaction, and a multi-agent system about 15x (as of Jun 2025) [anth-mars]. That suggests multi-agent is always the expensive option. The real picture depends on what the single agent would have done instead.
 
 Consider one agent doing five subtasks in sequence. Every model call resends the whole conversation (chapter 8), so by subtask five, each turn re-reads everything from subtasks one to four. Now consider an orchestrator that briefs five subagents. Each starts with only a short brief, builds its own context, and returns a summary. Nobody re-reads anyone else's notes.

@@ -1,3 +1,5 @@
+<ChatScene at={5} />
+
 - **Login:** set status = online, `last_active_at` in a KV store.
 - **Logout:** status = offline.
 - **Disconnection:** networks flap. Don't flip to offline on every drop. Use a **heartbeat**: client pings every ~5 s; if no heartbeat for ~30 s, mark offline.

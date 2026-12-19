@@ -1,3 +1,5 @@
+<MemoryScene at={4} />
+
 Some memory is not about the task at all. It is what the agent should always know about this project or this user: which test command to run, which directory is generated, that the team uses a particular library. This is semantic memory, and harnesses handle it with plain files loaded at session start.
 
 As of 2026-12-11, Claude Code reads a `CLAUDE.md` of persistent project instructions, and can read an `AGENTS.md` in its place. It also keeps an auto-memory file, `MEMORY.md`, and loads its first 200 lines or 25KB at the start of each session [cc-how]. Notice the cap. A memory file that grows without limit becomes a context problem, so the harness bounds what it will load.

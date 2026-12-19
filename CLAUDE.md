@@ -84,7 +84,7 @@ Available in every section (registered in `apps/web/mdx-components.tsx`):
   sliders) and `RunButton` with `useClock` for anything that plays over time. Register each new
   figure in `mdx-components.tsx`.
 - `<Video src poster length title />`: an optional narrated explainer. It shows as a button and
-- `<ScaleScene at={n} />`, `<HarnessScene at={n} />`, `<NotifyScene at={n} />`: one React Flow diagram per chapter that grows section by section (`components/scene.tsx` is the engine; each scene file is only data: steps, boxes, frames, wires). Use it for a chapter that builds one system up piece by piece, not for every chapter. Put it at the top of each section with `at` set to that section's step.
+- `<XScene at={n} />` (ScaleScene, DriveScene, HarnessScene, …): one React Flow diagram per chapter that grows section by section. `components/scene.tsx` is the engine; each scene file is only data (steps, boxes, frames, wires, and `focus` to light a path on a step that adds no new part). Use it for a chapter that builds one system up, not for one that compares options. Put it at the very top of each section with `at` set to that section's index. The add-book skill, step 5b, has the rules.
   loads nothing until clicked. Put it after the figure's predict gate, never before it, and only
   on pages whose idea moves (ROADMAP item 5b). Make it with the claude-s `explainer-lesson`
   skill: riso look, Caramel-2 voice (`ENGINE=caramel node narrate.mjs`). Keep the project in

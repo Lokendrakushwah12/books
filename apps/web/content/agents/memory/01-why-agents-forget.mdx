@@ -1,3 +1,5 @@
+<MemoryScene at={0} />
+
 An agent's only working memory is its context window, and the window is temporary twice over. It is wiped when the session ends: in Claude Code, for example, each session starts with a fresh context (as of 2026-12-11) [cc-how]. And within a session it is finite, so on a long task something has to give (chapter 5).
 
 Anthropic's work on long-running agents shows what happens when nothing is done about this. Their agent tried to build a full web app across many context windows. Even with compaction, it fell short of a production-quality result [harness-long]. The failure modes were very human [harness-long]:

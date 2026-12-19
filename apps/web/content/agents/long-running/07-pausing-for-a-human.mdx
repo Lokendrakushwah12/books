@@ -1,3 +1,5 @@
+<LongRunScene at={6} />
+
 Some steps should not run without a person: a large refund, a production deploy, an email to a customer. OpenAI's guide names high-risk actions, meaning sensitive, irreversible or high-stakes ones such as cancelling orders or large payments, as the second standard trigger for human intervention [oai-guide]. Chapter 10 explains why the riskiest tools belong behind approval for security reasons as well.
 
 The naive implementation is to block the agent process until someone clicks Approve. That fails for long-running work: approvals take hours, processes get restarted, and a thousand paused runs become a thousand idle processes.

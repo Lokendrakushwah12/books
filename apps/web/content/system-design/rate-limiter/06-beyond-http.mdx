@@ -1,3 +1,5 @@
+<RateLimiterScene at={5} />
+
 - Rate limiting can happen at other layers: IP level (iptables, layer 3), connection limits.
 - **Client hygiene:** cache responses, don't send bursts, catch 429 and **retry with exponential backoff and jitter**.
 - **Hard vs soft limits:** hard never exceeds; soft allows brief overruns.

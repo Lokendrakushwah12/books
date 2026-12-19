@@ -1,3 +1,5 @@
+<ProtocolScene at={0} />
+
 Chapter 4 treated tools as functions you define next to your agent: a name, a schema, a handler in the same process. That works until you have several agents and several systems to connect.
 
 Picture a company with three agent products (a coding assistant, a support bot, an internal analytics agent) and five systems they all want to reach (the issue tracker, the CRM, the docs wiki, the data warehouse, chat). Without a shared interface, each agent team writes its own wrapper for each system. That is up to fifteen integrations, each with its own auth handling, its own idea of pagination, and its own bugs. When the CRM changes its API, three teams fix three wrappers.

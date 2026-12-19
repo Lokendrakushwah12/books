@@ -1,3 +1,5 @@
+<KvScene at={2} />
+
 ### Detecting failure: gossip
 
 All-to-all heartbeats are O(n²). Instead, **gossip**: each node keeps a membership list with heartbeat counters, increments its own, and periodically sends the list to a few random nodes. If a node's counter hasn't moved for a while, others mark it down. Decentralised and scales well.

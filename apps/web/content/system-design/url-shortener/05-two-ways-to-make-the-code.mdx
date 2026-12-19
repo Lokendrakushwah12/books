@@ -1,3 +1,5 @@
+<ShortenerScene at={4} />
+
 ### A: Hash + collision resolution
 
 Hash the long URL (CRC32, MD5, SHA-1) and take the first 7 characters. Collisions happen, so check the DB; if taken, append a fixed string and hash again.

@@ -1,3 +1,5 @@
+<CodingAgentScene at={2} />
+
 A repo is far bigger than a context window, so the agent cannot read it up front. Use the hybrid from chapter 5: load a small instructions file at the start, and fetch code on demand with search [ctxeng].
 
 **The instructions file** (`CLAUDE.md`, `AGENTS.md` [cc-how]) holds what the model cannot infer from the code: the test command, the odd build step, the directory never to touch. Keep it short, because every line is paid for on every task and dilutes attention. A good rule of thumb is to add a line only after correcting the agent on the same thing twice [cc-bp].

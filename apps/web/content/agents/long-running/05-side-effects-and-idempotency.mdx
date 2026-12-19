@@ -1,3 +1,5 @@
+<LongRunScene at={4} />
+
 Checkpoints handle state the harness owns. They cannot undo the world. Claude Code's docs say this directly: its checkpoints snapshot edited files, but remote side effects such as databases, APIs and deploys cannot be checkpointed and are governed by permissions instead (as of December 2026) [cc-how].
 
 That creates the classic resume bug. Consider a refund agent:

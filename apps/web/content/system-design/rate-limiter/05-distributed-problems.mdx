@@ -1,3 +1,5 @@
+<RateLimiterScene at={4} />
+
 **Race condition.** Two servers read counter = 3, both write 4; it should be 5. Fixes: atomic increments, a Lua script in Redis that reads-and-updates in one step, or sorted-set operations. Avoid locks: they're slow.
 
 **Synchronization.** With several limiter instances, each must see the same counters. Sticky sessions are fragile; use a **central store** (Redis) shared by all.

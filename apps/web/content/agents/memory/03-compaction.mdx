@@ -1,3 +1,5 @@
+<MemoryScene at={2} />
+
 When the window fills, the blunt fix is to summarise. Compaction replaces most of the conversation history with a summary and continues from there [ctxeng]. The ContextBudget figure in chapter 5 shows the resulting sawtooth: context climbs, drops to the size of the summary, and climbs again.
 
 The hard part is the summary. It has to keep whatever the agent will need later and drop the rest, without knowing yet what later will bring. As of Sep 2025, Claude Code's compaction kept architectural decisions, unresolved bugs and the five most recently accessed files [ctxeng]. Anthropic's advice for building a compactor is to tune for recall first, so nothing important is lost, and only then for precision, cutting what is not needed [ctxeng].

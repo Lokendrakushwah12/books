@@ -1,3 +1,5 @@
+<KvScene at={0} />
+
 A key-value store maps a unique key to an opaque value: `put(key, value)`, `get(key)`. On one machine it's a hash table (plus disk for what doesn't fit in memory). The interesting part is what happens when it has to live on many machines. This chapter is really the vocabulary of every distributed database.
 
 Goals for a typical design: small values (under 10 KB), huge total size, high availability, high scalability, automatic scaling, **tunable consistency**, low latency.
