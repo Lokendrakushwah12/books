@@ -25,9 +25,10 @@ import { EvalCI } from "@/components/EvalCI";
 import { Video } from "@/components/Video";
 import { ScaleScene } from "@/components/ScaleScene";
 import { HarnessScene } from "@/components/HarnessScene";
+import { NotifyScene } from "@/components/NotifyScene";
 import { Term } from "@/components/Term";
 
-const components: MDXComponents = { ScaleScene, HarnessScene, Note, Work, Tradeoff, Estimator, TokenBucket, HashRing, Quorum, Snowflake, Fanout, CacheSim, QueueSim, LatencyLadder, Availability, ShortCode, AgentLoop, Compounding, PassK, ContextBudget, CacheCost, PrefixBreak, RouterCost, Trifecta, Checkpoint, FanOutCost, EvalCI, Video, Term };
+const components: MDXComponents = { ScaleScene, HarnessScene, NotifyScene, Note, Work, Tradeoff, Estimator, TokenBucket, HashRing, Quorum, Snowflake, Fanout, CacheSim, QueueSim, LatencyLadder, Availability, ShortCode, AgentLoop, Compounding, PassK, ContextBudget, CacheCost, PrefixBreak, RouterCost, Trifecta, Checkpoint, FanOutCost, EvalCI, Video, Term };
 
 export function useMDXComponents(): MDXComponents {
   return components;

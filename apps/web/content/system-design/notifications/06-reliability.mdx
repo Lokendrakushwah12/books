@@ -1,3 +1,5 @@
+<NotifyScene at={5} />
+
 **Never lose a notification.** Persist each one in a **notification log** database before sending. Workers retry from there on failure.
 
 **Exactly-once is impossible in general.** Vendors and networks can cause duplicates. Reduce them with **dedupe**: give each event an ID; on arrival, if that ID was already sent, drop it.

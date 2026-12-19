@@ -23,6 +23,7 @@ export type SceneDef = {
   bus?: Record<string, { x: number; y: number }>
   bounds: { x: number; y: number; width: number; height: number }
   navLabel: string
+  minWidth?: number
 }
 
 const H = 48
@@ -154,7 +155,7 @@ export function Scene({ def, at }: { def: SceneDef; at: number }) {
           </ul>
         </div>
         <div className="stage mx-3 mt-4 overflow-x-auto overscroll-x-contain rounded-2xl sm:mx-4" tabIndex={0} role="region" aria-label="Diagram, scrolls sideways on small screens">
-          <div className="min-w-[680px]" role="img" aria-label={`${step.title}. Parts: ${parts}.`}>
+          <div style={{ minWidth: def.minWidth ?? 680 }} role="img" aria-label={`${step.title}. Parts: ${parts}.`}>
             <ReactFlowProvider><Canvas def={def} k={k} /></ReactFlowProvider>
           </div>
         </div>

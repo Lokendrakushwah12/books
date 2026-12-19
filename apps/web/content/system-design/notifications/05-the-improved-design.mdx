@@ -1,3 +1,5 @@
+<NotifyScene at={4} />
+
 1. **Services** call the notification API (authenticated, rate-limited).
 2. **Notification servers** validate input, fetch user settings and contact info (cached), render the template, and put the event on a **queue per channel**.
 3. **Workers** per channel pull from their queue and call the vendor.
