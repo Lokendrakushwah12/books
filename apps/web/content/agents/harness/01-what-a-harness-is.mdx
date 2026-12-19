@@ -1,5 +1,7 @@
 The model only turns text into text. Everything else an agent does is done by the code around it: running the loop, executing tools, deciding what goes into the context, asking permission, saving state. Anthropic's Claude Code docs call this layer the agentic harness: the part that supplies the tools and manages the context around the model [cc-how].
 
+<HarnessScene at={1} />
+
 The harness is not a thin wrapper. It changes results:
 
 - Anthropic's eval guide points out that when you evaluate "an agent" you are evaluating a harness and a model together [anth-evals].

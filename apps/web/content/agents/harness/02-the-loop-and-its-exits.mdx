@@ -1,3 +1,5 @@
+<HarnessScene at={2} />
+
 Chapter 2 built the basic loop. A production harness adds the parts that decide when to stop and where outside code gets to intervene. Claude Code describes its loop as three blended phases (gather context, take action, verify results) repeated until the task is done, with the user able to interrupt at any point [cc-how].
 
 OpenAI's guide lists the exit conditions a run loop needs: the model calls a final-output tool, the model replies with no tool calls, an error occurs, or a maximum number of turns is reached [oai-guide]. Leave out any one and you get a familiar failure: an agent that stops mid-task, loops forever, or burns budget after a fatal error.
