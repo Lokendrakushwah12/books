@@ -1,3 +1,5 @@
+<ScaleScene at={4} />
+
 Same idea for data. One **primary** takes all writes; several **replicas** copy from it and serve reads. Most apps read far more than they write, so this multiplies read capacity.
 
 - Replica dies → reads go to another replica (or temporarily the primary).

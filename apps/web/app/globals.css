@@ -1073,6 +1073,11 @@ body, .prose, input, button { font-variant-numeric: tabular-nums; }
   background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
   background-size: 12px 12px;
 }
+.scene-in { animation: scene-in .45s ease-out both; }
+@keyframes scene-in { from { opacity: 0; } }
+.scene-flow { animation: scene-flow .9s linear infinite; }
+@keyframes scene-flow { to { stroke-dashoffset: -8; } }
+@media (prefers-reduced-motion: reduce) { .scene-in, .scene-flow { animation: none; } }
 .knob [role="slider"], .knob { min-width: 0; }
 .cover {
   background:

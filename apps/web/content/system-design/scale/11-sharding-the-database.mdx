@@ -1,3 +1,5 @@
+<ScaleScene at={11} />
+
 Eventually the primary's write rate or disk fills up. **Sharding** splits rows across many databases by a **shard key**: e.g. `user_id % 4` picks one of four databases. Every shard has the same schema, different rows.
 
 Choosing the key is the whole game: it must spread data **evenly**, and most queries should touch only **one shard**.
