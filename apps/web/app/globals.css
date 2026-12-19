@@ -1073,11 +1073,22 @@ body, .prose, input, button { font-variant-numeric: tabular-nums; }
   background-image: radial-gradient(color-mix(in oklab, var(--foreground) 14%, transparent) 1px, transparent 1px);
   background-size: 12px 12px;
 }
-.scene-in { animation: scene-in .45s ease-out both; }
-@keyframes scene-in { from { opacity: 0; } }
-.scene-flow { animation: scene-flow .9s linear infinite; }
-@keyframes scene-flow { to { stroke-dashoffset: -8; } }
-@media (prefers-reduced-motion: reduce) { .scene-in, .scene-flow { animation: none; } }
+.scene-canvas .react-flow { background: transparent; }
+.scene-canvas .react-flow__node { cursor: default; }
+.scene-canvas .react-flow__handle { opacity: 0; pointer-events: none; min-width: 0; min-height: 0; width: 1px; height: 1px; border: 0; }
+.scene-box { box-shadow: 0 0 0 1px var(--border), 0 1px 2px oklch(0 0 0 / 0.06), 0 4px 10px oklch(0 0 0 / 0.04); transition-property: box-shadow; transition-duration: 150ms; }
+.scene-box-fresh { box-shadow: 0 0 0 2px var(--fluid-accent), 0 4px 14px color-mix(in oklab, var(--fluid-accent) 22%, transparent); }
+.scene-frame { border: 1px dashed color-mix(in oklab, var(--foreground) 24%, transparent); }
+.scene-frame-fresh { border-color: var(--fluid-accent); }
+.scene-canvas .scene-edge .react-flow__edge-path { stroke: var(--muted-foreground); stroke-opacity: 0.55; stroke-width: 1.25; }
+.scene-canvas .scene-edge-fresh .react-flow__edge-path { stroke: var(--fluid-accent); stroke-width: 1.75; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-canvas .react-flow__node { animation: scene-in 300ms cubic-bezier(0.2, 0, 0, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-canvas .react-flow__edge.animated .react-flow__edge-path { animation: none; }
+}
+@keyframes scene-in { from { opacity: 0; translate: 0 4px; } }
 .knob [role="slider"], .knob { min-width: 0; }
 .cover {
   background:
