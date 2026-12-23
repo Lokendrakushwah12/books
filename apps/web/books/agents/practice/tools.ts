@@ -228,6 +228,18 @@ export default {
             { t: "Errors should be terse so they don't cost tokens", ok: false, why: "A few extra words that suggest the fix save whole wasted turns." },
           ],
         },
+        {
+          id: "ag.tools.retryable",
+          q: "A tool call fails because the date is in the wrong format. What should the result tell the agent?",
+          a: "That it failed, that the same call won't work again (retryable: false), and what a valid date looks like. The model fixes the call. Timeouts and rate limits are different: your code retries those first, with a pause and a cap.",
+          points: ["Mark it as an error", "Not retryable as is", "Say what valid input looks like", "Transient faults are the harness's job"],
+          options: [
+            { t: "Retryable: true, so the agent makes another attempt straight away", ok: false, why: "The same bad request fails again. Retry flags are for faults that can clear by themselves." },
+            { t: "Retryable: false, with the format it should use", ok: true },
+            { t: "Nothing; the harness should retry it quietly", ok: false, why: "Quiet retries suit timeouts. A bad argument needs the model to change it." },
+            { t: "Only the error code", ok: false, why: "A code alone doesn't say how to fix the call." },
+          ],
+        },
       ],
     },
     "keep-the-toolset-stable-and-right-sized": {
@@ -261,6 +273,41 @@ export default {
             { t: "Load every definition up front so no tool is ever missed", ok: false, why: "Definitions cost tokens every turn and add options to confuse the model; it scales poorly." },
             { t: "Swap the toolset each turn to match what the model seems to need", ok: false, why: "Changing definitions mid-run breaks the cache and leaves orphaned calls." },
             { t: "Drop all but the handful of most-used tools", ok: false, why: "Some rare tool will be needed; a search tool keeps it reachable without paying for it every turn." },
+          ],
+        },
+      ],
+    },
+    "structured-outputs-and-failing-closed": {
+      attempt: "The model returns a refund as JSON that matches your schema exactly. What can you trust?",
+      attemptOptions: [
+        { t: "The order exists and the amount is right", ok: false, why: "A schema checks shape. A well-formed order id can still be one that doesn't exist." },
+        { t: "The shape only; the values still need checking", ok: true, why: "Look the order up and compare the amount with its total before acting." },
+        { t: "Nothing at all, so ask the model to read its own answer again and confirm it", ok: false, why: "The shape is reliable, and self-confirmation isn't a check. Use code for the facts." },
+        { t: "Everything, provided temperature was zero", ok: false, why: "Low randomness makes a wrong value repeatable, not right." },
+      ],
+      recall: [
+        {
+          id: "ag.tools.schema-gaps",
+          q: "You use a provider's structured outputs. Which checks are still yours? (select all that apply)",
+          a: "Check the stop reason before parsing, since a refusal or the token limit can end a reply early. Check ranges and lengths the provider doesn't enforce. Look up ids and amounts, because a valid shape can hold a wrong value.",
+          points: ["Stop reason before parsing", "Unenforced ranges and lengths", "Facts, by looking them up"],
+          options: [
+            { t: "Whether the reply finished or was cut off", ok: true },
+            { t: "Number ranges the provider doesn't enforce", ok: true },
+            { t: "Whether the order id is a real order", ok: true },
+            { t: "Whether a completed reply has the required fields", ok: false, why: "That's the part the provider holds for a completed reply." },
+          ],
+        },
+        {
+          id: "ag.tools.fail-closed",
+          q: "A refund decision fails validation twice. What does failing closed look like?",
+          a: "Do nothing and hand it to a person. No refund, no write. Repair is worth one or two capped rounds with the specific complaint; after that the request or the schema is unclear.",
+          points: ["No side effect", "Repair is capped", "Hand over to a person"],
+          options: [
+            { t: "Use the fields that did parse and log the rest", ok: false, why: "That's failing open: a half-parsed amount reaches the payment API." },
+            { t: "Issue nothing and pass the case to a person", ok: true },
+            { t: "Keep asking until the output finally validates", ok: false, why: "Uncapped repair burns tokens on a request or schema that is unclear." },
+            { t: "Refund the smallest amount mentioned in the conversation, to be safe", ok: false, why: "Acting on a guess is still acting. Failing closed means no side effect." },
           ],
         },
       ],

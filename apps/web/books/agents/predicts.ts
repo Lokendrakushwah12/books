@@ -103,6 +103,24 @@ export const predicts: Record<string, Choice> = {
   },
 
   // Part 1: foundations
+  "tradeoff:Strict schema vs free text": {
+    q: "Holding the model's answer to a strict schema: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "Code can read the result without guessing", ok: true, why: "The fields and their types are known before you parse." },
+      { t: "Proof that the values are true", ok: false, why: "A schema checks shape. A real-looking order id can still be wrong, so look it up." },
+      { t: "Made-up values when there's no way to say \"unknown\"", ok: true, why: "If a field is required and the source lacks it, the model still has to write something." },
+      { t: "No more need to check the stop reason", ok: false, why: "A refusal or the token limit can still end the reply before it's complete." },
+    ],
+  },
+  "tradeoff:One shared memory vs one per customer": {
+    q: "Giving each customer a separate memory store: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "A bad query can't reach another customer", ok: true, why: "The other customer's facts aren't in the store being searched." },
+      { t: "Lessons spread between customers by themselves", ok: false, why: "That's what a shared store does. Here, general lessons need their own reviewed store." },
+      { t: "Deleting an account becomes one operation", ok: true, why: "Everything belonging to that customer sits in one place." },
+      { t: "Fewer stores to run", ok: false, why: "There are more, and each has to be kept running and moved when the design changes." },
+    ],
+  },
   "tradeoff:Moving up the autonomy slider": {
     q: "Moving up the autonomy slider: which of these do you actually get or pay for? (select all that apply)",
     options: [

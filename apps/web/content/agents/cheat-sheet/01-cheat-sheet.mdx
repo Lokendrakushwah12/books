@@ -56,6 +56,8 @@ The whole book on one page. Source ids in brackets match the References; every p
 - **Poka-yoke** arguments: absolute paths, enums, required fields [bea].
 - **Return less:** paginate, filter, truncate and say how to get more; concise mode 72 tokens vs 206 detailed [tools].
 - **Return names, not ids** [tools]. **Errors suggest the fix** [tools]; keep failures in context [manus].
+- **Errors as data:** `isError`, a code, `retryable`. Transient: your code retries with a cap. Bad input: the model fixes the call [aws-retries].
+- **Structured outputs:** the schema checks the shape, your code checks the facts. Check the stop reason, cap repair, fail closed [anth-structured].
 - **Don't edit the toolset mid-run:** mask, don't remove [manus]. Long tail behind a **tool search** [cc-how].
 - **Test tools with agent runs:** accuracy, runtime, tool calls, tokens, tool errors [tools]. Rewriting flawed descriptions cut task time 40% [anth-mars].
 
@@ -97,6 +99,7 @@ The whole book on one page. Source ids in brackets match the References; every p
 - **Preferences in memory, invariants in the harness.**
 - Research patterns: record, reflect, retrieve [genagents] · tiered memory [memgpt] · skill library [voyager] · stored reflections [reflexion].
 - LangGraph: **checkpointers** resume a thread; **stores** hold long-term data across threads [lg-persist].
+- **Private memory:** the owner comes from the session, never from the model. Store less, set expiry, delete the copies too [owasp-agent].
 - Memory failure modes: stale · wrong and reinforced · poisoned (injection that persists) · sensitive.
 
 ### Planning and reflection

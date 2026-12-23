@@ -339,5 +339,40 @@ export default {
         },
       ],
     },
+    "whose-memory-is-it": {
+      attempt: "Your support agent has a memory_search tool. How should it know which customer's memories to search?",
+      attemptOptions: [
+        { t: "The model passes customer_id as a parameter, since it knows who it is talking to", ok: false, why: "A planted instruction can ask the model to pass a different id." },
+        { t: "The system prompt tells it to search only its own customer", ok: false, why: "That's advice the model usually follows, not a boundary." },
+        { t: "Your code adds the id from the signed-in session", ok: true, why: "The model can't ask for an owner it has no way to set." },
+        { t: "It searches all, then a filter hides others", ok: false, why: "By then the wrong rows have already been fetched. Filter inside the query." },
+      ],
+      recall: [
+        {
+          id: "ag.mem.write-rules",
+          q: "Which of these belong in a customer's long-term memory? (select all that apply)",
+          a: "Things a later session needs, with a source: a stated preference, a fact a tool returned. Never secrets. A model's inference is marked as a guess or left out, because it is read back as fact.",
+          points: ["Useful later", "Never secrets", "Has a source", "Guesses marked or left out"],
+          options: [
+            { t: "\"Prefers email\", because the customer said so", ok: true },
+            { t: "The card number they pasted, so they needn't repeat it", ok: false, why: "Secrets never belong in memory." },
+            { t: "\"Probably about to cancel\", saved as a fact", ok: false, why: "That's the model's guess. Stored as a fact, it's read back as one." },
+            { t: "Their plan, as returned by the billing tool, with the date", ok: true },
+          ],
+        },
+        {
+          id: "ag.mem.forget",
+          q: "A customer asks you to forget something. Why isn't deleting the row enough?",
+          a: "The same fact may sit in a session summary, a notes file or a search index built from the row. Keep the source id on everything derived, so one delete finds every copy.",
+          points: ["Copies live in summaries, notes and indexes", "Keep the source id on derived data"],
+          options: [
+            { t: "The model remembers it from training", ok: false, why: "Saving to your store doesn't train the model." },
+            { t: "Copies may live on in summaries, notes and indexes", ok: true },
+            { t: "Rows can't be deleted once an agent has read them in an earlier session", ok: false, why: "They can. The trouble is the copies made from them." },
+            { t: "It would break the cache", ok: false, why: "Caching is a cost question; the leftover copies are the problem." },
+          ],
+        },
+      ],
+    },
   },
 } satisfies ChapterPractice

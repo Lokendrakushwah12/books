@@ -58,6 +58,7 @@ Every term the book uses, defined once in plain words.
 - **Evaluator-optimizer:** A loop where one call generates, another critiques against criteria, and the generator revises until it passes or hits a round cap.
 - **Exfiltration:** Getting data out to an attacker, through a request, a message, a link or an image URL.
 - **exit (durability mode):** Saving state only when the run ends. Fastest, but a crash mid-run loses the whole run.
+- **Fail closed:** When a check fails, do nothing and hand over, instead of acting on what could be salvaged.
 - **Fan-out:** Splitting work across several subagents that run at once.
 - **Feature list:** In Anthropic's long-running harness, a JSON list of features all marked failing at first, where the agent may only flip the `passes` field.
 - **Final-output tool:** A tool such as `submit_answer` whose call, with validated arguments, is the only way the loop ends.
@@ -157,6 +158,7 @@ Every term the book uses, defined once in plain words.
 - **Standard error:** The spread of a measured pass rate, the square root of p(1−p)/n. A 95% interval is about 1.96 of them either side.
 - **Stop hook:** A hook that runs when the agent tries to finish and can send it back to work, for example when tests fail.
 - **Store (LangGraph):** Long-term data shared across threads, separate from a thread's checkpoints.
+- **Structured outputs:** A provider feature that holds a completed reply to a schema you supply. It checks the shape, not whether the values are true.
 - **Subagent:** A second model run with its own fresh context, started by the main agent for a side task. It returns only a summary.
 - **SWE-bench:** A benchmark of real GitHub issues an agent must resolve, checked by the repository's tests.
 - **SWE-bench Verified:** A cleaned-up subset of SWE-bench with underspecified issues and bad tests filtered out.

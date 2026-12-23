@@ -293,6 +293,11 @@
    "slug": "when-memory-goes-wrong",
    "title": "When memory goes wrong",
    "file": "07-when-memory-goes-wrong"
+  },
+  {
+   "slug": "whose-memory-is-it",
+   "title": "Whose memory is it?",
+   "file": "08-whose-memory-is-it"
   }
  ],
  "multi-agent": [
@@ -644,9 +649,14 @@
    "file": "07-keep-the-toolset-stable-and-right-sized"
   },
   {
+   "slug": "structured-outputs-and-failing-closed",
+   "title": "Structured outputs and failing closed",
+   "file": "08-structured-outputs-and-failing-closed"
+  },
+  {
    "slug": "test-tools-like-you-test-apis",
    "title": "Test tools like you test APIs",
-   "file": "08-test-tools-like-you-test-apis"
+   "file": "09-test-tools-like-you-test-apis"
   }
  ],
  "what-is-an-agent": [

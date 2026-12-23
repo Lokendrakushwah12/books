@@ -1328,3 +1328,52 @@ Date accessed: 2026-12-16.
 Claims:
 - The context window is all the text a model can reference when generating a response, including the response itself: input and output both count.
 - Most current Claude models have a 1M-token window; others have 200k (as of 2026-12-16).
+
+### [anth-structured] Structured outputs. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/build-with-claude/structured-outputs (with its `/schema-rules` and `/troubleshooting` pages)
+Date accessed: 2026-12-23.
+
+Claims:
+- Two features: JSON outputs (`output_config.format`) and strict tool use (`strict: true`), which validates tool names and inputs.
+- A refusal or the token limit can end a response early, so the output may not match the schema. Parse only when `stop_reason` is `end_turn`.
+- `minimum`, `maximum` and `multipleOf` are unsupported. `minLength` and `maxLength` are accepted but not enforced.
+
+### [oai-structured] Structured model outputs. OpenAI API docs
+URL: https://developers.openai.com/api/docs/guides/structured-outputs
+Date accessed: 2026-12-23.
+
+Claims:
+- JSON mode gives valid JSON but does not adhere to a schema; Structured Outputs does.
+- Structured Outputs constrains completed, non-refusal output to the supplied JSON Schema.
+
+### [mcp-tools] Tools, Model Context Protocol specification (version 2026-07-28)
+URL: https://modelcontextprotocol.io/specification/latest/server/tools
+Date accessed: 2026-12-23.
+
+Claims:
+- Tool execution errors are reported in the tool result with `isError: true`, separate from JSON-RPC protocol errors.
+- Clients should give tool execution errors to the model so it can correct itself.
+
+### [anth-toolresults] Handle tool calls. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls
+Date accessed: 2026-12-23.
+
+Claims:
+- A failed tool sends back a `tool_result` with `is_error: true`.
+- Error messages should say what went wrong and what to try next. The loop should limit retries.
+
+### [aws-retries] Timeouts, retries, and backoff with jitter. Amazon Builders' Library
+URL: https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+Date accessed: 2026-12-23.
+
+Claims:
+- Client errors should not be retried with the same request.
+- Retries should be capped and spaced out with backoff and jitter.
+
+### [owasp-agent] AI Agent Security Cheat Sheet. OWASP
+URL: https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html
+Date accessed: 2026-12-23.
+
+Claims (memory section):
+- Isolate memory between users and sessions; enforce access control on every read and write against an authenticated principal.
+- Set expiration and size limits. Audit contents for sensitive data before saving.

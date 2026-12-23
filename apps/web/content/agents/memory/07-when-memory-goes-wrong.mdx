@@ -16,7 +16,7 @@ If an agent reads untrusted content (a web page, an email, a ticket) and can wri
 
 ### Sensitive memory
 
-Memory stores what users told the agent. That can include personal data that should not outlive the conversation or be shown to another user. Decide scope (per user, per project, global) and retention before you build the store, not after.
+Memory stores what users told the agent. That can include personal data that should not outlive the conversation or be shown to another user. Decide scope (per user, per project, global) and retention before you build the store, not after. The next section shows how.
 
 <Work>
 Before shipping any persistent memory, answer four questions in writing: who can read a memory, who can write one, how a wrong one gets corrected, and when one expires. If any answer is "nobody thought about it", the feature isn't ready.

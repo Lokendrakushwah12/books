@@ -12,6 +12,29 @@ The second column turns a dead end into a next step. It also teaches: the model 
 
 That is why Manus argues for keeping failed actions and their errors in the context rather than hiding them. The evidence of what did not work stops the model from trying it again [manus]. Cleaning up the history to look tidy removes exactly the signal the model needs.
 
+### Say whether trying again can help
+
+Some failures go away on their own and some never will. The model can't tell a busy server from a bad date unless you say so. So return a failure as data, with the same fields every time:
+
+```ts
+return {
+  isError: true,
+  code: "RATE_LIMITED",
+  retryable: true,
+  message: "The orders API is busy. Wait and make the same call again.",
+}
+```
+
+| Kind | `retryable` | Who acts |
+|---|---|---|
+| Timeout, rate limit, server fault | true | Your code retries first, with a pause and a cap. The model hears about it only if that fails |
+| Bad argument, missing record | false | The model fixes the call |
+| Not allowed | false | Nobody retries. Say who can grant it |
+
+The middle row is where loops burn money. A bad request sent again unchanged fails again, which is why Amazon's guidance is not to retry client errors with the same request [aws-retries].
+
+`code` and `retryable` are fields of your own. The flag that marks a failed call is standard: MCP results carry `isError: true`, and its spec says to pass such errors on to the model so it can correct itself [mcp-tools]. Anthropic's API uses `is_error` on the tool result, and also asks for a message that says what to try next [anth-toolresults].
+
 Two more habits:
 
 - **Fail loudly, not silently.** A tool that returns an empty list on a permission error looks like "no results", and the agent will report a confident wrong answer. Distinguish "nothing found" from "couldn't look".

@@ -10,6 +10,7 @@ const STEPS: Step[] = [
   { slug: "instruction-memory", title: "Instruction file", added: "A short file of project facts loads at the start of every session. Rules that must always hold go in the harness instead.", fixes: ["Always known"], cost: "The model usually follows the file, but nothing guarantees it." },
   { slug: "long-term-stores-and-retrieval", title: "Store and search", added: "A long-term store holds facts and past conversations, and the agent fetches what it needs through a search tool.", fixes: ["Scales up"], cost: "The agent must think to search, and it can miss a relevant memory without noticing." },
   { slug: "when-memory-goes-wrong", title: "When memory fails", added: "Memories can go stale, carry a mistake forward, or keep instructions planted by untrusted input. Date them and decide who can read and write them.", fixes: [], cost: "These failures are quiet and carry across sessions." },
+  { slug: "whose-memory-is-it", title: "One owner each", added: "An owner filter sits between the search tool and the store. Your code sets it from the signed-in session, so the model can't ask for someone else's memory.", fixes: ["Stays private"], cost: "A lesson learned from one customer no longer reaches the next by itself." },
 ]
 
 function boxes(k: number): Box[] {
@@ -29,9 +30,10 @@ function boxes(k: number): Box[] {
   )
   if (k >= 5) b.push(
     { id: "search", x: 0, y: 310, label: "Search tool", sub: "on demand", since: 5 },
-    { id: "store", x: 0, y: 430, w: 140, label: "Long-term store", sub: k >= 6 ? "dated, scoped" : "facts, past chats", since: 5 },
+    { id: "store", x: 0, y: 490, w: 140, label: "Long-term store", sub: k >= 7 ? "expires, limited" : k >= 6 ? "dated, scoped" : "facts, past chats", since: 5 },
   )
   if (k >= 6) b.push({ id: "untrusted", x: -200, y: 190, w: 140, label: "Untrusted input", sub: "page, email, ticket", since: 6 })
+  if (k >= 7) b.push({ id: "owner", x: 0, y: 400, w: 140, label: "Owner filter", sub: "set by your code", since: 7 })
   return b
 }
 
@@ -43,8 +45,9 @@ function wires(k: number): Wire[] {
   if (k >= 2) w.push({ a: "history", b: "compact" })
   if (k >= 3) w.push({ a: "notes", b: "bus" }, { a: "git", b: "bus" }, { a: "bus", b: "history" })
   if (k >= 4) w.push({ a: "instr", b: "bus" }, { a: "harness", b: "model" })
-  if (k >= 5) w.push({ a: "model", b: "search" }, { a: "search", b: "store" })
+  if (k >= 5) w.push({ a: "model", b: "search" }, k >= 7 ? { a: "search", b: "owner" } : { a: "search", b: "store" })
   if (k >= 6) w.push({ a: "untrusted", b: "model" })
+  if (k >= 7) w.push({ a: "owner", b: "store" })
   return w
 }
 
@@ -54,13 +57,13 @@ const FOCUS: Record<number, string[]> = {
 
 const def: SceneDef = {
   steps: STEPS,
-  pressures: ["In session", "Across sessions", "Always known", "Scales up"],
-  pressuresLabel: "What each step lets the agent remember",
+  pressures: ["In session", "Across sessions", "Always known", "Scales up", "Stays private"],
+  pressuresLabel: "What each step gives the agent's memory",
   section: sectionLookup("agents", "memory", sections.memory),
   boxes, frames, wires,
   bus: { bus: { x: 375, y: 140 } },
   focus: (k) => FOCUS[k] ?? [],
-  bounds: { x: -340, y: -30, width: 960, height: 520 },
+  bounds: { x: -340, y: -30, width: 960, height: 580 },
   navLabel: "Memory steps",
   minWidth: 720,
 }

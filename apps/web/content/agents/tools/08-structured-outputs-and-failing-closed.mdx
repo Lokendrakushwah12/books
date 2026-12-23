@@ -1,0 +1,49 @@
+Sooner or later code has to read what the model wrote: a router needs a label, a refund service needs an amount, a report needs a list of sources. Asking for "JSON only, please" works most of the time, and the rest of the time your parser throws.
+
+### Let the API hold the shape
+
+Providers can constrain the model to a schema you supply. Anthropic offers it in two places: a JSON format for the final answer, and `strict: true` on a tool, which validates the tool's name and inputs [anth-structured]. OpenAI separates two modes that are easy to confuse: the older JSON mode gives you valid JSON of any shape, while Structured Outputs holds a completed reply to your schema [oai-structured].
+
+### A valid shape is not a right answer
+
+Three gaps remain, and all three are yours to close.
+
+| Gap | Example | What to do |
+|---|---|---|
+| The reply was cut short | A refusal, or the token limit hit mid-object [anth-structured] | Check the stop reason before you parse |
+| The rule isn't enforced | Anthropic doesn't support `minimum` and `maximum`, and accepts `maxLength` without enforcing it [anth-structured] | Check ranges and lengths in code |
+| The value is well-formed and wrong | An order id that looks real and doesn't exist | Look it up |
+
+### Fail closed
+
+Decide what happens when a check fails before you ship. **Failing closed** means nothing happens: no refund, no write, no message. Failing open means acting on whatever could be salvaged, and that is how a half-parsed amount reaches a payment API.
+
+```ts
+async function refundDecision(ask: (note?: string) => Promise<Reply>) {
+  let note: string | undefined
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const reply = await ask(note)
+    if (reply.stopReason !== "end_turn") break          // refused or cut off: don't parse
+    const parsed = Refund.safeParse(reply.json)         // shape, ranges, lengths
+    if (!parsed.success) { note = explain(parsed.error); continue }
+    const order = await orders.find(parsed.data.orderId)
+    if (order && parsed.data.amount <= order.total) return { act: true, ...parsed.data }
+    note = "That order doesn't exist, or the refund is larger than its total."
+  }
+  return { act: false, reason: "needs a person" }       // fail closed
+}
+```
+
+The repair step sends back the specific complaint, not "invalid JSON, try again". That is the same rule as for tool errors: say what was wrong and what would be right. Cap it at one or two rounds. If a second attempt fails, the request is probably unclear or the schema is, and another round won't fix either.
+
+### Leave the model a way to say no
+
+If every field is required and the document has no invoice date, the model still has to put something there. Give it an honest exit: a field that may be null, or an `unknown` label in the enum. Then treat that value as a real outcome with its own path, not as an error.
+
+<Tradeoff title="Strict schema vs free text"
+  gain={["Code can read the result without guessing", "A missing or malformed field shows up at once", "Bad output stops at the check, before any side effect"]}
+  cost={["Valid shape can hide a wrong value", "A schema with no way out invites made-up values", "Every schema change is a contract change for the code behind it"]} />
+
+<Note title="Rule of thumb">
+Use the schema to check the shape, your code to check the facts, and do nothing when either one fails.
+</Note>
