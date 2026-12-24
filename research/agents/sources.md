@@ -1377,3 +1377,211 @@ Date accessed: 2026-12-23.
 Claims (memory section):
 - Isolate memory between users and sessions; enforce access control on every read and write against an authenticated principal.
 - Set expiration and size limits. Audit contents for sensitive data before saving.
+
+### [ctxretr] Introducing Contextual Retrieval. Anthropic, 2024
+URL: https://www.anthropic.com/news/contextual-retrieval
+Date accessed: 2026-12-23.
+
+Claims:
+- Under 200,000 tokens (about 500 pages), put everything in the prompt.
+- Top-20 retrieval failure (1 minus recall@20): 5.7% baseline, 3.7% with contextual embeddings, 2.9% with contextual BM25 as well, 1.9% with reranking.
+- Reranked the top 150 down to 20. Tried 5, 10 and 20 passages; 20 did best.
+- Contextualising costs about $1.02 per million document tokens, at their stated assumptions.
+- BM25 example: a query for "Error code TS-999".
+
+### [rag] Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. Lewis et al., 2020
+URL: https://arxiv.org/abs/2005.11401
+Date accessed: 2026-12-23.
+
+Claims:
+- Combines a pre-trained sequence model with a dense vector index of Wikipedia.
+
+### [agent-sdk] Building agents with the Claude Agent SDK. Anthropic, 2025
+URL: https://claude.com/blog/building-agents-with-the-claude-agent-sdk
+Date accessed: 2026-12-23.
+
+Claims:
+- Suggests starting with agentic search and adding semantic search only for faster results or more variations.
+
+### [chroma-chunk] Evaluating Chunking Strategies for Retrieval. Chroma, 2024
+URL: https://www.trychroma.com/research/evaluating-chunking
+Date accessed: 2026-12-23.
+
+Claims:
+- Top-5, text-embedding-3-large, token recall: recursive 800/400 85.4, recursive 200/0 88.1, recursive 400/0 89.5, LLM chunker 91.9 (standard deviations near 30).
+- Overlap helped TokenText 250 with all-MiniLM-L6-v2 (82.4 against 77.1).
+
+### [beir] BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models. Thakur et al., 2021
+URL: https://arxiv.org/abs/2104.08663
+Date accessed: 2026-12-23.
+
+Claims:
+- 18 datasets. BM25 is a robust baseline; dense models often underperform other approaches zero-shot.
+
+### [rrf] Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods. Cormack, Clarke, Büttcher, 2009
+URL: https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf
+Date accessed: 2026-12-23.
+
+Claims:
+- Scores by 1/(k + rank). k = 60 was near-optimal in pilots, and the choice was not critical.
+
+### [azure-trim] Security filters for trimming results in Azure AI Search. Microsoft
+URL: https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search
+Date accessed: 2026-12-23.
+
+Claims:
+- The filter is an ordinary query filter; there is no authentication through it, and the application must apply it to every query.
+
+### [pgvector] pgvector README, version 0.8.1
+URL: https://github.com/pgvector/pgvector/blob/v0.8.1/README.md
+Date accessed: 2026-12-23.
+
+Claims:
+- With approximate indexes, filtering happens after the index scan: at 10% matching and ef_search 40, about 4 rows remain. Iterative scans (0.8.0 on) keep scanning.
+
+### [rag-fusion] RAG-Fusion: a New Take on Retrieval-Augmented Generation. Rackauckas, 2024
+URL: https://arxiv.org/abs/2402.03367
+Date accessed: 2026-12-23.
+
+Claims:
+- Generates several queries and joins results with reciprocal rank fusion.
+
+### [self-rag] Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection. Asai et al., 2023
+URL: https://arxiv.org/abs/2310.11511
+Date accessed: 2026-12-23.
+
+Claims:
+- A model trained to retrieve on demand and to reflect on passages and its own output.
+
+### [crag] Corrective Retrieval Augmented Generation. Yan et al., 2024
+URL: https://arxiv.org/abs/2401.15884
+Date accessed: 2026-12-23.
+
+Claims:
+- A lightweight evaluator scores retrieval; weak results trigger other actions, including web search.
+
+### [graphrag] From Local to Global: A Graph RAG Approach to Query-Focused Summarization. Edge et al., 2024
+URL: https://arxiv.org/abs/2404.16130
+Date accessed: 2026-12-23.
+
+Claims:
+- For global questions over a whole corpus. Builds an entity graph and community summaries ahead of time.
+
+### [ircot] Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions. Trivedi et al., 2022
+URL: https://arxiv.org/abs/2212.10509
+Date accessed: 2026-12-23.
+
+Claims:
+- Each reasoning step guides the next retrieval. Retrieval improved by up to 21 points, QA by up to 15 (GPT-3, four datasets).
+
+### [ragas] RAGAS: Automated Evaluation of Retrieval Augmented Generation. Es et al., 2023
+URL: https://arxiv.org/abs/2309.15217
+Date accessed: 2026-12-23.
+
+Claims:
+- Reference-free metrics for faithful use of passages and for retrieval of relevant, focused context.
+
+### [anth-citations] Citations. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/build-with-claude/citations
+Date accessed: 2026-12-23.
+
+Claims:
+- Citations are guaranteed to contain valid pointers to the provided documents.
+
+### [oai-sycophancy] Expanding on what we missed with sycophancy. OpenAI, 2025
+URL: https://openai.com/index/expanding-on-sycophancy/
+Date accessed: 2026-12-23.
+
+Claims:
+- Offline evals and A/B tests looked good; some expert testers felt the model was slightly off. Rolled out from April 24, rollback from April 28, taking about 24 hours. "This was the wrong call."
+
+### [anth-postmortem] A postmortem of three recent issues. Anthropic, 2025
+URL: https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues
+Date accessed: 2026-12-23.
+
+Claims:
+- Misrouting affected about 0.8% of Sonnet 4 requests at first and 16% at the worst hour. Evals did not capture what users reported. Evals now also run continuously on production systems.
+
+### [otel-genai] Semantic conventions for generative AI, version 1.38.0. OpenTelemetry
+URL: https://github.com/open-telemetry/semantic-conventions/tree/v1.38.0/docs/gen-ai
+Date accessed: 2026-12-23.
+
+Claims:
+- Operations include chat, invoke_agent and execute_tool. Status: Development. Input and output attributes are likely to contain sensitive information. The conventions have since moved to their own repository.
+
+### [otel-sampling] Sampling. OpenTelemetry docs
+URL: https://opentelemetry.io/docs/concepts/sampling/
+Date accessed: 2026-12-23.
+
+Claims:
+- Tail sampling decides after seeing the trace, so it can always keep errors, slow traces or traces from a new release.
+
+### [owasp-logging] Logging Cheat Sheet. OWASP
+URL: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+Date accessed: 2026-12-23.
+
+Claims:
+- Keep out: passwords, access tokens, session ids, encryption keys, card and bank data, sensitive personal data.
+
+### [lg-replay] Use time-travel. LangGraph docs
+URL: https://docs.langchain.com/oss/python/langgraph/use-time-travel
+Date accessed: 2026-12-23.
+
+Claims:
+- Nodes before the checkpoint are not re-executed; nodes after it are, including model calls.
+
+### [lean-5whys] 5 Whys. Lean Enterprise Institute
+URL: https://www.lean.org/lexicon-terms/5-whys/
+Date accessed: 2026-12-23.
+
+Claims:
+- Ask why repeatedly to reach the root cause. The number five is not the point.
+
+### [anth-deprecations] Model deprecations. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/about-claude/model-deprecations
+Date accessed: 2026-12-23.
+
+Claims:
+- At least 60 days' notice before a publicly released model is retired; requests to retired models fail.
+
+### [sre-canary] Canarying Releases. Google SRE Workbook
+URL: https://sre.google/workbook/canarying-releases/
+Date accessed: 2026-12-23.
+
+Claims:
+- A 20% error rate on a 5% canary gives 1% overall. Compare the canary with the control, not the total. Run one canary at a time.
+
+### [sre-slo] Service Level Objectives. Google SRE Book
+URL: https://sre.google/sre-book/service-level-objectives/
+Date accessed: 2026-12-23.
+
+Claims:
+- Averages obscure a long tail of slow requests; use distributions and percentiles.
+
+### [sre-overload] Handling Overload. Google SRE Book
+URL: https://sre.google/sre-book/handling-overload/
+Date accessed: 2026-12-23.
+
+Claims:
+- Up to three attempts per request, and a per-client retry ratio below 10%, which brings growth down from about 3x to 1.1x.
+
+### [anth-errors] Errors. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/api/errors
+Date accessed: 2026-12-23.
+
+Claims:
+- 429 is a rate limit; 529 means the API is temporarily overloaded. The SDK retries up to two times, three attempts in all.
+
+### [anth-ratelimits] Rate limits. Anthropic Claude Platform docs
+URL: https://platform.claude.com/docs/en/api/rate-limits
+Date accessed: 2026-12-23.
+
+Claims:
+- A retry-after header gives the seconds to wait. By default, cache reads do not count towards input tokens per minute.
+
+### [nng-times] Response Times: The 3 Important Limits. Nielsen Norman Group
+URL: https://www.nngroup.com/articles/response-times-3-important-limits/
+Date accessed: 2026-12-23.
+
+Claims:
+- 0.1 s feels instant, 1 s keeps the flow of thought, 10 s is the limit of attention; beyond that, show progress.

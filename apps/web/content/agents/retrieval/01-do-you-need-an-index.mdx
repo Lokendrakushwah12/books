@@ -1,0 +1,25 @@
+<RetrievalScene at={0} />
+
+An agent often needs facts the model never learned: your refund policy, last week's incident, one customer's contract. **Retrieval** means finding the right text and putting it in the context before the model answers. The name you will hear is **RAG**, retrieval-augmented generation, from a 2020 paper that paired a language model with a searchable index of Wikipedia [rag].
+
+Many teams start by picking a vector database. Start one step earlier, because two simpler options may be enough.
+
+| Option | How it works | Use it when |
+|---|---|---|
+| Put it all in | The whole set of documents goes in the prompt | It is small and rarely changes. Anthropic's line is about 200,000 tokens, roughly 500 pages [ctxretr] |
+| Let the agent look | Give it search and read tools, as in chapter 5 | Files have names and structure, and exact words matter: code, logs, config |
+| Build an index | Prepare the documents once, then search by meaning | There are too many to browse, or people ask in words the documents don't use |
+
+The first option costs less than it looks. The documents sit at the front of the prompt and don't change, so prompt caching makes re-reading them cheap, as long as questions arrive close together (chapter 9).
+
+The second is how Claude Code works. It finds files with `glob` and `grep` and reads them as needed, so there is no index to go out of date [ctxeng]. Anthropic's advice for agent builders is to start there, and to add search by meaning only if you need results faster or need more variations [agent-sdk]. The price is time: exploring while the user waits is slower than looking something up in an index built earlier [ctxeng].
+
+These also mix. An index can find the right ten documents, and the agent can then open two of them and read properly.
+
+<Tradeoff title="Agent looks for itself vs a prepared index"
+  gain={["Looking: always reads the current file", "Looking: you can see exactly what it searched and why", "Index: one fast lookup, even over millions of passages", "Index: finds text that uses different words"]}
+  cost={["Looking: several slow turns, each adding to the context", "Looking: misses text that uses words it didn't try", "Index: another system to build and keep up to date", "Index: a bad match looks just as confident as a good one"]} />
+
+<Note title="Rule of thumb">
+Try them in order: everything in the prompt, then search tools, then an index. Move on when you can show a question the current one gets wrong.
+</Note>

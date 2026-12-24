@@ -8,7 +8,7 @@ It helps to sort tools by what they do, because each kind fails differently [oai
 |---|---|---|
 | Data | `search_orders`, `read_file` | Returns too much, or the wrong slice |
 | Action | `refund_order`, `write_file` | Runs with bad arguments; may be irreversible |
-| Orchestration | another agent exposed as a tool | Loses context at the boundary (chapter 13) |
+| Orchestration | another agent exposed as a tool | Loses context at the boundary (chapter 14) |
 
 Tools also cost tokens before anyone calls them. Every definition sits in the context on every request. As of 2026-12-11, Anthropic documents a tool-use system prompt of 286 to 804 tokens depending on model and settings, about 6,600 tokens for its browser toolset and about 4,500 for the computer toolset [anth-pricing]. A toolset is a recurring tax, paid each turn.
 

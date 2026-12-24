@@ -1,0 +1,32 @@
+<RetrievalScene at={4} />
+
+The first search has to look at everything, so it has to be quick, so it is rough. A **reranker** is a slower, more careful second pass over the few passages the first one found.
+
+### Why it's more accurate
+
+An embedding is made before anyone asks anything. The passage is squeezed into one list of numbers without knowing what will matter about it. A reranker reads the question and the passage together and scores how well this passage answers this question. That's too slow for a million passages and fine for 150.
+
+So search wide, then keep little. Anthropic took the top 150 from hybrid search, reranked them, and passed 20 to the model [ctxretr]. Their results, step by step, as the share of relevant chunks missing from the top 20:
+
+| Setup | Missed |
+|---|---|
+| Meaning only, plain chunks | 5.7% |
+| + context added to each chunk | 3.7% |
+| + keyword search on the same chunks | 2.9% |
+| + reranking | 1.9% |
+
+Together that is about two thirds fewer misses, and each step helped on top of the last. These are their documents, not yours, so expect the order to carry over better than the numbers.
+
+### Keep less than you found
+
+It is tempting to pass all 150 and let the model sort it out. Two things go wrong. You pay for every token on every later turn, and models use long inputs unevenly: they do best with facts near the start or end, and worst with facts in the middle [lim].
+
+Less doesn't mean as little as possible. Anthropic tried 5, 10 and 20 passages and 20 did best [ctxretr]. Start there, not at 150 and not at 3, and put the strongest passages first.
+
+### Leave room for "nothing here"
+
+Every search gives scores, but a reranker's are the easiest to put a floor under, because each one is about this question and this passage. If even the best passage falls below it, return "no good match" and let the agent rephrase, look elsewhere or say it doesn't know. Set the floor by looking at scores for questions you know your documents can't answer.
+
+<Tradeoff title="Adding a reranking step"
+  gain={["The right passage moves up, so you can send fewer", "A usable score for \"nothing good was found\"", "Works on top of the search you already have"]}
+  cost={["Every search takes longer", "Another model to pay for and run", "Can't bring back what the first search missed"]} />

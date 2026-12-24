@@ -18,7 +18,7 @@ export function Checkpoint() {
   const none = expected(n, fr, n)
   const ck = expected(n, fr, every)
   return (
-    <Figure predict={"A 200-step agent job has a 1% chance of crashing at each step, and a crash restarts it from scratch. Roughly how many steps does it run, on average, to finish once?"} n="11.1" title="Checkpoint or start over." caption="Without saved progress, a long job must survive every step in one go, so expected work explodes with length. Saving state every few steps turns one long gamble into many short ones; the only waste is the steps since the last checkpoint.">
+    <Figure predict={"A 200-step agent job has a 1% chance of crashing at each step, and a crash restarts it from scratch. Roughly how many steps does it run, on average, to finish once?"} n="12.1" title="Checkpoint or start over." caption="Without saved progress, a long job must survive every step in one go, so expected work explodes with length. Saving state every few steps turns one long gamble into many short ones; the only waste is the steps since the last checkpoint.">
       <Body>
         <Stage>
           <Panel title="Work done to finish once" meta={`${n} useful steps`}>

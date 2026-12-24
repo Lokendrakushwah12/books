@@ -4,7 +4,7 @@ A repo is far bigger than a context window, so the agent cannot read it up front
 
 **The instructions file** (`CLAUDE.md`, `AGENTS.md` [cc-how]) holds what the model cannot infer from the code: the test command, the odd build step, the directory never to touch. Keep it short, because every line is paid for on every task and dilutes attention. A good rule of thumb is to add a line only after correcting the agent on the same thing twice [cc-bp].
 
-**Within a session** the history grows with every file read and test run. Because each request resends the whole conversation [cc-bp], keep the prefix stable so the cache stays warm (chapter 8): tools and system prompt first and frozen, history append-only. When the window fills, compact. Claude Code's compaction keeps architectural decisions, unresolved bugs and the five most recently accessed files (as of Sep 2025) [ctxeng]. Detailed instructions given early in a chat can be lost in that summary, which is why durable rules belong in the instructions file rather than in conversation (as of 2026-12-11) [cc-how].
+**Within a session** the history grows with every file read and test run. Because each request resends the whole conversation [cc-bp], keep the prefix stable so the cache stays warm (chapter 9): tools and system prompt first and frozen, history append-only. When the window fills, compact. Claude Code's compaction keeps architectural decisions, unresolved bugs and the five most recently accessed files (as of Sep 2025) [ctxeng]. Detailed instructions given early in a chat can be lost in that summary, which is why durable rules belong in the instructions file rather than in conversation (as of 2026-12-11) [cc-how].
 
 **Across sessions** the agent starts blank. Give it state in the repo:
 

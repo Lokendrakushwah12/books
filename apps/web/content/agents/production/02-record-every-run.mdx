@@ -1,0 +1,39 @@
+<ProductionScene at={1} />
+
+A user writes, "It cancelled the wrong order." A normal web server's log says `200 OK, 41 seconds`. That tells you nothing, because nothing crashed. The agent took nine steps and one of them was a bad idea.
+
+### Traces and spans
+
+A **trace** is the record of one run from start to finish. It is made of **spans**, one per piece of work, each with a start, an end, and the span that started it. Together they form a tree:
+
+```text
+invoke_agent support                      41.0 s
+├─ chat                                    2.1 s   in 3,100   out 60
+├─ execute_tool orders_search              0.4 s   ok, 2 results
+├─ chat                                    2.6 s   in 3,400   out 85
+├─ execute_tool orders_cancel              0.9 s   ok   order=18843
+└─ chat                                    1.8 s   in 3,700   out 120
+```
+
+(Made-up numbers, some spans left out.) Now you can see it. The search returned two orders, and the agent cancelled one without asking which.
+
+The names in that tree come from OpenTelemetry, the open standard many tracing tools read. Its conventions for AI define operations such as `chat`, `invoke_agent` and `execute_tool`. They were still marked as in development in the version we checked, so expect some names to change [otel-genai].
+
+### What to put on every span
+
+- **Versions:** model, prompt, tools and your own code. Without them you can't tell which release a bad run came from.
+- **Size and cost:** tokens in, tokens out, tokens read from cache.
+- **Outcome:** ok, error, which kind of error, and why the loop stopped.
+- **One id** passed along everywhere, including into tools, other services and subagents, so the pieces join into one tree.
+
+Adding full production tracing is what let Anthropic find out why their research agents were failing [anth-mars].
+
+### Which runs to keep
+
+At small scale, keep them all. Later you'll need to sample, and how you choose matters. Deciding at the start of a run is cheap, but you don't yet know whether it will go wrong. Deciding at the end is called **tail sampling**: you can always keep traces with errors, or slow ones, or ones from a new release [otel-sampling]. Keep every failure and a small random share of the rest, which shows you what normal looks like.
+
+There's a catch. A wrong answer looks like a success: in the tree above every call says `ok`. So also keep every run that changed something, and hold on to the rest for a week or two, until complaints have had time to arrive.
+
+<Work>
+Pick one real complaint from last week and try to answer from your records alone: what did the agent see, what did it do, and which version was it? Every question you can't answer is a field to add.
+</Work>

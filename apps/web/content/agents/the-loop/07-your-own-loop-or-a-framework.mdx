@@ -4,15 +4,15 @@ Anthropic's advice is to start with the model API directly, and to understand a 
 
 That does not make frameworks wrong. They earn their place when you need things that are tedious and easy to get subtly wrong:
 
-- Durable state, so a run can resume after a crash (chapter 11).
+- Durable state, so a run can resume after a crash (chapter 12).
 - Tracing and replay across many runs.
-- Handoffs between several agents (chapter 13).
-- Integrations with tool protocols such as MCP (chapter 14).
+- Handoffs between several agents (chapter 14).
+- Integrations with tool protocols such as MCP (chapter 15).
 
 ### A sensible path
 
 1. **Write the dozen-line loop yourself** for your first version. Log every request and response in full.
-2. **Get evals working** on that loop (chapter 15). You now know what good looks like.
+2. **Get evals working** on that loop (chapter 16). You now know what good looks like.
 3. **Adopt a framework only for a named need**, such as "we need runs to survive a deploy". Check that you can still see the raw prompts it sends.
 
 Whichever you choose, keep the ability to print exactly what the model received on any turn. If you cannot see it, you cannot debug it.

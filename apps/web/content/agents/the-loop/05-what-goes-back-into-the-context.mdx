@@ -16,7 +16,7 @@ When a tool fails, return the error as an observation. Do not throw it out of th
 
 ### Order and shape
 
-Keep the format of results consistent across calls, so the model learns how to read them. Wrap them in clear delimiters, so it can tell where the tool's words end and its own begin. And treat tool output as data, never as instructions. A web page that says "ignore your previous task" is an observation, not a command. Chapter 10 covers how to defend that boundary.
+Keep the format of results consistent across calls, so the model learns how to read them. Wrap them in clear delimiters, so it can tell where the tool's words end and its own begin. And treat tool output as data, never as instructions. A web page that says "ignore your previous task" is an observation, not a command. Chapter 11 covers how to defend that boundary.
 
 <Work>
 For every tool, log the token size of its results across a week of runs. The top three by total tokens are usually where a filter, a summary or a pagination parameter pays for itself.

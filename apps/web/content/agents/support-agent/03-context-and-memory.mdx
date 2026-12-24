@@ -1,6 +1,6 @@
 The context of a support conversation has three layers, and each has a different lifetime.
 
-**Stable prefix: instructions and policy.** The same for every customer, so cache it (chapter 8). Keep anything that changes per conversation out of it. Manus's example is a timestamp at the start of the system prompt, which breaks the cache on every request [manus]. Put the date, the customer's name and their tier after the stable block.
+**Stable prefix: instructions and policy.** The same for every customer, so cache it (chapter 9). Keep anything that changes per conversation out of it. Manus's example is a timestamp at the start of the system prompt, which breaks the cache on every request [manus]. Put the date, the customer's name and their tier after the stable block.
 
 **Per-conversation state: the customer and the thread.** Load the customer's account just in time when the conversation starts: profile, recent orders, open tickets. Persist the thread so a customer who returns an hour later continues where they left off. LangGraph's version of this is a checkpointer keyed by a thread id, which saves the conversation state at each step (as of 2026-12-11) [lg-persist].
 

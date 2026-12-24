@@ -1,0 +1,34 @@
+<RetrievalScene at={2} />
+
+The index can only return what you cut. If the answer is split across two chunks, no search will bring it back whole.
+
+### How big
+
+Small chunks match precisely but may lack the sentence that makes them make sense. Large chunks carry their context but blur several topics into one embedding, and fill the window with text you didn't need.
+
+Chroma tested this by measuring how much of the relevant text each method brought back in its top five chunks [chroma-chunk]:
+
+| Method | Recall |
+|---|---|
+| 800 tokens, 400 overlap, split at paragraph and sentence breaks | 85.4% |
+| About 200 tokens, no overlap, split the same way | 88.1% |
+| About 400 tokens, no overlap, split the same way | 89.5% |
+| Boundaries chosen by an LLM | 91.9% |
+
+Five large chunks also hold more text than five small ones, so the small sizes did well with less to read. Still, the gaps are small next to how much results vary from question to question, so read this as "simple splitting does fine", not as a league table. A sound start is 200 to 400 tokens, split where the document already breaks: headings, paragraphs, list items. Never cut a table or a code block in half.
+
+**Overlap** means repeating the end of one chunk at the start of the next, so a sentence on the border isn't lost. It isn't free: you store and return the same text twice. In that study it helped when a small embedding model did the indexing. The table above used a larger one, and its best simple rows have no overlap [chroma-chunk]. Test with and without.
+
+### Give each chunk its surroundings back
+
+A chunk saying "Revenue grew 3% over the previous quarter" is useless alone. Which company? Which quarter? The document knew; the chunk doesn't.
+
+The cheap fix is to put the document title and heading path at the top of every chunk: `Acme annual report > Q2 results`. Anthropic's **contextual retrieval** goes further. A small model reads the whole document and writes a sentence or two placing each chunk in it, and that text is added before indexing. In their tests it cut the share of relevant chunks missed in the top 20 from 5.7% to 3.7%, for a one-time cost they put at about $1.02 per million document tokens (as of September 2024) [ctxretr].
+
+<Tradeoff title="Small chunks vs large chunks"
+  gain={["Small: each embedding is about one thing, so matches are sharper", "Small: more separate facts fit in the same space", "Large: the passage makes sense by itself"]}
+  cost={["Small: may lose the heading or name that explains it", "Small: an answer can end up split across two", "Large: several topics blur into one embedding", "Large: each result takes more of the window"]} />
+
+<Note title="Rule of thumb">
+Show a chunk to a colleague with nothing around it. If they can't say what it's about, neither can the index.
+</Note>

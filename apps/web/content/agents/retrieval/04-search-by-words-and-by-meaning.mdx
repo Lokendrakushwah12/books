@@ -1,0 +1,29 @@
+<RetrievalScene at={3} />
+
+A customer pastes "Error TS-999". Search by meaning returns passages about errors in general. The one page that says TS-999 may come far down the list, because a code carries little meaning for an embedding to catch. Anthropic uses this same kind of example to explain why meaning alone isn't enough [ctxretr].
+
+### The older method still earns its place
+
+**Keyword search** scores a passage by the words it shares with the query. **BM25** is the standard formula: rare words count for more than common ones, and long passages don't win just for being long. It knows nothing about meaning, and for names, codes, product numbers and exact phrases that is a strength. Across 18 test sets, the BEIR benchmark found BM25 a robust baseline, and models that search by meaning often did worse than other approaches on kinds of text they weren't trained on [beir].
+
+| The user writes | Words | Meaning |
+|---|---|---|
+| "TS-999" | Finds it | Vague matches |
+| "my parcel never came" | "Lost shipment" ranks low, or is missed | Finds it |
+| "refund for order placed in March" | Partly | Partly |
+
+You can't tell which kind of question is coming, so run both. That is **hybrid search**.
+
+### Joining two lists
+
+The two methods give scores on different scales, so you can't add them up. Use the positions instead. **Reciprocal rank fusion** gives each passage `1 / (60 + rank)` from every list it appears in, and adds those up. The paper that introduced it found 60 close to the best value, and that the exact choice wasn't critical [rrf].
+
+Work one through. Passage A is first for words and missing from the meaning list: 1/61 = 0.0164. Passage B is third in both: 1/63 + 1/63 = 0.0317. B wins, with nearly double the score. Fusion rewards passages that two different methods agree on.
+
+<RankFusion />
+
+At its defaults the figure shows the parcel question. Words put the right passage fourth, meaning puts it first, and the joined list keeps it first. Keep only three passages and the word search alone would have lost it. Switch to the error code and the roles swap. Neither method wins both.
+
+<Tradeoff title="Hybrid search vs meaning only"
+  gain={["Exact codes and names are found", "Two methods agreeing is a useful signal", "Joining by rank needs no tuning or training data"]}
+  cost={["Two indexes to build and keep in step", "A passage that is first in one list can lose to a weaker one that appears in both", "Still can't fix a bad chunk"]} />

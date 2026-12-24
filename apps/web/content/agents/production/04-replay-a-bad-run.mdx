@@ -1,0 +1,37 @@
+<ProductionScene at={3} />
+
+You have the trace of a bad run. You want to know why it happened, and whether your fix works. Running the same request again isn't enough. The order has already been cancelled, the page has changed, and the model may answer differently this time.
+
+### Replay from the recording
+
+Take the recorded run and stop just before the step that went wrong. Put the agent in exactly that position, with the same messages and the same tool results, then let it take the next step.
+
+- **Tools answer from the recording.** Nothing real is called, so no order is cancelled twice.
+- **The model runs for real.** Its answer varies, so run the step ten or twenty times and count. "Asks which order: 3 of 20 before, 19 of 20 after" is evidence. One good run is not.
+- **Past the changed step, the recording runs out.** If the agent now calls a different tool, there's no recorded answer for it. Stop there and judge that step, or continue against a test system.
+
+Your framework may use the word "replay" for something else, so check. In LangGraph, steps before the chosen checkpoint are not run again, but everything after it is, including model calls [lg-replay]. Tools after that point run again as well, so aim them at a test system first.
+
+This needs the words from the last section. If you record only shape, you can replay only the runs people agreed to share.
+
+### Keep asking why
+
+The first explanation is usually only the last thing that happened. Toyota's habit is to ask why, then ask why about the answer, until you reach a cause you can remove. The number of times isn't the point [lean-5whys].
+
+1. Why was the wrong order cancelled? *The agent picked one of two results.*
+2. Why did it pick? *Nothing in the results said there was a choice to make.*
+3. Why not? *The tool returns two rows with no note, and its description never mentions the case.*
+
+Then ask one more, off to the side: why did no test catch it? *Every eval customer has exactly one order.*
+
+Stop at the first answer and you add a line to the prompt: "be careful to pick the right order". Go to the end and you make `orders_cancel` refuse when the customer has several open orders and hasn't confirmed which one, and you add customers with two orders to the evals. The first fix hopes. The second holds.
+
+Read your chain backwards to test it, joining the steps with "so". If one doesn't follow from the one before, that's the one to look at again.
+
+### Close the loop
+
+Every failure you explain becomes an eval task (chapter 16). That is how the eval set grows to look like real use.
+
+<Work>
+Take one failure this week all the way: trace, replay, a chain of whys, a fix that code enforces, and a new eval task. Then write down how long each part took. The slowest one is the next thing to build.
+</Work>

@@ -15,7 +15,7 @@ None of these is a model bug you can prompt away. They are what happens when a p
 - **Retry what is transient and stop on what is not** (retry policy).
 - **Pause for a human** when the next step needs one, without holding a process open (human-in-the-loop).
 
-Chapter 6 covered memory as notes the model reads. This chapter is about state the harness owns: what it saves, when, and how it resumes. Chapter 9 described the harness these mechanisms live in; here we work out their cost model and failure cases.
+Chapter 6 covered memory as notes the model reads. This chapter is about state the harness owns: what it saves, when, and how it resumes. Chapter 10 described the harness these mechanisms live in; here we work out their cost model and failure cases.
 
 <Note>
 A long-running agent is a distributed job that happens to have a model inside it. Treat its state the way you would treat a batch job's: outside the process, versioned and resumable.

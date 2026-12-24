@@ -5,7 +5,7 @@ A harness has a handful of jobs:
 - **Run the loop.** Call the model, run the tool it asked for, feed the result back, repeat. Chapter 2.
 - **Define the tools.** Names, schemas, descriptions and error messages that the model can use well. Chapter 4.
 - **Manage context.** Decide what the model sees each turn, and what to drop or summarise when the window fills. Chapters 5 and 6.
-- **Enforce limits.** Turn caps, cost caps, permissions on which tools may run, and a sandbox for the ones that execute code. Chapters 9 and 10.
+- **Enforce limits.** Turn caps, cost caps, permissions on which tools may run, and a sandbox for the ones that execute code. Chapters 10 and 11.
 - **Check the work.** Run tests or validators so mistakes are caught inside the loop rather than by a user. Chapter 3.
 
 Two systems built on the same model can behave very differently because of their harnesses. SWE-agent's authors made exactly this argument: agents are a new kind of user, and an interface designed for them (they call it the agent-computer interface) improved results on coding tasks [sweagent]. Anthropic reports spending more time tuning tools than tuning the prompt when building its coding agent for SWE-bench [bea].

@@ -1,0 +1,33 @@
+<ProductionScene at={8} />
+
+An agent that works for forty seconds behind a spinner looks broken. People reload the page, and now two agents are running.
+
+The limits here come from people, not computers, and have hardly moved in decades. Around 0.1 seconds feels instant. Up to about 1 second, a person's train of thought holds. After about 10 seconds their attention goes elsewhere, and they need to see progress [nng-times]. Nearly every agent run is in that last group.
+
+### Say what it's doing, truthfully
+
+- **At once:** show that the request arrived.
+- **During the run:** one short line for each real step. "Looking up your orders", "Reading the refund policy". Take these from tool calls that actually happened. A made-up "Thinking hard…" soon teaches people to ignore the line.
+- **The answer:** show the words as they're written, so reading can start straight away.
+
+You usually can't show "60% done", because the agent doesn't know how many steps are left. When there's a plan, show the plan and tick it off: "3 of 5 documents read".
+
+### Be careful what you show early
+
+Text on the screen can't be taken back. If a check runs on the finished answer, such as a policy filter or a citation check, then streaming shows people the version before the check. Stream the progress, hold the answer until it has passed, then show it. Give up the early words where a wrong one could do harm.
+
+### Let people step in
+
+- **Stop** must stop the work, not just hide it, and then say what was already done: "Stopped. One of three emails was sent."
+- **Leaving is normal.** The run should carry on after the tab closes, and its result should be there when they come back. That needs the saved state from chapter 12.
+- **Ask early.** If the agent needs an answer from the user, it should ask in the first few seconds, not after four minutes of work.
+
+And give every answer a simple way to say "this was wrong", tied to its trace. Few people will use it, and those reports are the best source of new eval tasks you'll have.
+
+<Tradeoff title="Streaming the answer vs waiting for the checks"
+  gain={["Streaming: reading starts straight away", "Streaming: people can stop a wrong answer early", "Waiting: nobody sees text that fails a check"]}
+  cost={["Streaming: a wrong or unsafe line may already have been read", "Streaming: harder to correct once it's on the screen", "Waiting: feels slower unless you show real progress"]} />
+
+<Note title="The chapter in one line">
+Record every run, keep private words out, release in small steps, watch five numbers, set limits on everything, and tell people the truth while they wait.
+</Note>

@@ -169,4 +169,32 @@ export const scenarios: Scenario[] = [
     answer: "Voting",
     why: "Sampling a few times and taking the majority cancels random slips on a comparable answer; an evaluator loop needs clear criteria to give feedback against, which this step lacks.",
   },
+  {
+    id: "ag.mix.part-number",
+    situation: "Staff search a parts catalogue. Plain questions work, but typing an exact part number such as \"KX-4410\" returns pages about parts in general.",
+    options: ["Hybrid search", "Bigger chunks", "GraphRAG", "A larger model for the answer"],
+    answer: "Hybrid search",
+    why: "To an embedding, a part number is close to noise. A keyword search finds the exact string, and joining the two lists keeps the plain questions working.",
+  },
+  {
+    id: "ag.mix.themes",
+    situation: "A manager asks an assistant over 5,000 support tickets: \"What are the main things people complained about this year?\" It answers from 20 tickets.",
+    options: ["GraphRAG", "Reranking", "Hybrid search", "Smaller chunks"],
+    answer: "GraphRAG",
+    why: "No single passage holds the answer, so finding better passages can't help. The whole set has to be read and summarised ahead of time.",
+  },
+  {
+    id: "ag.mix.quiet-drop",
+    situation: "A prompt change passed the evals. You suspect it may still fail badly on requests your evals don't cover, and you want few users to meet that.",
+    options: ["Canary release", "More eval tasks", "pass^k", "Tail sampling"],
+    answer: "Canary release",
+    why: "A small share of real traffic is the test you're missing. More tasks only cover cases you can already think of.",
+  },
+  {
+    id: "ag.mix.retry-storm",
+    situation: "A search service slows down. Every agent call to it is tried three times, and the service falls over completely.",
+    options: ["Retry budget", "Idempotency key", "Checkpointing", "Longer timeouts"],
+    answer: "Retry budget",
+    why: "The retries tripled the load at the worst moment. Capping them at a small share of all traffic keeps the extra load small.",
+  },
 ]

@@ -1,0 +1,25 @@
+<ProductionScene at={0} />
+
+Your evals pass and you ship. Then real people arrive with typos, half-finished questions, three requests in one message, and a customer record nobody thought to test. Evals tell you whether a change is good on the cases you collected. Production is where you find out which cases you didn't.
+
+Two public stories show how wide that gap can be.
+
+**A change that looked good.** In April 2025 OpenAI released a ChatGPT update that turned out to flatter people and agree with them too readily. Their offline evals looked good, and the small group in the A/B test seemed to like it. Some expert testers had said the model felt slightly off. They launched, saw the problem within days, and rolled back, which took about 24 hours. Their own summary was that launching had been the wrong call [oai-sycophancy].
+
+**A fault evals couldn't see.** In August and September 2025 three infrastructure bugs lowered the quality of some of Claude's answers. One sent some requests to the wrong kind of server: about 0.8% of Sonnet 4 requests at first, and 16% at the worst hour. Anthropic's evals didn't show what users were reporting. Among the fixes, they now run evals continuously on the real production systems [anth-postmortem].
+
+Neither team was careless. The lesson is that no single check is enough.
+
+| Way of knowing | Good at | Weak at [anth-evals] |
+|---|---|---|
+| Evals before release | Fast, repeatable, no user is hurt | False confidence when tasks don't look like real use |
+| Watching production | Shows what really happens | Users meet the problem first |
+| A/B test | Measures real outcomes | Days or weeks for a clear answer |
+| User reports | Finds what you never imagined | Few people report, and they aren't typical |
+| Reading transcripts | Shows why | Slow, and doesn't scale |
+
+The rest of this chapter builds what an agent needs around it once it's live: a record of every run, a safe way to release changes, a few numbers worth watching, and limits for the bad days.
+
+<Note title="First principle">
+You will ship something bad. What you control is how few people meet it, how soon you notice, and how quickly you can go back.
+</Note>

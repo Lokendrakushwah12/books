@@ -744,5 +744,94 @@
    "slug": "glossary",
    "file": "01-glossary"
   }
+ ],
+ "retrieval": [
+  {
+   "slug": "do-you-need-an-index",
+   "title": "Do you need an index?",
+   "file": "01-do-you-need-an-index"
+  },
+  {
+   "slug": "how-a-basic-index-works",
+   "title": "How a basic index works",
+   "file": "02-how-a-basic-index-works"
+  },
+  {
+   "slug": "cutting-documents-into-chunks",
+   "title": "Cutting documents into chunks",
+   "file": "03-cutting-documents-into-chunks"
+  },
+  {
+   "slug": "search-by-words-and-by-meaning",
+   "title": "Search by words and by meaning",
+   "file": "04-search-by-words-and-by-meaning"
+  },
+  {
+   "slug": "rerank-then-keep-less",
+   "title": "Rerank, then keep less",
+   "file": "05-rerank-then-keep-less"
+  },
+  {
+   "slug": "who-may-see-it-and-is-it-still-true",
+   "title": "Who may see it, and is it still true?",
+   "file": "06-who-may-see-it-and-is-it-still-true"
+  },
+  {
+   "slug": "when-one-search-is-not-enough",
+   "title": "When one search is not enough",
+   "file": "07-when-one-search-is-not-enough"
+  },
+  {
+   "slug": "measure-the-search-and-the-answer-apart",
+   "title": "Measure the search and the answer apart",
+   "file": "08-measure-the-search-and-the-answer-apart"
+  }
+ ],
+ "production": [
+  {
+   "slug": "what-changes-after-launch",
+   "title": "What changes after launch",
+   "file": "01-what-changes-after-launch"
+  },
+  {
+   "slug": "record-every-run",
+   "title": "Record every run",
+   "file": "02-record-every-run"
+  },
+  {
+   "slug": "what-not-to-record",
+   "title": "What not to record",
+   "file": "03-what-not-to-record"
+  },
+  {
+   "slug": "replay-a-bad-run",
+   "title": "Replay a bad run",
+   "file": "04-replay-a-bad-run"
+  },
+  {
+   "slug": "release-the-whole-bundle",
+   "title": "Release the whole bundle",
+   "file": "05-release-the-whole-bundle"
+  },
+  {
+   "slug": "let-a-few-users-go-first",
+   "title": "Let a few users go first",
+   "file": "06-let-a-few-users-go-first"
+  },
+  {
+   "slug": "a-few-numbers-worth-watching",
+   "title": "A few numbers worth watching",
+   "file": "07-a-few-numbers-worth-watching"
+  },
+  {
+   "slug": "survive-a-bad-day",
+   "title": "Survive a bad day",
+   "file": "08-survive-a-bad-day"
+  },
+  {
+   "slug": "show-people-what-is-happening",
+   "title": "Show people what is happening",
+   "file": "09-show-people-what-is-happening"
+  }
  ]
 }

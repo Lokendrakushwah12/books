@@ -4,7 +4,7 @@ A research report is only as good as its weakest citation. Three problems need s
 
 **Bad sources.** Human testers of Anthropic's system found it preferred SEO content farms [anth-mars]. People caught it, not the automated grading. Encode source preferences in the worker prompt (official docs, primary data, papers), and have a person read reports regularly, because this failure looks fine to a model.
 
-**Pages that talk back.** Every fetched page is attacker-controlled text. Indirect prompt injection works exactly this way: plant instructions in content the app is likely to retrieve [greshake]. A research agent that also holds private data and can reach the outside world has all three legs of the lethal trifecta (chapter 10). Exfiltration does not need a send tool. Any tool that makes an HTTP request, or any output that renders a link or image, can carry data out [trifecta].
+**Pages that talk back.** Every fetched page is attacker-controlled text. Indirect prompt injection works exactly this way: plant instructions in content the app is likely to retrieve [greshake]. A research agent that also holds private data and can reach the outside world has all three legs of the lethal trifecta (chapter 11). Exfiltration does not need a send tool. Any tool that makes an HTTP request, or any output that renders a link or image, can carry data out [trifecta].
 
 The design answer is to keep a leg missing:
 

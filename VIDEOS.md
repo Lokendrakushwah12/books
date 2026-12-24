@@ -75,6 +75,8 @@ The projects are under `~/Movies/explainer-lessons/<slug>`. Each `lesson.js` hea
 
 **Checks:** every video is at −14 LUFS ±0.1, has no red in filmgate (the only yellow is "fast motion", which is this format's look), passes `--mix` with every line heard, and plays from its button. None has been listened to with sound yet.
 
+**Chapter numbers (2026-12-24):** adding Retrieval (7) and Running agents in production (17) moved later chapters, so `prefix-stable`, `trifecta` and `fanout-cost` were re-rendered with new end cards (9.3, 11.3, 14.3). If chapters move again, change `end.sub` in `lesson.js` and re-render; the voice stays the same.
+
 **Where the video follows the page or component instead of the card:**
 - **Context budget:** doubling the turns gives 3.5×, not 4×. Compaction starts at the 80% line.
 - **Cache:** a miss costs 1 + 25 ms, so the average is 6.0 → 1.25 ms.

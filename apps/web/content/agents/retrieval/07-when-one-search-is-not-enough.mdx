@@ -1,0 +1,32 @@
+<RetrievalScene at={6} />
+
+You will meet a long list of named RAG designs. They aren't rivals to choose between at the start. Each one fixes a particular way the basic version fails, so begin with the failure.
+
+| What goes wrong | What it's called | What it adds |
+|---|---|---|
+| Nothing yet: questions are simple and answers sit in one place | Naive RAG | One search, then answer |
+| Exact names and codes are missed | Hybrid search | Keyword search alongside |
+| Users phrase things oddly, so one query misses | Multi-query, or RAG-Fusion | The model writes several versions of the question, and the results are joined by rank [rag-fusion] |
+| It searches when it needn't, or trusts weak passages | Self-RAG | A model trained to decide when to search and to judge what came back [self-rag] |
+| The documents don't hold the answer | Corrective RAG | A small checker scores the results; if they're poor, it searches elsewhere, such as the web [crag] |
+| The question is about everything at once: "what are the main themes?" | GraphRAG | A model builds a map of people, things and links ahead of time, with a summary for each cluster [graphrag] |
+| The second search depends on the first answer | Multi-hop | Search, reason a step, search again with what you learned [ircot] |
+| You can't tell in advance which of these you'll need | Agentic RAG | Search is a tool in the loop, and the agent chooses |
+
+### Most of this is a loop you already have
+
+Look at the last row again. An agent with a good search tool can rephrase when results are poor (multi-query), notice that they don't answer the question (corrective), and use one answer to ask the next (multi-hop). You get those behaviours from the loop in chapter 2 without building a pipeline for each.
+
+> Which supplier makes the battery in our best-selling scooter?
+
+A single search for that sentence finds little, because no document says it. An agent searches for the best seller, learns it is the S2, then searches for the S2's battery. Feeding each step of reasoning into the next search is what IRCoT tested, and it improved retrieval by up to 21 points on multi-step questions [ircot].
+
+The loop costs more. Every extra search is another model turn, with all the text so far read again. When you know that a class of questions always needs the same two searches, write those two searches in code (chapter 13).
+
+### The one that really is different
+
+GraphRAG answers a question the others can't. No passage contains "the main themes of 5,000 support tickets", so finding the closest passages is no help. Something has to read everything, and doing it beforehand means storing summaries. That is a lot of model calls before the first question, and again as documents change. If your users ask "what does the policy say?", you don't need it.
+
+<Tradeoff title="Agent decides how to search vs a fixed pipeline"
+  gain={["Agent: recovers when the first search misses", "Agent: handles questions that take several steps", "Fixed: the same cost and time for every question", "Fixed: each step can be tested on its own"]}
+  cost={["Agent: more turns, more tokens, longer waits", "Agent: may stop too early or search in circles", "Fixed: fails on any question shape you didn't plan for"]} />

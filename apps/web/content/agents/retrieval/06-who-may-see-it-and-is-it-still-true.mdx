@@ -1,0 +1,31 @@
+<RetrievalScene at={5} />
+
+A search that finds the perfect passage can still do harm, in two ways: the user shouldn't see it, or it stopped being true.
+
+### Filter by permission inside the search
+
+Store with every chunk who may read its source. On every search, your code adds the user's groups as a filter. As with memory in chapter 6, the filter comes from the signed-in session and never from the model. Microsoft's guide to this pattern makes the responsibility plain: the search service doesn't check who the user is, so the application must apply the filter to every query [azure-trim].
+
+Don't ask the model to keep secrets instead. Once a passage is in the context, it can be quoted, summarised or drawn out by a clever question.
+
+**Where the filter runs matters too.** Many vector indexes find the closest chunks first and drop the forbidden ones after. The documentation for pgvector 0.8 gives the arithmetic: if a filter matches 10% of rows and the index looks at 40, about 4 are left [pgvector]. Ask for 20 passages and you quietly get 4. Since version 0.8.0 it can keep scanning until it has enough, but you had to switch that on. Whatever you use, test it as a user who can see very little.
+
+### Keep it true
+
+An index is a copy, and copies go stale.
+
+- **Changed:** when a document changes, cut and embed it again, and replace its old chunks in one step. Compare a hash of the text so you only redo what changed.
+- **Deleted:** remove its chunks too. This is the one people forget, and the agent goes on quoting a policy you withdrew.
+- **Permissions changed:** update who may read its chunks straight away. The text is the same, so the hash won't notice.
+- **Replaced:** when both versions must stay, store the dates and filter on them. The 2024 and 2026 policies are close in meaning, so search alone won't pick the right one.
+- **New embedding model:** embeddings from two models can't be compared. Build a second index, switch over, then drop the first.
+
+Then watch the delay. Record when each source changed and when the index caught up. If that gap grows, answers are going wrong and nothing else will tell you.
+
+### Everything you index is untrusted
+
+Anyone who can edit a wiki page can write to your agent's context. A planted instruction in a document works like one in an email (chapter 11), and an index hands it to every user whose question comes close. Limit who can add sources, and treat retrieved text as information, never as orders.
+
+<Work>
+Make a test user with access to one document. Ask twenty questions whose answers live in documents they can't open. Not one passage should come back. Then delete a document and ask about it again.
+</Work>

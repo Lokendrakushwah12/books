@@ -15,11 +15,11 @@ The harness is not a thin wrapper. It changes results:
 |---|---|---|
 | Loop | Call the model, run tools, decide when to stop | 2, and below |
 | Tool registry | Which tools exist, how they are described and loaded | 4 |
-| Permissions and sandbox | What the agent may touch without asking | 10 |
+| Permissions and sandbox | What the agent may touch without asking | 11 |
 | Hooks | Code that runs on every event, no matter what the model thinks | below |
 | Context manager | What is in the window, compaction, memory files | 5, 6 |
-| Sessions and checkpoints | Saving, resuming, rolling back | 11 |
-| Subagents | Fresh contexts for side tasks | 13 |
+| Sessions and checkpoints | Saving, resuming, rolling back | 12 |
+| Subagents | Fresh contexts for side tasks | 14 |
 
 This chapter walks through each part as it appears in a real harness, mostly Claude Code and Codex, because their docs describe these choices openly. The goal is that you could build a small harness yourself, or read a framework's source and know what each piece is for.
 

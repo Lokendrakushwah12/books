@@ -22,7 +22,7 @@ export function PredictGate({ id, question, children }: { id: string; question: 
   if (!choice) return <>{children}</>
   const saved = s.predictions[id]
   const multi = isMulti(options)
-  if (saved === undefined) {
+  if (saved === undefined || (saved && !parsePicks(saved, options))) {
     return (
       <div className="grid gap-2.5 p-3.5 sm:p-4">
         <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--fluid-accent)]">Predict first</p>
@@ -46,11 +46,7 @@ export function PredictGate({ id, question, children }: { id: string; question: 
           <p className="text-foreground">Your prediction: {stripMulti(choice.q)}</p>
           <ChoiceResults options={options} picked={mine} />
         </div>
-      ) : saved && (
-        <p className="mx-3.5 mt-3.5 rounded-xl bg-muted/60 px-3 py-2 text-[13px] text-muted-foreground sm:mx-4">
-          <span className="text-foreground">You predicted:</span> {saved}
-        </p>
-      )}
+      ) : null}
       {children}
     </>
   )

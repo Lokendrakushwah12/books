@@ -10,11 +10,11 @@ One thing not to prune: errors. Manus argues that failed actions and their error
 
 ### Prune with the cache in mind
 
-Every edit to earlier context breaks the prompt cache from that point on [manus], [oai-cache]. Pruning in many small edits can cost more than it saves. Batch it: clear many old results at once, at a natural boundary, rather than nibbling every turn. Chapter 8 works through the numbers.
+Every edit to earlier context breaks the prompt cache from that point on [manus], [oai-cache]. Pruning in many small edits can cost more than it saves. Batch it: clear many old results at once, at a natural boundary, rather than nibbling every turn. Chapter 9 works through the numbers.
 
 ### Push work out of the window
 
-Some work produces lots of tokens and little conclusion, such as searching a codebase or reading ten web pages to find one fact. That work can happen in a separate context. A subagent may use tens of thousands of tokens and return a condensed summary of about 1,000 to 2,000 [ctxeng]. The main agent's window only ever sees the summary. Chapter 13 covers when this is worth the extra cost.
+Some work produces lots of tokens and little conclusion, such as searching a codebase or reading ten web pages to find one fact. That work can happen in a separate context. A subagent may use tens of thousands of tokens and return a condensed summary of about 1,000 to 2,000 [ctxeng]. The main agent's window only ever sees the summary. Chapter 14 covers when this is worth the extra cost.
 
 When pruning is not enough and the window is still filling, the next step is compaction: summarising the history itself. That changes what the agent remembers, so it belongs with memory in chapter 6.
 

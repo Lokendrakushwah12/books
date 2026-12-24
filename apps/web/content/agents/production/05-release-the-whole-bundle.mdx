@@ -1,0 +1,33 @@
+<ProductionScene at={4} />
+
+Someone improves the wording of a tool description on a Friday afternoon. It isn't code, so there's no review. On Monday the agent has stopped using that tool.
+
+An agent's behaviour comes from several things at once: the model, the prompt, the tool descriptions, the settings, the search index and the code around them. Change any one and you have a different agent. So give them **one version number**, and release them together.
+
+```ts
+export const release = {
+  id: "support-2026-12-21.2",
+  model: "provider-model-2026-10-15",      // the exact, dated name
+  prompt: "prompts/support.md@4f1c",
+  tools: "tools@2.8.0",
+  index: "article-index@v7",               // how it is built, not what is in it
+}
+```
+
+Three rules follow.
+
+- **Everything goes through the same door.** A prompt edit gets a review, runs the evals and gets a version, just like code. If prompts can be edited live in an admin page, that page has to create a release too.
+- **Name the model exactly.** Where the provider offers a dated name, use it rather than one that means "the latest". A new model should arrive on a day you choose, after your evals have run against it.
+- **Going back is one step.** Rolling back means pointing at the previous id. If it means remembering what the prompt used to say, you don't have a rollback. The one thing that never goes back is the content of the search index. Edits, deletions and permission changes (chapter 7) keep flowing to every version, or a rollback would bring back a page you withdrew.
+
+### The model will be retired
+
+You can't stay on one model for ever. Anthropic, for example, gives at least 60 days' notice before retiring a publicly released model, and after that date requests to it fail [anth-deprecations]. Put the date in your calendar when you adopt a model. Your evals are what make the move a week's work instead of a guess.
+
+### Runs that are already going
+
+A web request finishes in a second. An agent run may take an hour, and it holds messages and tool results shaped by the old version. Let runs finish on the version they started with, and send only new ones to the new version. Anthropic shifts traffic over gradually for this reason [anth-mars]. Chapter 12 covers what to save so that a run can pick its own version up again.
+
+<Tradeoff title="One version for everything vs changing parts freely"
+  gain={["Any bad run points to one exact release", "Rolling back is a single step", "Evals ran on the same mix that users get"]}
+  cost={["A one-word prompt fix waits for the pipeline", "The pipeline has to be fast or people will go round it", "Someone must own the release"]} />

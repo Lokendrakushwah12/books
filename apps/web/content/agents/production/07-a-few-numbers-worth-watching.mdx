@@ -1,0 +1,33 @@
+<ProductionScene at={6} />
+
+A dashboard with sixty charts is one that nobody reads. For most agents, five numbers show that something is wrong, and the traces show what.
+
+| Number | Why this one |
+|---|---|
+| **Success rate** | The point of the whole thing. Use an outcome you can check: the ticket stayed closed, the tests passed |
+| **Cost per solved task** | Total spend divided by tasks solved, not by tasks tried |
+| **Slow runs (p95)** | What the unlucky users get |
+| **Steps per run** | Rises early when an agent starts to struggle or loop |
+| **Handed to a person** | Up means it's stuck. Suddenly down may mean it stopped asking when it should |
+
+Split each one by release and by kind of task. A total can stand still while one kind of request falls apart.
+
+### Averages hide the bad runs
+
+Suppose 90 runs take 10 seconds and 10 take 200. The average is 29 seconds, a wait that nobody had. Use **percentiles** instead. The median (p50) is the run in the middle: 10 seconds. **p95** is the time that 95% of runs stay within: 200 seconds, and now you can see the problem. Google's reliability book makes the same argument: most requests can be fast while a long tail is much slower, and an average won't show it [sre-slo].
+
+Agents have long tails by nature, because a run that goes wrong goes on. Cost behaves the same way. A few runs that loop can make up a large part of the bill, so watch the dearest ones, not only the total.
+
+### Divide by what worked
+
+Agent A costs $0.10 a run and solves 50%. Agent B costs $0.15 and solves 90%. Per run, A is cheaper. Per solved task, A costs $0.20 and B about $0.17. And each of A's failures still lands on a person, which costs far more than either.
+
+### Alert on what needs a human now
+
+An alert should mean "somebody must act". Good ones: success rate well below last week's for the same hour, spend for the hour over a limit, one tool failing for everybody. Everything else belongs in a weekly review.
+
+And set a **hard cap** as well as an alert. A limit per run and a limit per day, enforced in code, turn a runaway loop into an annoyance instead of an invoice.
+
+<Work>
+Work out cost per solved task for last month, including what people spent on the failures. If you can't, find out which part is missing: the spend, the outcome, or the link between them.
+</Work>

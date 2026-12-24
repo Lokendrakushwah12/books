@@ -1,0 +1,31 @@
+<ProductionScene at={5} />
+
+However good your evals are, the first real test of a release is real use. So make that test small. A **canary** release goes to a small share of traffic while everyone else stays on the old version, and you compare the two.
+
+Google's example shows what it saves. A release fails 20% of requests. Send it to everyone and 20% of requests fail. Send it to 5% and the total is 20% of 5%, which is 1% (taking the old version's own failures as zero) [sre-canary].
+
+That example hides a trap, and the same page points it out. On your main dashboard a 1% error rate may look like an ordinary day. So never look for a canary's problems in the total. **Compare the canary with the old version, side by side**, over the same hours [sre-canary].
+
+### How long to wait
+
+An agent rarely fails as plainly as an error page. Usually the question is whether the failure rate went from 10% to 15%, and small differences take many runs to see.
+
+<CanaryWatch />
+
+At the defaults, with 500 runs a day and 5% of them on the new version, it takes about two weeks to be reasonably sure of a rise from 10% to 15%. Raise the share to 20% and you know in about four days. The number of extra failures hardly changes, about 17 against about 20, because the evidence is made of failures: you need roughly that many before you can tell. Sending the bad release to everyone for those two weeks would have cost about 335.
+
+Now make the new version much worse, failing 40% of runs, and even the small canary shows it within a day.
+
+So use the canary for what it's good at. It catches **bad** releases quickly and cheaply. It can't settle whether a prompt is two points better; that's a job for evals, or for a long A/B test.
+
+### Step up on purpose
+
+1. **Your own team.** Real use, and people who will tell you.
+2. **5%**, for at least one full day, so that quiet hours and busy hours are both covered. At this size you're looking for disasters, not small differences.
+3. **25%, then everyone**, if the numbers hold.
+
+Write down before you start which numbers would make you stop, and let code do the stopping. Decide when it will look, too. Checking a 95% test every hour gives you many false alarms, so look at a few set times, or use a test built for repeated looks. At two in the morning nobody should have to decide whether 14% is bad. Keep each user on one version for the whole conversation, and run one canary at a time, or you won't know which change caused what.
+
+<Tradeoff title="A small canary vs a large one"
+  gain={["Small: a disaster reaches few people", "Large: a clear answer sooner", "Large: rare cases turn up at all"]}
+  cost={["Small: slow to show moderate problems", "Small: says little about rare kinds of request", "Large: more people meet a bad release each hour"]} />

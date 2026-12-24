@@ -7,11 +7,11 @@
 - Run each task several times. A developer retrying until something works sees pass@k; a CI job that must succeed sees pass^k (chapter 3).
 - Log turns, tool calls, tokens and tool errors per task [tools], and read failing transcripts before changing anything.
 
-With 20 tasks the confidence interval is wide (chapter 15), so only large regressions show up. That is fine for catching a broken tool; it is not fine for choosing between two similar models.
+With 20 tasks the confidence interval is wide (chapter 16), so only large regressions show up. That is fine for catching a broken tool; it is not fine for choosing between two similar models.
 
 **Safety.** A coding agent runs arbitrary commands, so the sandbox is the boundary, not the prompt.
 
 - Default to write access inside the workspace only. Codex ships this as its everyday local mode, with read-only and full-access modes either side (as of 2026-12-11) [codex-sandbox].
 - Enforce rules in the harness. Blocking a web-fetch tool does not stop `curl` to the same host unless the OS sandbox is on [cc-bp].
 - File checkpoints can undo edits, but not a database write, an API call or a deploy [cc-how]. Those must sit behind permission prompts.
-- Treat issue text, comments and fetched pages as untrusted. A coding agent with repo secrets, public issues and network access holds all three legs of the lethal trifecta. A GitHub MCP exploit used exactly that combination: public issues, private repos and PR creation in one tool [trifecta]. Remove a leg, usually outbound network, for unattended runs (chapter 10).
+- Treat issue text, comments and fetched pages as untrusted. A coding agent with repo secrets, public issues and network access holds all three legs of the lethal trifecta. A GitHub MCP exploit used exactly that combination: public issues, private repos and PR creation in one tool [trifecta]. Remove a leg, usually outbound network, for unattended runs (chapter 11).

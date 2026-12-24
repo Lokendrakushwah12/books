@@ -3,7 +3,7 @@ Caching and routing cut cost. Parallelism cuts the time the user waits, usually 
 ### Three places to parallelise
 
 - **Tool calls within a turn.** When the model asks for several independent lookups in one response, run them concurrently instead of in a loop.
-- **Subagents.** Anthropic's research lead spawns 3 to 5 subagents in parallel, each running 3 or more tools in parallel, which cut research time by up to 90% on complex queries (as of Jun 2025) [anth-mars]. Chapter 13 covers the costs of this.
+- **Subagents.** Anthropic's research lead spawns 3 to 5 subagents in parallel, each running 3 or more tools in parallel, which cut research time by up to 90% on complex queries (as of Jun 2025) [anth-mars]. Chapter 14 covers the costs of this.
 - **Guardrails next to the model.** OpenAI's Agents SDK runs input guardrails in parallel with the agent by default, for lower latency. The catch is that the agent may already have spent tokens or run tools before the guardrail trips. A blocking mode starts the agent only after the guardrail passes (as of 2026-12-11) [oai-guardrails].
 
 ### A simple latency model

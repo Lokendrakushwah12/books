@@ -14,7 +14,7 @@ export function FanOutCost() {
   const [minutes, setMinutes] = useState(6)
   const [breadth, setBreadth] = useState(3)
   const perTurn = work / turns
-  // every turn re-reads its prefix from cache at 10% (chapter 8) and pays full price for the new tokens
+  // every turn re-reads its prefix from cache at 10% (chapter 9) and pays full price for the new tokens
   const turnCost = (prior: number, fresh: number) => 0.1 * prior + fresh
   // single agent: subtask i starts with the i earlier subtasks' context still loaded
   let single = 0
@@ -25,7 +25,7 @@ export function FanOutCost() {
   // the orchestrator writes k briefs and reads k ~2k summaries, about two turns each
   const multi = k * sub + k * (brief + 2) * 2
   return (
-    <Figure predict={"An orchestrator splits a research task across 5 subagents running in parallel. Compared with one agent doing the 5 parts in sequence, does it finish faster, use fewer tokens, or both?"} n="13.1" title="Fan-out buys time and focus, not thrift." caption="Parallel subagents finish in roughly the time of the slowest one, and each works in a clean context instead of wading through everyone else's notes. The price is coordination: briefs, summaries and duplicated setup. Subagents also search wider than a single agent would, which is where most of the extra tokens go. Re-reads are priced as cache hits.">
+    <Figure predict={"An orchestrator splits a research task across 5 subagents running in parallel. Compared with one agent doing the 5 parts in sequence, does it finish faster, use fewer tokens, or both?"} n="14.1" title="Fan-out buys time and focus, not thrift." caption="Parallel subagents finish in roughly the time of the slowest one, and each works in a clean context instead of wading through everyone else's notes. The price is coordination: briefs, summaries and duplicated setup. Subagents also search wider than a single agent would, which is where most of the extra tokens go. Re-reads are priced as cache hits.">
       <Body>
         <Stage>
           <Panel title="One agent vs orchestrator + subagents" meta={`${k} subtasks`}>

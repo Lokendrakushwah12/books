@@ -16,7 +16,7 @@ The "corrected twice" rule is a good write policy for any memory. A one-off corr
 
 ### Memory is advice, not enforcement
 
-Instruction files are read by the model, which usually follows them but is not guaranteed to [cc-bp]. That sets a limit on what memory should be trusted to do. "We prefer named exports" is fine as memory. "Never push to main" is not: if it must hold every time, enforce it in the harness with a hook, a deny rule or a managed setting [cc-bp]. Chapter 9 covers those mechanisms, and chapter 10 covers why safety rules must not depend on the model's cooperation.
+Instruction files are read by the model, which usually follows them but is not guaranteed to [cc-bp]. That sets a limit on what memory should be trusted to do. "We prefer named exports" is fine as memory. "Never push to main" is not: if it must hold every time, enforce it in the harness with a hook, a deny rule or a managed setting [cc-bp]. Chapter 10 covers those mechanisms, and chapter 11 covers why safety rules must not depend on the model's cooperation.
 
 <Note title="Rule of thumb">
 Put preferences in memory and invariants in the harness. If breaking the rule once would be an incident, it is not a memory.

@@ -20,7 +20,7 @@ A short decision path for a new task:
 | Orchestrator-workers | Plan, slowest worker, synthesis | Higher | Vague briefs, parts that do not fit |
 | Evaluator-optimizer | Rounds times two calls | Rounds times two | Never-satisfied loops |
 
-Two habits help. Keep each pattern behind a plain function boundary, so a step can grow from one call to a chain to a small agent without its callers noticing. And log every intermediate output: that trace is how you find which piece failed, and it feeds the evals in chapter 15.
+Two habits help. Keep each pattern behind a plain function boundary, so a step can grow from one call to a chain to a small agent without its callers noticing. And log every intermediate output: that trace is how you find which piece failed, and it feeds the evals in chapter 16.
 
 Frameworks can hide the prompts and responses you need to see, so start with direct API calls [bea]; all five patterns fit in a few dozen lines of ordinary code.
 

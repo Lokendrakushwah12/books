@@ -1,0 +1,41 @@
+<RetrievalScene at={1} />
+
+The basic version has two halves. One runs ahead of time, the other runs for every question.
+
+**Ahead of time:**
+
+1. Cut each document into **chunks**, passages of a few hundred tokens.
+2. Turn each chunk into an **embedding**: a list of numbers that stands for its meaning. A separate, small model does this. Texts that mean similar things get lists that sit close together.
+3. Store the lists, with the text they came from, in a **vector index**: a store built to answer "which of these are closest to this one?"
+
+**For each question:**
+
+1. Turn the question into an embedding with the same model.
+2. Ask the index for the closest chunks. How many you take is called **top-k**; with k = 20 you take the 20 closest.
+3. Put those chunks in the prompt, with the question, and ask the model to answer from them.
+
+```ts
+async function answer(question: string) {
+  const vector = await embed(question)
+  const chunks = await index.closest(vector, { k: 20 })
+  return model(`Answer only from the passages below. If they don't contain the answer, say so.
+
+${chunks.map((c) => `[${c.id}] ${c.text}`).join("\n\n")}
+
+Question: ${question}`)
+}
+```
+
+### Why closeness works, and where it stops
+
+"My parcel never came" and "Lost shipment policy" share no words, yet their embeddings sit close together, because the model that makes them has learned that people use those phrases about the same thing. That is the whole attraction.
+
+It is also the limit. Closest is not the same as right. Ask for 20 chunks and you get 20, even when nothing in your documents answers the question. And two passages can be close in meaning while differing in the one detail that matters, such as the 2024 policy and the 2026 policy.
+
+### For an agent, it's a tool
+
+In a plain RAG app, every question triggers one search. In an agent, search is one more tool: the model decides whether to call it, writes the query, reads the results and can search again. Everything in chapter 4 applies. Give it a clear name, return titles and short passages with ids, and say plainly when nothing matched.
+
+<Work>
+Before you tune anything, look at the raw results. Take ten real questions, print the 20 chunks each one returns, and read them. Most problems in the next five sections are visible on that page.
+</Work>

@@ -38,7 +38,7 @@ export const predicts: Record<string, Choice> = {
       { t: "Full at turn 47; caching makes total input stop growing", ok: false, why: "Caching discounts the repeated prefix heavily but does not remove the growth." },
     ],
   },
-  "fig:8.1": {
+  "fig:9.1": {
     q: "Cached reads cost 10% of normal input and cache writes 125%. A 40-turn run starts at 10k tokens and adds 3k per turn, with a 90% hit rate. Roughly what does it cost compared with no cache?",
     options: [
       { t: "About 10%, the cached read price", ok: false, why: "The new tail of each turn is written at 125%, and 10% of turns miss and rewrite everything." },
@@ -47,7 +47,7 @@ export const predicts: Record<string, Choice> = {
       { t: "More than uncached, because writes cost 125%", ok: false, why: "That happens only below the break-even hit rate of about 23%; at 0% hits the run costs 125%." },
     ],
   },
-  "fig:8.2": {
+  "fig:9.2": {
     q: "A 79k-token prompt is cached as tools, then system prompt, then messages. If you put the current time at the top of the system prompt, how much of it can be served from cache on the next turn?",
     options: [
       { t: "97%: only the new message is paid in full", ok: false, why: "That is the append-only case; a changed token near the top invalidates everything after it." },
@@ -56,7 +56,7 @@ export const predicts: Record<string, Choice> = {
       { t: "None of it", ok: false, why: "That is what changing a tool definition does, since tools come first; the timestamp leaves the tools intact." },
     ],
   },
-  "fig:8.3": {
+  "fig:9.3": {
     q: "70% of requests are easy. A small model costs a tenth as much, solves every easy request and 30% of hard ones. With a router that's right 90% of the time, roughly what share of the big-model-only cost do you pay?",
     options: [
       { t: "About 10%: everything goes at the small model's price", ok: false, why: "Hard requests still go to the big model at full price, and so do easy ones the router misjudges." },
@@ -65,7 +65,7 @@ export const predicts: Record<string, Choice> = {
       { t: "The same: router mistakes cancel the saving", ok: false, why: "Misrouting easy requests only makes those few cost full price; the bulk still runs at a tenth." },
     ],
   },
-  "fig:10.1": {
+  "fig:11.1": {
     q: "An agent can read your email and summarise web pages you paste into it, but has no tool that makes requests or sends anything. If a web page contains injected instructions, can it steal your email?",
     options: [
       { t: "Yes: injected text can make an agent do anything", ok: false, why: "It can only use the capabilities it has. Without an outbound channel, what it reads has nowhere to go." },
@@ -74,7 +74,7 @@ export const predicts: Record<string, Choice> = {
       { t: "No, because injection can't affect an agent that only reads", ok: false, why: "Injected text can still mislead it or waste its time; it just can't leak data." },
     ],
   },
-  "fig:11.1": {
+  "fig:12.1": {
     q: "A 200-step agent job has a 1% chance of crashing at each step, and a crash restarts it from scratch. Roughly how many steps does it run, on average, to finish once?",
     options: [
       { t: "About 200, because crashes are rare", ok: false, why: "Surviving all 200 steps in one go happens only about 13% of the time, so most attempts are wasted." },
@@ -83,7 +83,7 @@ export const predicts: Record<string, Choice> = {
       { t: "Over a million", ok: false, why: "That happens for much longer jobs or higher crash rates; at 1% and 200 steps it is in the hundreds." },
     ],
   },
-  "fig:13.1": {
+  "fig:14.1": {
     q: "An orchestrator splits a research task across 5 subagents running in parallel. Compared with one agent doing the 5 parts in sequence, does it finish faster, use fewer tokens, or both?",
     options: [
       { t: "Both: faster and fewer tokens", ok: false, why: "Subagents explore wider than their slice needs, and briefs and summaries add tokens; at the defaults that outweighs the saved re-reads." },
@@ -92,7 +92,7 @@ export const predicts: Record<string, Choice> = {
       { t: "Neither: coordination overhead cancels both", ok: false, why: "Coordination adds a couple of minutes and some tokens; it doesn't erase the parallel speedup." },
     ],
   },
-  "fig:15.1": {
+  "fig:16.1": {
     q: "Your agent passes 35 of 50 eval tasks (70%). After a prompt change it passes 37 of 50 (74%). Is that evidence the change helped?",
     options: [
       { t: "Yes: 4 points better is 4 points better", ok: false, why: "A pass rate from 50 tasks is an estimate with an interval of about ±13 points; a 4-point move is noise." },
@@ -119,6 +119,105 @@ export const predicts: Record<string, Choice> = {
       { t: "Lessons spread between customers by themselves", ok: false, why: "That's what a shared store does. Here, general lessons need their own reviewed store." },
       { t: "Deleting an account becomes one operation", ok: true, why: "Everything belonging to that customer sits in one place." },
       { t: "Fewer stores to run", ok: false, why: "There are more, and each has to be kept running and moved when the design changes." },
+    ],
+  },
+  "fig:7.1": {
+    q: "Passage A is 1st in the word search and missing from the meaning search. Passage B is 3rd in both. Joined by rank with the usual constant of 60, which comes first?",
+    options: [
+      { t: "A, because a first place beats any number of third places", ok: false, why: "A gets 1/61 = 0.0164 from one list and nothing from the other. With a constant of 60, first and third are worth almost the same." },
+      { t: "B, because it scores in both lists", ok: true, why: "B gets 1/63 twice, which is 0.0317. That is nearly double A's 1/61 = 0.0164." },
+      { t: "They tie", ok: false, why: "A has 0.0164 and B has 0.0317. Being in both lists nearly doubles the score." },
+      { t: "Neither: a passage missing from one list can't be ranked", ok: false, why: "A missing passage just gets nothing from that list. It still keeps its score from the other." },
+    ],
+  },
+  "tradeoff:Agent looks for itself vs a prepared index": {
+    q: "Building an index instead of letting the agent look for itself: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "One fast lookup, even over millions of passages", ok: true, why: "The slow work was done ahead of time. An agent looking for itself takes several turns." },
+      { t: "It always has the current version of every file", ok: false, why: "That is the gain of looking. An index is a copy, and you have to keep it up to date." },
+      { t: "Bad matches that look as confident as good ones", ok: true, why: "The index returns the closest passages whether or not they answer the question." },
+      { t: "You can see exactly what was searched and why", ok: false, why: "That comes with looking, where each search is a step you can read." },
+    ],
+  },
+  "tradeoff:Small chunks vs large chunks": {
+    q: "Cutting documents into small chunks instead of large ones: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "Sharper matches", ok: true, why: "Each embedding is about one thing, so it isn't a blur of several topics." },
+      { t: "Passages that make sense by themselves", ok: false, why: "That is what large chunks give. A small one may lose the heading or name that explains it." },
+      { t: "Answers that can end up split across two chunks", ok: true, why: "The smaller the pieces, the more often an answer crosses a border." },
+      { t: "Room for more separate facts in the same space", ok: true, why: "Each result takes less of the window, so more of them fit." },
+    ],
+  },
+  "tradeoff:Hybrid search vs meaning only": {
+    q: "Adding keyword search beside search by meaning: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "Exact codes and names are found", ok: true, why: "Keyword search rewards the rare exact word that an embedding treats as noise." },
+      { t: "A set of training data to tune how the lists are joined", ok: false, why: "Joining by rank needs no tuning or training data." },
+      { t: "A second index to build and keep in step", ok: true, why: "Each search has its own index, and both must follow every change in the documents." },
+      { t: "Badly cut chunks stop mattering", ok: false, why: "Both searches return the same chunks. Hybrid search still can't fix a bad one." },
+    ],
+  },
+  "tradeoff:Adding a reranking step": {
+    q: "Adding a reranking step: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "Passages the first search missed are brought back", ok: false, why: "A reranker only sees what the first search found. It can reorder that list, not add to it." },
+      { t: "A score that can tell you nothing good was found", ok: true, why: "You can put a floor under it and return \"no good match\"." },
+      { t: "Quicker searches, since fewer passages are sent", ok: false, why: "Every search takes longer, because a slower second pass runs after the first." },
+      { t: "The right passage moves up, so you can send fewer", ok: true, why: "It reads the question and passage together, so its order is better than the first search's." },
+    ],
+  },
+  "tradeoff:Agent decides how to search vs a fixed pipeline": {
+    q: "Letting the agent decide how to search, instead of a fixed pipeline: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "It can recover when the first search misses", ok: true, why: "It reads the results, sees they are poor and searches again with other words." },
+      { t: "The same cost and time for every question", ok: false, why: "That is the fixed pipeline's gain. An agent takes as many turns as it decides to." },
+      { t: "It may stop too early or search in circles", ok: true, why: "The agent decides when it has enough, and it can get that wrong." },
+      { t: "Each step can be tested on its own", ok: false, why: "That is true of a fixed pipeline, where the steps are known ahead of time." },
+    ],
+  },
+  "fig:17.1": {
+    q: "A release fails 15% of runs instead of 10%. You send it 5% of traffic. What failure rate does your overall dashboard show?",
+    options: [
+      { t: "15%, the new version's own rate", ok: false, why: "Only 5% of runs use the new version. The other 95% still fail at 10%." },
+      { t: "12.5%, halfway between the two", ok: false, why: "That would need half the traffic on each version. Here the split is 95 to 5." },
+      { t: "10.25%, a little above 10%", ok: true, why: "95% of runs fail at 10% and 5% fail at 15%, which makes 10.25%. The total hides the canary, so compare the two versions side by side." },
+      { t: "0.75%, which is 5% of 15%", ok: false, why: "That counts only the canary's failures. The old version's failures are on the dashboard too." },
+    ],
+  },
+  "tradeoff:Recording full text vs shape only": {
+    q: "Recording the full text of every run: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "You can see exactly why a step went wrong", ok: true, why: "The words show what the agent read and wrote. Shape alone leaves some failures unexplained." },
+      { t: "Masking makes the copy safe to share with the whole team", ok: false, why: "Masking always misses something. Keep the words to a few people, and log each access." },
+      { t: "A second copy of private data to protect and delete", ok: true, why: "The traces now hold what your customers wrote, often in a tool more people can open." },
+      { t: "A leak exposes no more than shape would", ok: false, why: "It exposes far more. Shape holds tool names, times and counts, not what people said." },
+    ],
+  },
+  "tradeoff:One version for everything vs changing parts freely": {
+    q: "Giving the model, prompt, tools and code one version: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "Any bad run points to one exact release", ok: true, why: "The run carries one id, and that id names every part that was in use." },
+      { t: "Small prompt fixes reach users faster", ok: false, why: "They get slower. Even a one-word fix waits for the pipeline." },
+      { t: "Users get the same mix that the evals ran on", ok: true, why: "The parts are tested together and released together." },
+      { t: "Nobody has to own the release any more", ok: false, why: "Someone must own it, and keep the pipeline fast so people don't go round it." },
+    ],
+  },
+  "tradeoff:A small canary vs a large one": {
+    q: "Choosing a small canary over a large one: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "A disaster reaches few people", ok: true, why: "Only a small share of traffic is on the new version when it breaks." },
+      { t: "A quicker answer on moderate problems", ok: false, why: "It is slower. Fewer runs on the new version means more days before you can tell." },
+      { t: "Good coverage of rare kinds of request", ok: false, why: "Rare cases may not turn up at all in a small share. A large canary sees more of them." },
+      { t: "Moderate problems take a long time to show", ok: true, why: "At 500 runs a day and a 5% share, a rise from 10% to 15% takes about two weeks to confirm." },
+    ],
+  },
+  "tradeoff:Streaming the answer vs waiting for the checks": {
+    q: "Streaming the answer before the checks have run: which of these do you actually get or pay for? (select all that apply)",
+    options: [
+      { t: "People can start reading straight away", ok: true, why: "The words appear as they're written, so there is no wait for the full answer." },
+      { t: "People can stop a wrong answer early", ok: true, why: "They see it going wrong and can press stop before it finishes." },
+      { t: "A failed check can still take the text back", ok: false, why: "It may already have been read. Text on the screen can't be taken back." },
+      { t: "Nobody sees text that fails a check", ok: false, why: "That is what you get by waiting. Streaming shows the version before the check." },
     ],
   },
   "tradeoff:Moving up the autonomy slider": {

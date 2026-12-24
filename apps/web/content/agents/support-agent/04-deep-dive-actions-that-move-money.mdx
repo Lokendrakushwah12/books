@@ -18,7 +18,7 @@ Each line answers a specific failure:
 - **Policy in code.** "Refunds within the window, up to the amount paid" is a function. The model can explain the rule; it cannot bend it.
 - **Human approval by rule.** OpenAI's guide lists high-risk actions, such as cancelling orders or large refunds, as a trigger for a person to step in, along with repeated failures [oai-guide]. Set the threshold with finance, in config.
 - **Confirmation.** Repeat the action back ("Refund 40.00 to the card ending 1234 for order 5521?") and wait for a yes.
-- **Idempotency.** A retry after a timeout must not refund twice. The key ties the payment call to this conversation and this tool call, so repeats are no-ops (chapter 11).
+- **Idempotency.** A retry after a timeout must not refund twice. The key ties the payment call to this conversation and this tool call, so repeats are no-ops (chapter 12).
 
 <Tradeoff title="Support agent: human approval for high-value refunds"
   gain={["A wrong large refund needs two mistakes, not one", "Finance can change the threshold without a deploy", "Escalations become labelled data for the eval set"]}

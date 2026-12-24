@@ -19,7 +19,7 @@ Each Claude Code session is stored locally as JSONL and starts with a fresh cont
 
 ### Checkpoints and their limits
 
-Checkpoints snapshot edited files so you can roll back. Remote side effects such as database writes, API calls and deploys cannot be checkpointed, so they are governed by permissions instead [cc-how]. That split is the key design point: local state is undoable, remote state is not, and the harness should treat the two differently. Chapter 11 covers durable checkpoints and idempotency for long runs.
+Checkpoints snapshot edited files so you can roll back. Remote side effects such as database writes, API calls and deploys cannot be checkpointed, so they are governed by permissions instead [cc-how]. That split is the key design point: local state is undoable, remote state is not, and the harness should treat the two differently. Chapter 12 covers durable checkpoints and idempotency for long runs.
 
 <Tradeoff title="Harness-managed compaction versus a notes file"
   gain={["Compaction is automatic and needs no cooperation from the model", "A notes file survives anything, including a crash or a new session", "Combining both keeps long runs coherent"]}

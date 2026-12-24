@@ -11,4 +11,4 @@ Inconsistency comes from a few places, and each has a design answer:
 - **Missing information.** When the customer hasn't said which order, the agent should ask, not guess the most recent one. Put "ask when more than one order matches" in the prompt, and make `orders_search` return the match count so the case is visible.
 - **Long conversations.** Late in a long chat, early facts sit in the middle of the context, where models use them least [lim]. Restate the confirmed facts (customer, order, request) in a short state block that the harness rewrites on each turn.
 
-Measure all of this by running each eval task several times and reporting pass^k alongside the single-try rate (chapter 15). A change that raises single-try success but lowers pass^k makes the product worse.
+Measure all of this by running each eval task several times and reporting pass^k alongside the single-try rate (chapter 16). A change that raises single-try success but lowers pass^k makes the product worse.

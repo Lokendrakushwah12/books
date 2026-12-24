@@ -7,7 +7,7 @@ A simple model makes the consequence clear. Call the fixed part (system prompt p
 - context at turn t is about S + t·Δ, growing linearly;
 - total input read over T turns is about T·S + Δ·T(T+1)/2, growing with the **square** of the session length.
 
-This is our own algebra from the re-send premise, not a measured result. It is still the right intuition. Double a session's length and you roughly quadruple the input you pay for, and the window fills at a predictable turn. Prompt caching discounts the repeated prefix heavily but does not remove the growth; chapter 8 covers that.
+This is our own algebra from the re-send premise, not a measured result. It is still the right intuition. Double a session's length and you roughly quadruple the input you pay for, and the window fills at a predictable turn. Prompt caching discounts the repeated prefix heavily but does not remove the growth; chapter 9 covers that.
 
 Try the figure. The grey bars are context per turn without intervention. With its default settings (12k fixed, 4k per turn, a 200k window) the window is full at turn 47 and the agent cannot continue. The violet bars show compaction: near a threshold, the history is replaced by a short summary, and the sawtooth keeps going. Compaction is a memory technique, so chapter 6 covers how to do it well.
 

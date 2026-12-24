@@ -1,0 +1,38 @@
+<RetrievalScene at={7} />
+
+When a RAG answer is wrong, one of two things happened. The right passage never arrived, or it arrived and the model didn't use it. The fixes have nothing in common, so measure them separately.
+
+### Did the search find it?
+
+Collect 50 or so real questions, and for each one mark the passages that answer it. Then no model is needed to score a search:
+
+- **Recall@k:** of the passages that should come back, how many are in the top k? This is the one to raise first. The model can't use what it never saw.
+- **Precision@k:** of the k that came back, how many were useful? Low precision means you're paying for noise.
+- **MRR** (mean reciprocal rank): how near the top is the first good one? First place scores 1, second 1/2, fourth 1/4, and you average over the questions.
+
+An example. A question has two good passages. The search returns five, with good ones at positions 2 and 5. Recall@5 is 2/2 = 100%, precision@5 is 2/5 = 40%, and the reciprocal rank is 1/2.
+
+### Did the answer stick to it?
+
+Now hold the passages fixed and judge the answer:
+
+- **Faithful:** is every claim supported by the passages? Split the answer into claims and check each one. RAGAS showed that a model can score this without a human-written reference answer [ragas]. Check the judge against people first (chapter 16).
+- **Relevant:** did it answer what was asked?
+- **Declined when it should:** include questions your documents can't answer. A system that never says "I don't know" will look good until someone tests for it.
+
+| Search found it | Answer correct | Where to look |
+|---|---|---|
+| Yes | Yes | Nothing to fix |
+| Yes | No | Prompt, passage order, too many passages, the model |
+| No | No | Chunks, hybrid search, reranking, filters |
+| No | Yes | The model already knew, or guessed. Don't count it as a win |
+
+### Citations you can check
+
+Ask for the passage id beside each claim. Then have code check that the id was really in the results, because models do make them up. Some providers do that part for you: Anthropic's citations feature guarantees that each citation points to text in the documents you gave it [anth-citations].
+
+A real pointer still isn't proof. The passage exists; whether it supports the claim is the faithfulness question above. Check that on a sample.
+
+<Work>
+Take your last twenty wrong answers and look up one thing for each: was the right passage in the results? Write yes or no beside it. The longer column tells you which half of this chapter to work on.
+</Work>

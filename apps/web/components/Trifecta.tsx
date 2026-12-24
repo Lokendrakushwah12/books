@@ -14,7 +14,7 @@ export function Trifecta() {
   const [on, setOn] = useState<Set<number>>(new Set([0, 1]))
   const all = on.size === 3
   return (
-    <Figure predict={"An agent can read your email and summarise web pages you paste into it, but has no tool that makes requests or sends anything. If a web page contains injected instructions, can it steal your email?"} n="10.1" title="The lethal trifecta." caption="Text the agent reads can steer it, and no filter catches all of it. Injection becomes theft only when one agent can read private data, read attacker-controlled text and send data somewhere. Remove any one leg and the attack has nowhere to go.">
+    <Figure predict={"An agent can read your email and summarise web pages you paste into it, but has no tool that makes requests or sends anything. If a web page contains injected instructions, can it steal your email?"} n="11.1" title="The lethal trifecta." caption="Text the agent reads can steer it, and no filter catches all of it. Injection becomes theft only when one agent can read private data, read attacker-controlled text and send data somewhere. Remove any one leg and the attack has nowhere to go.">
       <Body>
         <Stage>
           <Panel title="Capabilities of this agent" status={all ? { label: "exploitable", color: C.rose } : { label: "contained", color: C.green }}>

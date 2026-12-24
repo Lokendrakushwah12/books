@@ -23,6 +23,10 @@ import { Checkpoint } from "@/components/Checkpoint";
 import { FanOutCost } from "@/components/FanOutCost";
 import { EvalCI } from "@/components/EvalCI";
 import { Video } from "@/components/Video";
+import { RankFusion } from "@/components/RankFusion";
+import { CanaryWatch } from "@/components/CanaryWatch";
+import { RetrievalScene } from "@/components/RetrievalScene";
+import { ProductionScene } from "@/components/ProductionScene";
 import { YoutubeScene } from "@/components/YoutubeScene";
 import { ProtocolScene } from "@/components/ProtocolScene";
 import { MultiAgentScene } from "@/components/MultiAgentScene";
@@ -43,7 +47,7 @@ import { NotifyScene } from "@/components/NotifyScene";
 import { DriveScene } from "@/components/DriveScene";
 import { Term } from "@/components/Term";
 
-const components: MDXComponents = { YoutubeScene, ProtocolScene, MultiAgentScene, MemoryScene, LongRunScene, FeedScene, EvalsScene, CodingAgentScene, ChatScene, AutocompleteScene, ShortenerScene, RateLimiterScene, KvScene, CrawlerScene, ScaleScene, HarnessScene, NotifyScene, DriveScene, Note, Work, Tradeoff, Estimator, TokenBucket, HashRing, Quorum, Snowflake, Fanout, CacheSim, QueueSim, LatencyLadder, Availability, ShortCode, AgentLoop, Compounding, PassK, ContextBudget, CacheCost, PrefixBreak, RouterCost, Trifecta, Checkpoint, FanOutCost, EvalCI, Video, Term };
+const components: MDXComponents = { RankFusion, CanaryWatch, RetrievalScene, ProductionScene, YoutubeScene, ProtocolScene, MultiAgentScene, MemoryScene, LongRunScene, FeedScene, EvalsScene, CodingAgentScene, ChatScene, AutocompleteScene, ShortenerScene, RateLimiterScene, KvScene, CrawlerScene, ScaleScene, HarnessScene, NotifyScene, DriveScene, Note, Work, Tradeoff, Estimator, TokenBucket, HashRing, Quorum, Snowflake, Fanout, CacheSim, QueueSim, LatencyLadder, Availability, ShortCode, AgentLoop, Compounding, PassK, ContextBudget, CacheCost, PrefixBreak, RouterCost, Trifecta, Checkpoint, FanOutCost, EvalCI, Video, Term };
 
 export function useMDXComponents(): MDXComponents {
   return components;

@@ -10,11 +10,11 @@ The spec builds controls into this: the user should approve sampling requests, a
 
 ### Roots
 
-Roots tell a server which filesystem paths or URIs it should treat as in scope, for example "this project directory" [mcp]. A code-search server given a root knows where to look and where not to. Treat roots as a statement of intent, not as a sandbox: a server that ignores them is still running whatever code it runs. Real confinement comes from the sandbox (chapter 10).
+Roots tell a server which filesystem paths or URIs it should treat as in scope, for example "this project directory" [mcp]. A code-search server given a root knows where to look and where not to. Treat roots as a statement of intent, not as a sandbox: a server that ignores them is still running whatever code it runs. Real confinement comes from the sandbox (chapter 11).
 
 ### Elicitation
 
-A server can ask the user for information it needs mid-operation, through the host [mcp]. A deployment server might ask which environment to target rather than guessing. This is the protocol-level version of the "ask the user" tool from chapter 9: the server pauses, the host shows a question, the answer flows back.
+A server can ask the user for information it needs mid-operation, through the host [mcp]. A deployment server might ask which environment to target rather than guessing. This is the protocol-level version of the "ask the user" tool from chapter 10: the server pauses, the host shows a question, the answer flows back.
 
 ### Why these matter for agent design
 

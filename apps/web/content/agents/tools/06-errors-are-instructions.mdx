@@ -38,7 +38,7 @@ The middle row is where loops burn money. A bad request sent again unchanged fai
 Two more habits:
 
 - **Fail loudly, not silently.** A tool that returns an empty list on a permission error looks like "no results", and the agent will report a confident wrong answer. Distinguish "nothing found" from "couldn't look".
-- **Make retries safe.** Agents retry. An action tool that charges a card or sends a message needs an idempotency key, so a retried call does the work at most once. Chapter 11 covers this for long-running work; chapter 10 covers which actions should need a human at all.
+- **Make retries safe.** Agents retry. An action tool that charges a card or sends a message needs an idempotency key, so a retried call does the work at most once. Chapter 12 covers this for long-running work; chapter 11 covers which actions should need a human at all.
 
 <Work>
 Grep your tool implementations for bare `throw err` and generic HTTP status messages. Each one is a place the agent will stall. Replace it with what went wrong and what to try instead.

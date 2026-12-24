@@ -102,6 +102,16 @@ The whole book on one page. Source ids in brackets match the References; every p
 - **Private memory:** the owner comes from the session, never from the model. Store less, set expiry, delete the copies too [owasp-agent].
 - Memory failure modes: stale · wrong and reinforced · poisoned (injection that persists) · sensitive.
 
+### Retrieval
+
+- **Order to try:** everything in the prompt (under about 200,000 tokens [ctxretr]) → search tools like `grep` → an index.
+- **Chunks:** 200 to 400 tokens, cut at headings and paragraphs, with the title on top. Test overlap; don't assume it.
+- **Hybrid search:** keywords for codes and names, embeddings for meaning, joined by `1 / (60 + rank)` [rrf].
+- **Rerank:** 150 in, 20 out. Top-20 misses fell 5.7% → 3.7% (context) → 2.9% (+ keywords) → 1.9% (+ rerank) [ctxretr].
+- **Permissions:** the filter comes from the session and runs inside the search. Deletions must reach the index.
+- **Pick a pattern by its failure:** odd wording → multi-query · weak results → corrective · second search needs the first answer → multi-hop · questions about the whole set → GraphRAG · can't predict → the agent decides.
+- **Two scores:** did the right passage arrive (recall@k), and did the answer stick to it (faithfulness)?
+
 ### Planning and reflection
 
 | Technique | Extra cost | Needs | Result cited |
@@ -132,11 +142,11 @@ The whole book on one page. Source ids in brackets match the References; every p
 | Break-even | 1 read (5 min), 2 reads (1 h) [anth-pricing] |
 | OpenAI | automatic, up to 95% off cached input [oai-cache] |
 
-- Fig. 8.1: at 90% hits a run costs about 26% of uncached; 100% → about 15%; 0% → 125%; break-even about 22%.
-- Fig. 8.2 (79k prompt): append keeps 97%; edit an old turn 22%; timestamp in system 10%; change a tool 0.
+- Fig. 9.1: at 90% hits a run costs about 26% of uncached; 100% → about 15%; 0% → 125%; break-even about 23%.
+- Fig. 9.2 (79k prompt): append keeps 97%; edit an old turn 22%; timestamp in system 10%; change a tool 0.
 - **Cache breakers:** timestamps and ids early · unsorted JSON keys · rewriting history · changing tools or `tool_choice` [manus] [anth-cache].
 - **Where caches expire:** human approvals, slow tools, subagent waits, scheduled jobs. `prompt_cache_key` about 15 requests per minute [oai-cache].
-- **Routing:** Opus 5.5 $4, Haiku 4.5 $1, Haiku 5.5 $0.10 per million input [anth-pricing]. Fig. 8.3 defaults: about 41% of the cost, about 97.9% solved. Hit quality with the big model first, then downsize [oai-guide]. Measure cost per completed task.
+- **Routing:** Opus 5.5 $4, Haiku 4.5 $1, Haiku 5.5 $0.10 per million input [anth-pricing]. Fig. 9.3 defaults: about 41% of the cost, about 97.9% solved. Hit quality with the big model first, then downsize [oai-guide]. Measure cost per completed task.
 - **Parallelism** cuts wall clock, not tokens: sequential L + Σtᵢ + Y vs parallel L + max(tᵢ) + Y.
 - **Batch API:** 50% off, stacks with caching. Claude 4.7 and later: about 30% more tokens for the same text [anth-pricing].
 - Track steps per task, cost per task, time per action [huyen-agents], plus cache hit rate.
@@ -173,7 +183,7 @@ The whole book on one page. Source ids in brackets match the References; every p
 ### Long-running agents
 
 - Failure modes [harness-long]: one-shotting · premature victory · unverified "done".
-- Fig. 11.1: 200 steps at 1% crash → finishing in one go about 13%, expected about 646 steps; checkpoint every 10 → about 211.
+- Fig. 12.1: 200 steps at 1% crash → finishing in one go about 13%, expected about 646 steps; checkpoint every 10 → about 211.
 
 | LangGraph durability [lg-persist] | Persisted | Risk |
 |---|---|---|
@@ -206,7 +216,7 @@ The whole book on one page. Source ids in brackets match the References; every p
 - Multi-agent is context management first, parallelism second.
 - Opus 4 lead + Sonnet 4 subagents beat single-agent Opus 4 by 90.2% (internal eval); up to 90% faster [anth-mars].
 - BrowseComp: token usage explains 80% of variance; with tool calls and model, 95% [anth-mars].
-- Fig. 13.1 defaults: 8 minutes instead of 30, at about 1.4x the input tokens.
+- Fig. 14.1 defaults: 8 minutes instead of 30, at about 1.4x the input tokens.
 - Subagent returns 1,000 to 2,000 tokens [ctxeng].
 - **Read in parallel, write in one place** [cognition].
 - **Topologies:** manager (agents as tools) · handoff (`transfer_to_refund_agent`, input filter) [oai-handoffs] · debate [debate].
@@ -240,7 +250,7 @@ The whole book on one page. Source ids in brackets match the References; every p
 |---|---|
 | Standard error | √(p(1−p)/n); 95% interval ≈ ±1.96 SE |
 | 70% on 50 tasks | ±13 points (57% to 83%) |
-| Smallest detectable difference (fig. 15.1) | about 26 points |
+| Smallest detectable difference (fig. 16.1) | about 26 points |
 | Tasks to detect 5 points | over 1,300 per version |
 | Paired, correlation 0.5 | variance 1/6 → 1/9 |
 | 198 questions, 1 → 10 trials | detectable effect 13.2% → 7.5% |
@@ -250,6 +260,17 @@ The whole book on one page. Source ids in brackets match the References; every p
 - Don't lower temperature to cut variance [errorbars]. Report rate ± interval, pass^k, tasks/clusters/trials, cost per task.
 - **Three levels** [hamel]: assertions on every change → human and model review of traces on a cadence → A/B tests.
 - **CI:** regression suite on every PR · capability suite nightly · transcript review weekly.
+
+### Running in production
+
+- **Trace every run:** model, prompt, tool and code versions, tokens, times, and why it stopped. Keep failures, runs that changed something, and a small random share of the rest.
+- **Shape always, words by exception:** record tools, times and counts; keep prompts and replies locked, masked and short-lived.
+- **Replay** from just before the mistake with recorded tool results; run the step 10 to 20 times. Keep asking why until code can enforce the fix.
+- **One version id** for model, prompt, tools, index and code. Going back is one step.
+- **Canary:** compare it with the old version, never with the total. Fig. 17.1 defaults: about two weeks to be sure of 10% → 15%; hours for 10% → 40%.
+- **Five numbers:** success rate · cost per solved task · p95 time · steps per run · handed to a person. Split by release.
+- **Bad day:** a deadline on every call · 3 attempts · retries under 10% of traffic [sre-overload] · a tested fallback · an off switch.
+- **Waiting:** 0.1 s instant · 1 s keeps the thought · 10 s loses it [nng-times]. Show real steps, and hold text that still needs a check.
 
 ## Systems
 

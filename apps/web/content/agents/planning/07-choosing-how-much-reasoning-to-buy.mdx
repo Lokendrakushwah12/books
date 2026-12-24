@@ -10,7 +10,7 @@ Every technique in this chapter converts tokens or calls into accuracy. The ques
 
 ### A default stack
 
-For a new agent, start with the cheap end and add only what your evals justify (chapter 15):
+For a new agent, start with the cheap end and add only what your evals justify (chapter 16):
 
 1. Let the model reason between tool calls. This is the ReAct default.
 2. For tasks longer than a handful of steps, have it write a plan as structured data, validate the plan, and keep it in a file it re-reads.
@@ -19,7 +19,7 @@ For a new agent, start with the cheap end and add only what your evals justify (
 
 ### Spend where the mistake is expensive
 
-Reasoning effort doesn't have to be uniform. A step that picks which customer record to modify deserves more thought than a step that formats a summary. Routing cheap steps to a smaller model and expensive decisions to a larger one is a cost lever covered in chapter 8.
+Reasoning effort doesn't have to be uniform. A step that picks which customer record to modify deserves more thought than a step that formats a summary. Routing cheap steps to a smaller model and expensive decisions to a larger one is a cost lever covered in chapter 9.
 
 <Note title="The real lever">
 Most planning gains in production come from making the plan inspectable and the checks real, not from cleverer prompting. A plan the harness can validate and a test the agent can fail are worth more than another round of the model thinking harder.

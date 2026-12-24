@@ -14,7 +14,7 @@ export function EvalCI() {
   const need = Math.ceil((2 * q * (1 - q) * (2.8 / (delta / 100)) ** 2))
   const lo = Math.max(0, q - half), hi = Math.min(1, q + half)
   return (
-    <Figure predict={"Your agent passes 35 of 50 eval tasks (70%). After a prompt change it passes 37 of 50 (74%). Is that evidence the change helped?"} n="15.1" title="Small evals can't see small changes." caption="A pass rate from n tasks is a noisy estimate whose error shrinks only with the square root of n. Tens of tasks are enough to catch a broken agent, not to tell whether a tweak helped by a few points.">
+    <Figure predict={"Your agent passes 35 of 50 eval tasks (70%). After a prompt change it passes 37 of 50 (74%). Is that evidence the change helped?"} n="16.1" title="Small evals can't see small changes." caption="A pass rate from n tasks is a noisy estimate whose error shrinks only with the square root of n. Tens of tasks are enough to catch a broken agent, not to tell whether a tweak helped by a few points.">
       <Body>
         <Stage>
           <Panel title="Measured pass rate with its 95% interval" meta={`${n} tasks`}>

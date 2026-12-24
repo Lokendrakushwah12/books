@@ -1,0 +1,35 @@
+<ProductionScene at={2} />
+
+A trace of a support agent holds names, addresses, complaints and sometimes a card number somebody typed by mistake. The same record that helps you fix the agent is a copy of your customers' private lives, often in a tool more people can open than the database it came from.
+
+### Split the shape from the words
+
+Most questions about a run are about its **shape**: which tools, in what order, how long, how many tokens, how it ended. None of that needs the words. So treat them as two kinds of data:
+
+| | Shape | Words |
+|---|---|---|
+| What | Tool names, times, counts, versions, error codes, record ids | Prompts, replies, tool inputs and results |
+| Recorded | Always | Only when switched on |
+| Who can open it | The whole team | A few people, and each access is logged |
+| Kept for | Months | Days |
+
+OpenTelemetry's conventions warn that inputs and outputs are likely to contain personal data [otel-genai]. And the shape goes a long way: Anthropic watches how its research agents make decisions without looking at what individual conversations say [anth-mars].
+
+### Clean before you write
+
+Remove secrets on the way in. Once a password is in your logs, it's also in the backups. OWASP lists what should usually stay out: passwords, access tokens, session ids, encryption keys, card and bank details, and sensitive personal data [owasp-logging].
+
+Two methods, used together:
+
+- **By field.** You know that `customer.email` is an email. Mask it where the tool returns it. This is reliable.
+- **By pattern.** Free text needs a scan for things shaped like cards, keys and phone numbers. This catches many and misses some.
+
+Replace a value with a stable label, such as `customer_7f3a`, made with a keyed hash. You can still see that two steps were about the same person without seeing who it was. Whoever holds the key can still work it out, so it counts as personal data and needs the same care.
+
+### Plan the exceptions
+
+Sometimes you have to read the words to understand a failure. Decide beforehand who may, for what reason, and for how long. A good route is the user's own report: a "share this conversation with support" button gives you the full text and their permission together.
+
+<Tradeoff title="Recording full text vs shape only"
+  gain={["Full text: you can see exactly why a step went wrong", "Full text: real failures turn into eval cases easily", "Shape only: a leak exposes far less"]}
+  cost={["Full text: a second copy of private data to protect and delete", "Full text: masking always misses something", "Shape only: some failures can't be explained afterwards"]} />

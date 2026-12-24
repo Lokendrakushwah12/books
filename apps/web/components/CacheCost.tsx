@@ -35,7 +35,7 @@ export function CacheCost() {
   const ratio = runCost(hit, turns, base, perTurn, read, write)
   const breakEven = breakEvenHit(turns, base, perTurn, read, write)
   return (
-    <Figure predict={"Cached reads cost 10% of normal input and cache writes 125%. A 40-turn run starts at 10k tokens and adds 3k per turn, with a 90% hit rate. Roughly what does it cost compared with no cache?"} n="8.1" title="Prompt caching pays for agents." caption="An agent re-sends almost the same prompt every turn, only longer. With a cache, everything already seen is read at a fraction of the price and only the new tail is paid for in full. The saving depends on how often the cache actually hits.">
+    <Figure predict={"Cached reads cost 10% of normal input and cache writes 125%. A 40-turn run starts at 10k tokens and adds 3k per turn, with a 90% hit rate. Roughly what does it cost compared with no cache?"} n="9.1" title="Prompt caching pays for agents." caption="An agent re-sends almost the same prompt every turn, only longer. With a cache, everything already seen is read at a fraction of the price and only the new tail is paid for in full. The saving depends on how often the cache actually hits.">
       <Body>
         <Stage>
           <Panel title="Cost of the run" meta={`${turns} turns`}>

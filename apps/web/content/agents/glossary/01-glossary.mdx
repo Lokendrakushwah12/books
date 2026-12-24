@@ -18,12 +18,14 @@ Every term the book uses, defined once in plain words.
 - **Autonomy slider:** The range from a single call to a long-running agent, each notch handing the model more decisions and more risk.
 - **Batch API:** Anthropic's discounted, non-interactive pricing for work with no waiting user, such as overnight evals. It stacks with caching.
 - **Blocking mode:** Running a guardrail before the agent starts instead of beside it, so the agent can't act before the check trips. It adds latency.
+- **BM25:** The standard keyword-search formula. Rare words count for more, and long passages gain nothing just by being long.
 - **Breadth:** In fan-out, how much more each subagent explores than its slice strictly needs. It is where most of multi-agent's extra tokens go.
 - **Brief:** The instructions a lead gives a subagent: objective, output format, tools, boundaries and a stopping rule. It is the subagent's whole context.
 - **BrowseComp:** A browsing benchmark on which token usage alone explained most of the variance in agent performance.
 - **Cache hit rate:** The share of input tokens served from the prompt cache. Manus calls it the number that matters most for an agent in production.
 - **cache_control:** The marker on Anthropic's API that says where a cached prefix ends.
 - **CaMeL:** A defence that turns the trusted user request into a program and enforces data-flow policies at tool-call time, so injected text can't redirect data.
+- **Canary:** A release sent to a small share of traffic first and compared with the old version side by side.
 - **Capability (CaMeL):** A label carried by a value that says where it came from and where it may go, checked by policies.
 - **Capability negotiation:** The start of an MCP connection, where client and server declare which optional features each supports.
 - **Capability suite:** Eval tasks the agent mostly fails today, used to show progress. Tasks graduate to the regression suite once reliably passed.
@@ -31,6 +33,7 @@ Every term the book uses, defined once in plain words.
 - **Checker:** Anything that tells the agent whether a step worked, from tests and schemas down to the model's own say-so.
 - **Checkpoint:** Saved run state that lets a job resume from where it stopped instead of from the start.
 - **Checkpointer:** LangGraph's component that saves a thread's state at each step, keyed by a thread id. It powers resume, rewind and human pauses.
+- **Chunk:** A passage of a document, usually a few hundred tokens, that a search index stores and returns.
 - **CLAUDE.md:** Claude Code's project instruction file, loaded into every session. Keep it short: every line costs attention on every task.
 - **Client (MCP):** The connector inside a host that talks to one MCP server.
 - **Clustered tasks:** Eval tasks that are variants of one scenario. They pass or fail together, so the error should be computed over clusters.
@@ -41,6 +44,7 @@ Every term the book uses, defined once in plain words.
 - **Context isolation:** Keeping a subagent's working text out of the lead's window, and the lead's history out of the subagent's. It works both ways.
 - **Context rot:** The gradual drop in a model's recall as its context grows. There is no cliff, just a slide.
 - **Context window:** The hard limit on how many tokens one model call can take.
+- **Contextual retrieval:** Adding a sentence or two to each chunk before indexing, to say where in the document it comes from.
 - **Controller (dual LLM):** Plain code that runs the quarantined model, stores its outputs under names like `$VAR1`, and fills them in at action time.
 - **Data tool:** A tool that only reads, such as a search or a lookup.
 - **Debate:** Several model instances propose answers, read each other's and revise over a few rounds.
@@ -49,6 +53,7 @@ Every term the book uses, defined once in plain words.
 - **Dual LLM pattern:** A privileged model with tools that sees only trusted input, plus a quarantined model with no tools that reads untrusted text.
 - **Durability mode:** When LangGraph persists state: `sync`, `async` or `exit`.
 - **Elicitation:** An MCP feature that lets a server ask the user for missing information mid-operation, through the host.
+- **Embedding:** A list of numbers that stands for the meaning of a text. Similar texts get lists that sit close together.
 - **End state:** The final state of the environment after a run, such as a database or a repo. Grading it beats trusting the agent's report.
 - **Episodic memory:** Memory of what happened before: session summaries, progress notes, logs, git history.
 - **Error analysis:** Reading failed transcripts, writing where each first went wrong, grouping and counting the causes, then fixing the biggest.
@@ -59,6 +64,7 @@ Every term the book uses, defined once in plain words.
 - **Exfiltration:** Getting data out to an attacker, through a request, a message, a link or an image URL.
 - **exit (durability mode):** Saving state only when the run ends. Fastest, but a crash mid-run loses the whole run.
 - **Fail closed:** When a check fails, do nothing and hand over, instead of acting on what could be salvaged.
+- **Faithfulness:** Whether every claim in an answer is supported by the passages it was given.
 - **Fan-out:** Splitting work across several subagents that run at once.
 - **Feature list:** In Anthropic's long-running harness, a JSON list of features all marked failing at first, where the agent may only flip the `passes` field.
 - **Final-output tool:** A tool such as `submit_answer` whose call, with validated arguments, is the only way the loop ends.
@@ -66,6 +72,7 @@ Every term the book uses, defined once in plain words.
 - **Gate:** A programmatic check between steps of a chain that decides whether to continue.
 - **Generative Agents:** Research agents that recorded their experiences, periodically turned them into reflections, and retrieved relevant memories when planning.
 - **Grader:** The code, model or person that scores an eval trial.
+- **GraphRAG:** Building a map of people, things and links from the documents ahead of time, with summaries, to answer questions about the whole set.
 - **GSM8K:** A grade-school maths benchmark used to measure chain of thought and self-consistency.
 - **Guardrail:** A check that runs around the agent, such as a classifier on inputs or a validator on outputs.
 - **Handoff:** Transferring the conversation from one agent to another, which carries on with the user. It appears to the model as a tool.
@@ -73,6 +80,7 @@ Every term the book uses, defined once in plain words.
 - **Hook:** Your code, run by the harness at a fixed point (before or after a tool, on stop, at session start). It runs every time.
 - **Host (MCP):** The LLM application the user interacts with. It owns the model, the conversation and the user.
 - **HumanEval:** A coding benchmark on which Reflexion reported its pass@1 result.
+- **Hybrid search:** Running a keyword search and a search by meaning, then joining the results.
 - **Idempotency:** Making an action safe to run twice, so the repeat does nothing.
 - **Idempotency key:** A key derived from the run and step, sent with a side-effecting call so the service returns the original result on a repeat.
 - **Indirect prompt injection:** Instructions planted in content the agent will later read, such as a web page, issue or email.
@@ -100,6 +108,7 @@ Every term the book uses, defined once in plain words.
 - **MemGPT:** A tiered-memory design borrowed from operating systems: data moves between the small fast context and a large slow store.
 - **MEMORY.md:** Claude Code's auto-memory file; only its first part is loaded at the start of each session.
 - **Minimum detectable effect:** The smallest real difference an eval can reliably detect at its size.
+- **MRR (mean reciprocal rank):** How near the top the first good result is, averaged over questions. First place scores 1, second 1/2.
 - **MT-Bench:** The study that measured how often LLM judges agree with human preferences and named the judge biases.
 - **Multi-agent system:** A lead agent plus subagents, each running its own loop in its own context.
 - **Namespacing:** Prefixing tool names by service and resource, such as `jira_issues_search`, so the model can tell similar tools apart.
@@ -109,6 +118,7 @@ Every term the book uses, defined once in plain words.
 - **Orchestration tool:** A tool that is itself another agent.
 - **Orchestrator-workers:** A central model decides the subtasks at run time, hands each to a worker, and combines the results.
 - **Outcome:** The final state of the environment when an eval trial ends.
+- **p95:** The time that 95% of runs stay within. It shows what the unlucky users get, which an average hides.
 - **Paired comparison:** Running two versions on the same tasks and analysing per-task differences, which shrinks the variance.
 - **Parallelisation:** Running several model calls at once and combining them in code, as sectioning or voting.
 - **pass@k:** The chance that at least one of k tries succeeds. It fits when a person or checker picks the winner.
@@ -130,15 +140,20 @@ Every term the book uses, defined once in plain words.
 - **prompt_cache_key:** OpenAI's parameter for routing related requests to the same cache.
 - **Prompts (MCP):** Reusable message templates a server ships, which the user picks.
 - **Quarantined LLM:** In the dual LLM pattern, the model that reads untrusted content. It has no tools and is assumed compromised.
+- **RAG (retrieval-augmented generation):** Finding relevant text and putting it in the context before the model answers.
 - **RAG pipeline:** A fixed program that always retrieves, then always answers. Useful, but not an agent.
 - **Rainbow deployment:** Shifting traffic gradually between versions so runs in flight finish on the code they started with.
 - **ReAct:** Interleaving a short thought, an action and an observation at each step, so reasoning and acting correct each other.
+- **Recall@k:** Of the passages that should come back, the share found in the top k.
+- **Reciprocal rank fusion:** Joining ranked lists by giving each item 1 / (60 + rank) from every list it is in, and adding those up.
 - **Recitation:** Rewriting a short todo list as the agent works, which puts the goal back at the end of the context.
 - **Reference:** A small pointer to content, such as a path, URL or id, kept in context instead of the content itself.
 - **Reflection:** Asking the model to critique what it produced or what happened. It needs a real failure signal to be worth its cost.
 - **Reflexion:** After a failed attempt, the agent writes a lesson, stores it in episodic memory and reads it on the next attempt.
 - **Regression suite:** Eval tasks the agent should always pass, run on every change and expected to sit near 100%.
+- **Reranker:** A slower model that reads the question with each candidate passage and puts the best ones first.
 - **Resources (MCP):** Data a server exposes for the host or user to attach as context.
+- **Retry budget:** A cap on retries as a share of all traffic, so they cannot pile up on a struggling service.
 - **Roots:** An MCP feature telling a server which paths or URIs are in scope. A statement of intent, not a sandbox.
 - **Routing:** Classifying an input and sending it to one of several specialised handlers, or to a cheaper or stronger model.
 - **Rubric:** Named criteria a grader scores against, instead of one overall impression.
@@ -154,6 +169,7 @@ Every term the book uses, defined once in plain words.
 - **Session:** One run of an agent with its own context. In Claude Code each starts fresh and can be resumed or forked.
 - **Side effect:** A change outside the harness's own state, such as a payment, a sent message or a deploy. Checkpoints can't undo it.
 - **Skill:** A packaged set of instructions a harness loads in full only when used.
+- **Span:** One piece of work inside a trace, such as a model call or a tool call, with its start, end and parent.
 - **Stale memory:** A memory that was true when written but no longer is. Date memories and prefer re-checking the live source.
 - **Standard error:** The spread of a measured pass rate, the square root of p(1−p)/n. A 95% interval is about 1.96 of them either side.
 - **Stop hook:** A hook that runs when the agent tries to finish and can send it back to work, for example when tests fail.
@@ -164,6 +180,7 @@ Every term the book uses, defined once in plain words.
 - **SWE-bench Verified:** A cleaned-up subset of SWE-bench with underspecified issues and bad tests filtered out.
 - **sync (durability mode):** Saving state before the next step starts. Slowest, but nothing is lost on a crash.
 - **System prompt:** The instructions sent on every call. Aim for the altitude between brittle rules and vague exhortation.
+- **Tail sampling:** Deciding whether to keep a trace after the run ends, so that failures can always be kept.
 - **Task (eval):** One problem with a defined success condition.
 - **Tau-bench (τ-bench):** A benchmark where a simulated customer talks to an agent with API tools and a policy, graded by the final database state. It defines pass^k.
 - **Temperature:** The sampling setting that controls randomness. Lowering it to hide eval variance measures a configuration you don't ship.
@@ -179,6 +196,7 @@ Every term the book uses, defined once in plain words.
 - **Tool registry:** The harness's list of available tools, how they are described and when they load.
 - **Tool search:** Deferring rarely used tool definitions and loading them only when a search finds them.
 - **Tool-result clearing:** Replacing a bulky, already-used tool result with a short stub, keeping the record that the call happened.
+- **Trace:** The record of one run from start to finish, made of spans.
 - **Transcript:** Everything that happened in one run or trial: messages, tool calls and results. Also called a trajectory.
 - **Tree of thoughts (ToT):** Searching over partial reasoning steps with lookahead and backtracking, the model acting as both move generator and evaluator.
 - **Trial:** One attempt at an eval task. Agents get several per task because they are non-deterministic.
@@ -187,6 +205,7 @@ Every term the book uses, defined once in plain words.
 - **Turn cap:** The maximum number of turns before the harness stops the run and reports that it gave up.
 - **Untrusted content:** Text an attacker could control, such as web pages, incoming email, issue comments or third-party tool descriptions.
 - **Unverified "done":** Features marked complete without an end-to-end test.
+- **Vector index:** A store built to find the embeddings closest to a given one.
 - **Verbosity bias:** A judge scoring longer answers higher regardless of quality.
 - **Voting:** Running the same call several times and combining answers by majority, any-flag or all-agree.
 - **Voyager:** A Minecraft agent that kept a growing library of verified, executable skills and reused them on later tasks.

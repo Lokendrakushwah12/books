@@ -1,0 +1,41 @@
+<ProductionScene at={7} />
+
+Your agent depends on a model provider, a search service, six tools and your own database. On any given day, one of them is having trouble. Chapter 12 sorted failures by kind. This section is about the limits that stop one slow service from taking everything down.
+
+### Give everything a deadline
+
+A call with no time limit waits for ever, holding a worker and a user. Set a limit on each tool call, and one on the whole run. The run's limit wins: with 20 seconds left, don't start a tool that usually takes 30. Finish with what you have and say what's missing.
+
+### Retry, but not together
+
+Retrying helps when a fault is brief. When a service is overloaded, retries are what keep it overloaded. If every call is tried three times, a struggling service gets up to three times the traffic at its worst moment.
+
+Google's answer is two limits together: at most three attempts for one request, and for each client, retries may be no more than 10% of its requests. The second limit does most of the work. It brings the extra load down from about 3 times to about 1.1 times in the general case [sre-overload].
+
+Also:
+
+- **Wait longer each time**, plus a small random amount, so that a thousand agents don't all come back in the same second (chapter 12).
+- **Do what the reply says.** When Anthropic's API returns 429, you've hit your own rate limit, and a `retry-after` header says how many seconds to wait [anth-ratelimits]. A 529 means the whole service is overloaded [anth-errors]. Waiting fixes the first. For the second, go to your fallback.
+- **Count the retries you can't see.** Client libraries retry too. Anthropic's makes up to three attempts by default [anth-errors]. If your code also tries three times, one failing call becomes nine.
+- **Retry in one place**, as close to the failing call as you can.
+
+### Stay inside your own limits
+
+One big customer's bulk job shouldn't use up the rate limit everyone shares. Give each customer a share, put background work in a queue that yields to people who are waiting, and cap how many runs one user can have at once. Caching helps here as well: on Anthropic's API, by default, input read from cache doesn't count towards the input-token limit [anth-ratelimits].
+
+### Decide the fallback in advance
+
+| Broken | Fall back to |
+|---|---|
+| Main model | A second model that has passed your evals, with its own tested prompt |
+| Search index | Answer only what needs no lookup, and say so |
+| A tool that changes things | Stop. Save the request and hand it to a person |
+| Everything | A plain message, and a way to reach a human |
+
+The third row is the important one. For reading, a weaker answer beats none. For refunds and deletions, doing nothing beats doing it wrong.
+
+And have a **switch** that turns off one tool, or the whole agent, without a release. Try it once a month. A switch nobody has pressed might not be connected to anything.
+
+<Work>
+In a test system, make one tool hang for ten minutes and watch. How long does the user wait? How many calls does the tool get? What does the agent finally say?
+</Work>

@@ -15,14 +15,14 @@ Pulling the chapter together, here is what to put in place before an agent runs 
 
 - Retry transient tool failures in the harness, with backoff.
 - Return informative errors so a model retry has something new to work with.
-- Make side-effecting tools idempotent before allowing any retry (chapter 11).
+- Make side-effecting tools idempotent before allowing any retry (chapter 12).
 - Cap retries per action and turns per run, and escalate to a human when a cap fires [oai-guide].
 
 ### Measure the right thing
 
 - If the agent runs unsupervised, track pass^k, not just single-run success.
 - Grade end states, not transcripts.
-- Keep a set of real tasks that failed before and rerun it on every change (chapter 15).
+- Keep a set of real tasks that failed before and rerun it on every change (chapter 16).
 
 ### Watch it in production
 
