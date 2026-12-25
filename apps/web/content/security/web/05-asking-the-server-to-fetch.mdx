@@ -1,0 +1,25 @@
+Your product shows a preview when a user pastes a link. The server fetches the address and picks out the title. Handy. Now a user pastes the address of your internal admin page. The user can't reach it, but your server can, and it returns the result.
+
+This is **server-side request forgery**, or SSRF: making your server send a request of the attacker's choosing, from a trusted place. Favourite targets are internal tools with no login, and the address inside many cloud machines that hands out credentials to any program that asks. Webhooks, image imports and PDF makers have the same shape.
+
+### Choose the destination yourself
+
+Blocking "bad" addresses is easy to get round [owasp-ssrf]. The same machine can be written in many ways, and a harmless name can point to an internal address a second later. Turn it around: don't accept a whole URL, and look the destination up in a list you control.
+
+```ts
+const PARTNERS = new Map([["acme", "https://images.example.com"]])
+
+async function fetchLogo(partner: string, file: string) {
+  const base = PARTNERS.get(partner)
+  if (!base || !/^[a-z0-9-]+\.png$/.test(file)) throw new Error("not allowed")
+  return fetch(`${base}/${file}`, { redirect: "error" })  // a redirect could lead anywhere
+}
+```
+
+### When any address must work
+
+Link previews and webhooks can't have a list. Then the network has to help. Run the fetching in its own small service, one that can reach the internet and nothing internal. Look up the name once, refuse private addresses, and connect to the exact address you checked. Give the service no credentials worth stealing. Chapter 11 builds this kind of wall.
+
+<Tradeoff title="A separate, fenced-off service for fetching links"
+  gain={["A missed check in code no longer reaches internal systems", "One place for time limits, size limits and logs"]}
+  cost={["One more service to run and patch", "Extra delay on every preview", "Not worth it if a short allow-list covers you"]} />

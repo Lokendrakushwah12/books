@@ -1,0 +1,31 @@
+<LoginScene at={1} />
+
+Someone types an email address and picks a password. Two decisions follow.
+
+### How long must a password be?
+
+| Option | Fits when |
+|---|---|
+| At least 8 characters | A second factor is always required |
+| At least 15 characters | The password can be enough on its own |
+| No passwords at all | Every user can use a passkey |
+
+The first two numbers come from NIST's guidance [nist-63b].
+
+**Pick:** 15, and accept at least 64. **Why:** 1.6 million accounts have no payouts, and we won't force a second factor on them. Their password stands alone. **Pick differently when** every account must have a second factor: then 8 is allowed.
+
+Skip rules about symbols, and don't force regular changes. Do check the whole password against common and leaked ones [nist-63b]. Have I Been Pwned lets you send only the first 5 characters of the password's SHA-1 hash and compare the rest yourself [hibp]. If that service is down, fall back to a local list of common passwords and let sign-up continue.
+
+### How is it stored?
+
+**Options:** a fast hash (never), a slow salted hash, or a slow salted hash plus a secret key.
+
+**Pick:** the last. Use Argon2id with a different salt per user, starting at 19 MiB of memory and 2 iterations [owasp-pw]. Then add a keyed step, with the key kept outside the database [nist-63b]. That key is often called a **pepper**.
+
+**Why:** our policy says a stolen database must not open accounts. A slow hash makes each guess expensive. Without the pepper, the thief can't check guesses at all.
+
+**The cost** is one more key to look after. Lose it and every password stops working, so back it up separately. **Pick differently when** you have nowhere safe to keep a key: a salted slow hash alone is still a sound choice.
+
+Passkeys need less care. The account store holds only a public key, which is useless to a thief (chapter 4).
+
+**Added to the design:** the account store, the blocked-password check, and the pepper key.

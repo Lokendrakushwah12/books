@@ -1,0 +1,21 @@
+An operations lead can add a supplier, approve its invoice and send the payment. She's honest. But her laptop gets infected, and now somebody else can do all three.
+
+The defence is **separation of duties**: no single person, or single stolen account, can finish a dangerous job alone. It comes in two forms.
+
+**Dual control:** two people approve the same action. One asks for a €30,000 payout, another confirms it. It suits rare, large and hard-to-undo actions.
+
+**Functional separation:** different people do different steps. One team adds suppliers, another confirms that the goods came, a third pays. Each sees a different part, so a false story has to fool all of them. It often works better, because it's part of the normal job and not an extra click.
+
+Three details decide whether it's real:
+
+- **Check it on the server.** The approver must be a different user from the requester. If that rule lives only in the interface, it isn't a rule.
+- **Freeze what was approved.** If the amount or the account changes afterwards, the approval is void.
+- **Guard the side doors.** Changing a bank account, resetting a colleague's login and editing the approver list are all ways to pay yourself. So is direct access to the database.
+
+You can't split everything. Where stopping is hard, make noticing fast. A warehouse can't search every driver, so it counts a few shelves each evening and compares them with the records. Think in three steps: prevent, detect, recover. If you can't recover, spend more on preventing.
+
+<Tradeoff title="Two approvals on every payout vs only on large ones"
+  gain={["One stolen account can't move money alone", "Mistakes are caught before they leave", "Staff are harder to pressure or blackmail"]}
+  cost={["Payouts wait for a second person", "Asked too often, people approve without reading", "Thieves may split a payout to stay under a limit"]} />
+
+If you set a limit, apply it to the day's total as well as to each payment.

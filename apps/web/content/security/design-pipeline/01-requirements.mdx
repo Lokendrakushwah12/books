@@ -1,0 +1,30 @@
+<PipelineScene at={0} />
+
+The system: the path from an engineer's laptop to the servers your customers use. Code is stored, tested, built into a package and deployed. Whoever controls that path controls production, without attacking production at all. The numbers are invented for this example.
+
+| What | Number |
+|---|---|
+| Engineers | 40 |
+| Services | 6 |
+| Deploys | 30 a day |
+| Outside packages we use | 900 (60 chosen by us, 840 pulled in by those) |
+| Users | 2 million |
+| Urgent security fix live | Within 1 hour, day or night |
+| Undo a bad deploy | Within 5 minutes |
+
+**Who attacks?**
+
+- **Someone with an engineer's stolen login or laptop.** With 40 engineers, plan for one a year.
+- **Someone who poisons a package** we depend on. They may not even know we exist.
+- **An insider**, angry or bribed.
+- **Someone inside the build system**, which holds the keys to everything else.
+
+**The policy.** No single person, and no single stolen login, can put code into production. For anything running, we can say which source it came from and who approved it. A secret that leaks from a build stops being useful within the hour.
+
+**The tension.** Every control here slows people down. At 30 deploys a day, a step that costs 10 minutes of someone's time costs 5 hours a day. If the safe path takes an afternoon, people will build an unsafe one. So the safe path has to be the fast one, and there must be only one of it. The same path carries normal changes and urgent fixes, including those made mid-incident (chapter 16).
+
+**Added to the design:** the engineer's laptop, which we don't trust, and production, which we protect. The rest of the chapter fills the space between.
+
+<Note>
+Your pipeline can change every line that runs in production. Protect it like production, because in practice it is.
+</Note>

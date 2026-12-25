@@ -1,0 +1,26 @@
+A food delivery app asks for a date of birth at sign-up. Nobody remembers why. Three years later the database leaks, and the company has to tell a million people that their birthdays are out, for a field no code ever read.
+
+Every other defence in this chapter can fail. Data you never collected can't leak, can't be browsed by staff and can't be demanded by anyone. This is **data minimisation**: hold only what the job needs, for as long as the job needs it.
+
+Ask three questions of each field.
+
+**Do we need it at all?** If no feature or law uses it, drop it.
+
+**Do we need it this exact?** Often a rougher fact does the job.
+
+| You store | You could store |
+|---|---|
+| Date of birth | "Over 18: yes" |
+| Exact location, every minute | The delivery area, once per order |
+| Full IP address, for ever | A shortened one, for a few weeks |
+| Card number | A token from the payment provider |
+
+**When does it go?** Give every table with personal data an end date and a job that enforces it. "We'll clean up later" means never.
+
+Copies are where this goes wrong. The main table is tidy, but the same emails sit in logs, analytics, a test database, a spreadsheet someone exported and last month's backups. Don't load real customers into test systems. Keep personal data out of logs from the start, because removing it later is miserable.
+
+It has a cost. You can't analyse next year what you didn't keep, and some records, such as invoices, must be kept by law. A fraud team also needs some history. Those are fine reasons. Write them down next to the field.
+
+<Work>
+Pick your users table. For each column, name the feature that reads it. Any column with no answer in a week is a candidate for deletion.
+</Work>

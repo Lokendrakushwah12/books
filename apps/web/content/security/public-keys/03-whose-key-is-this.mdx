@@ -1,0 +1,23 @@
+You connect to `shop.example.com` and it sends a public key. A fake shop would send one too. You need someone you already trust to say which key belongs to that name.
+
+That statement is a **certificate**: a small signed file holding a name, a public key, and start and end dates. The signer is a **certificate authority**, or CA. Your browser or operating system arrives with a list of CAs it trusts, called **root certificates**.
+
+### How the check works
+
+Roots are kept offline as far as possible, so they sign intermediate certificates, and those sign yours. The browser follows this **chain** up to a root it knows. It checks every signature on the way, the dates, and that the name matches the address you asked for.
+
+A certificate is public, and anyone can copy one. Holding it proves nothing. The site must also show that it has the matching private key, which happens during the TLS handshake in the next section.
+
+### What the CA looked at
+
+For most website certificates, the CA only checked that the applicant controlled the domain, for instance by asking for a certain file to appear on the site. So the padlock means you've reached whoever controls the name in the address bar. It doesn't mean they are honest, or that it's the name you had in mind. Phishing sites have certificates too.
+
+The weak spot is the size of the list. A browser trusts hundreds of CAs, and in general any of them can vouch for any name. Your safety rests on the worst one, not on the one you picked.
+
+For services that only talk to each other, you can run your own CA and trust nothing else.
+
+<Tradeoff title="Public CA vs your own internal CA"
+  gain={["Every browser and device accepts it already", "Free, automated certificates exist", "Someone else guards the root key"]}
+  cost={["Hundreds of other CAs could vouch for your name", "Host names appear in public logs", "Its rules and lifetimes, not yours"]} />
+
+An internal CA reverses that list. You now guard a root key and must get your root onto every machine, so do it when you control both ends.

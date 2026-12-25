@@ -1,0 +1,25 @@
+A design that has never been attacked tells you little. One that broke shows you exactly where to look, which is why failures fill these chapters. News reports tend to stop at "hackers stole data". These five questions get more out of one.
+
+Take Equifax, a US credit agency, in 2017.
+
+| Ask | Equifax |
+|---|---|
+| **What should have been true?** | Outsiders can't read people's credit records |
+| **How did they get in?** | Through a public web portal. The first explanation was a known bug in Apache Struts, with a fix published about two months earlier. A later court case said the portal still used `admin` as both name and password |
+| **What let them go further?** | A file of readable passwords, which opened 51 internal databases |
+| **Why did nobody notice?** | They were inside for 76 days |
+| **What would have been cheap?** | Patching, changing a default password, not keeping passwords in a file |
+
+At least 145.5 million people were affected. By 2020, none of the stolen data had been seen in ordinary crime, and the US later charged four people serving in China's military.
+
+See how little depends on the exact way in. The two explanations disagree about it, and the lesson survives, because the third and fourth rows did most of the damage. One hole gave access to one portal. A password file and two and a half quiet months turned that into a disaster.
+
+Two habits help when you read these stories.
+
+**Don't stop at the person.** "Someone forgot to patch" is where the questions start. Why could one person's lapse go unseen for months? Chapter 16 comes back to this.
+
+**Bring it home.** Ask where the same shape exists in your system. You may not use Struts. You probably have a file with passwords in it.
+
+<Work>
+Pick one public incident report from a company like yours. Fill in the five rows, then add a sixth: where would this have worked on us? Share it with your team.
+</Work>

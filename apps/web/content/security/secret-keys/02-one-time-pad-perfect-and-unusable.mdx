@@ -1,0 +1,17 @@
+There is a cipher that can't be broken by any computer, ever. It's worth ten minutes, because its two weaknesses turn up again in the ciphers you really use.
+
+Take a four-letter order to a stockbroker: `SELL`. Pick four random letters as the key, say `QDMB`. Count A as 0 and Z as 25, add each pair of letters, and wrap round after Z. Out comes `IHXM`.
+
+Now try to break it. The key `QDMB` turns `IHXM` back into `SELL`. But the key `YDTX` turns it into `KEEP`, and that key was just as likely. Every four-letter message has a key that fits, so the ciphertext gives you no reason to prefer one. This is **perfect secrecy**, and more computing power doesn't help.
+
+### Why you can't use it
+
+The key must be truly random, as long as all the data you'll ever send, and used once. To protect a 1 GB file you must first get 1 GB of key to the other side in secret. If you can do that, you could often have sent the file the same way.
+
+### The two weaknesses to remember
+
+**Reuse gives it away.** Encrypt two messages with the same pad, and anyone can subtract one ciphertext from the other. The key cancels out. What's left is the difference between the two messages, and with some guessing that is often enough to read both.
+
+**It can be edited blind.** Someone who knows the message says `SELL` can work out how far to shift each letter so that it decrypts as `KEEP`. They never learn the rest of your keys, and you see nothing odd. Perfect secrecy, no protection against change.
+
+Practical **stream ciphers** keep the idea and drop the giant key. They stretch a short key into a long run of random-looking bytes, the **keystream**, and combine it with the data. The secrecy is no longer perfect, only far too expensive to break. Both weaknesses come along unchanged.

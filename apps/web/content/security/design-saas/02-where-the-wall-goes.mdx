@@ -1,0 +1,27 @@
+<TenantScene at={1} />
+
+How far apart should two customers' data be?
+
+| Option | A forgotten filter leaks | Cost with 3,000 customers |
+|---|---|---|
+| Shared tables, a customer id on every row | Everyone's rows, unless something else stops it | One database to run |
+| A separate set of tables per customer | Less, if the app picks the right set | Every change repeated 3,000 times |
+| A database per customer | One customer's rows | 3,000 databases to patch, back up and watch |
+
+**Pick:** shared tables for nearly everyone, and a separate database for the 5 customers whose contracts demand it. Both run the same code.
+
+**Why:** 25 engineers can't look after 3,000 databases well, and a neglected database is its own security hole. The saved effort goes into the second layer in the next section, which covers the forgotten filter.
+
+**Pick differently when** you have 30 large customers instead of 3,000 small ones. A database each is then manageable, and it makes restoring or deleting one customer simple. Strict rules about which country data stays in also push you that way.
+
+### Keep the two kinds the same
+
+The danger in a mixed design is a special case nobody tests. So one small service, the **customer directory**, answers one question: where does this customer's data live? Everything else is identical. Rows in the separate databases carry a customer id too, and pass the same checks.
+
+If the directory has no answer, stop with an error. Never fall back to the shared database, because "try the default" is how data ends up on the wrong side.
+
+<Tradeoff title="Shared product: one database for most customers"
+  gain={["One schema to change, patch and back up", "New customers start in seconds", "A small team can watch it closely"]}
+  cost={["One missed check can expose many customers", "Restoring a single customer takes extra work", "A heavy customer can slow down the others"]} />
+
+**Added to the design:** the customer directory, the shared database, and the separate databases.

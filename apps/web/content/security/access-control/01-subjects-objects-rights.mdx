@@ -1,0 +1,29 @@
+A small company runs an invoicing tool. Priya in finance creates invoices. Tom in support looks them up when a customer calls. A nightly job emails reminders. Nobody has written down who may do what, and one day Tom fixes a typo in an amount and the books stop matching.
+
+Every permission question has the same three parts:
+
+- **Subject:** who is asking. A person, but also a program, such as the nightly job.
+- **Object:** what they want to touch. A file, a row, an API route.
+- **Right:** what they want to do to it. Read, change, delete, run.
+
+Put subjects down the side, objects along the top, and the rights in the cells. That grid is an **access matrix**, and it is the whole of access control in one picture.
+
+| | Invoices | Customer list | Audit log |
+|---|---|---|---|
+| **Priya, finance** | Create, cancel | Read | |
+| **Tom, support** | Read | Read | |
+| **Nightly job** | Read | Read | Add |
+
+Read along a row to see everything one person can reach. Then read down a column to see everyone who can reach one thing. Look for a cell that is more generous than the job needs.
+
+### The program is a subject too
+
+Priya needs invoices to change, but not in any way she likes. An issued invoice shouldn't be edited, only cancelled by a second entry. So don't give Priya write access to the table. Give it to the invoicing program, and give Priya the right to run that program. The rule is now about three things together: this person, through this program, to this data.
+
+The same thinking protects your logs. If an administrator can edit the audit log, it proves nothing about what they did. Send it to a separate machine they don't run.
+
+### Empty means no
+
+A cell nobody filled in should refuse. This is **deny by default**: forget a rule and someone complains, which you'll hear about. With the opposite default, forget a rule and someone gets in, which you won't.
+
+Getting this wrong is common. Broken access control is first in the OWASP Top 10 for 2025 [owasp-top10].

@@ -1,0 +1,33 @@
+A gift card holds 50 euros. Its owner opens two tabs and presses "Pay 50" in both. Each request reads the balance, sees 50, and approves. The shop has sold 100 euros of goods for 50.
+
+Each request was correct on its own. The bug lives in the gap between them. This is a **race condition**: the result depends on who gets there first. When the gap falls between checking a rule and acting on it, it's called **check then use**.
+
+```ts
+// Broken: the balance can change between these two lines
+const card = await db.getCard(id)
+if (card.balance >= amount) await db.setBalance(id, card.balance - amount)
+
+// Fixed: one statement checks and acts
+const result = await db.query(
+  `UPDATE cards SET balance = balance - $1
+   WHERE id = $2 AND balance >= $1`, [amount, id])
+if (result.rowCount !== 1) throw new Error("Not enough left on this card")
+```
+
+In the fixed version, the database makes the second request wait and then checks again. It finds nothing left and changes no rows.
+
+### The same gap elsewhere
+
+- **Files.** A program checks that a path is safe, then opens it. In between, someone swaps the file for a link to another. Open it first, then check what you actually opened.
+- **One-time things.** Coupons, reset links and invitations are often checked and then marked as used. Mark and check in one step.
+- **Permissions.** A long export starts, the person is fired, and the export finishes. Check again before handing over the result.
+
+### What to use
+
+Let the database decide wherever you can: one conditional update, or a unique constraint so that a second insert fails. A lock works too, but it slows everyone down and must be held by every path that touches the data.
+
+A tiny gap is no comfort. An attacker can try a thousand times, and needs to win once.
+
+<Work>
+Choose something in your product that should happen once, such as redeeming a coupon. In a test system, send the same request twenty times at the same moment. Count how often it works.
+</Work>

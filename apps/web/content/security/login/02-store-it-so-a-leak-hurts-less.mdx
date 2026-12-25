@@ -1,0 +1,40 @@
+Assume your user table will leak one day. What's in it decides how bad that day is.
+
+| You stored | After the leak |
+|---|---|
+| The password | Every account is open at once |
+| A fast hash | Common passwords fall in moments, all users together |
+| A salted fast hash | One user at a time, but still quickly |
+| A salted slow hash | Weak passwords fall slowly, strong ones hold |
+
+A **hash** (chapter 0) turns the password into a fingerprint that can't be run backwards. But an attacker can hash a guess and compare. Two additions make that expensive.
+
+A **salt** is a random value, different for each user, stored beside the hash and mixed into it. Two people with the same password now have different hashes, so each guess has to be repeated for every user. The salt isn't secret.
+
+A **slow hash** is built to take time and memory. You pay the cost once per login. The attacker pays it on every guess.
+
+<GuessTime />
+
+Switch between weak and strong passwords, and compare the two ways of storing them. Slowness buys a decent password a lot of time. It can't save one that's near the top of the list.
+
+### What to use
+
+Argon2id, with at least 19 MiB of memory, 2 passes and 1 thread [owasp-pw]. The library adds the salt and keeps the settings inside the result.
+
+```ts
+const settings = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 }
+
+const stored = await argon2.hash(password, settings)
+const ok = await argon2.verify(stored, attempt)
+if (ok && argon2.needsRehash(stored, settings)) {
+  await saveHash(userId, await argon2.hash(attempt, settings))
+}
+```
+
+The last lines upgrade old hashes as people log in, the one moment you hold the password.
+
+NIST also recommends mixing in a secret key that's stored away from the database [nist-63b]. A leaked table alone is then no use for guessing. Lose that key, though, and nobody can log in.
+
+<Tradeoff title="Turning up the cost of the password hash"
+  gain={["Every offline guess costs the attacker more", "Buys time to warn users after a leak"]}
+  cost={["Each login uses more memory and processor time", "A flood of logins can exhaust your servers", "Doesn't rescue very common passwords"]} />

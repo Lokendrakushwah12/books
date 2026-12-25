@@ -1,0 +1,19 @@
+A bike-hire company wants to share its ride data with a university. It deletes names and emails and swaps each customer number for a random code. Every row now says: rider 7F3K, picked up at 08:04 on Mill Street, dropped off at 08:19 at the hospital.
+
+You know a nurse who lives on Mill Street. Two or three of those mornings and you have her code. Now you also have every other ride she took, including the ones she never mentioned.
+
+This is **re-identification**: matching a "nameless" record to a person by using facts you already have. The facts that do it are called **quasi-identifiers**. None of them is a name, but together they point at one person. An estimate from the 1990 US census found that 87% of people were likely unique by just three: 5-digit ZIP code, sex and date of birth [sweeney].
+
+Famous releases have failed this way. In 2006 AOL published search histories with names replaced by numbers, and reporters soon found some of the people from what they had searched for. The same year, Netflix published nameless film ratings, and researchers matched some to public reviews elsewhere.
+
+A random code in place of a name is a **pseudonym**. It helps against a casual glance, but it links all of a person's rows together, and that link is what gives them away. Location, purchases, searches and free text are the worst, because everyone's trail is different.
+
+So before you share a table, ask what a colleague, an ex-partner or a data broker already knows. Then prefer, in this order:
+
+1. Share the answer, not the rows.
+2. Let the researcher run approved queries on your side, and take away only totals.
+3. Share rows under a contract, with few columns and coarse values, and still treat them as personal data.
+
+<Note>
+Data is never anonymous by itself. It is only anonymous against someone who knows a certain amount, and you don't control what they know.
+</Note>

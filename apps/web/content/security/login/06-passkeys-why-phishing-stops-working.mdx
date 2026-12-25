@@ -1,0 +1,26 @@
+Every method so far asks a person to notice a fake page. A **passkey** gives that job to software.
+
+When Maya sets one up, her phone makes a pair of linked keys for your site. The **private key** stays in the care of her phone or its password manager. Your server gets the **public key**, which can check a signature but can't make one (chapter 7). If your table leaks, there's no password in it to guess.
+
+### Signing in
+
+1. Your server sends a fresh random number, the **challenge**.
+2. Maya unlocks her phone with her finger, face or PIN. That check stays on the device [passkeys].
+3. The device signs the challenge together with the address of the page that's asking.
+4. Your server checks the signature, the challenge and the address [webauthn].
+
+Now put a fake page at `example.com.sign-in.example.net`. It can pass your challenge on to Maya, and she may be completely fooled. But the passkey was made for `example.com`, so her device won't use it anywhere else [webauthn]. She has nothing to type, so she has nothing to give away.
+
+The fresh challenge matters too. A recorded answer is no good tomorrow. Chapter 5 builds this idea up from the start.
+
+### What it doesn't fix
+
+- **Malware on her device**, or a stolen session cookie, which is what proves she's logged in *afterwards* (chapter 10).
+- **A leftover password.** If your page still says "or use your password", the fake page will ask for that.
+- **Losing every device.** That's the next section.
+
+Offer passkeys next to passwords first. Then let people who have two passkeys remove their password. Synced passkeys suit most people, though NIST doesn't allow them at its highest level [nist-63b].
+
+<Tradeoff title="Passkeys that sync between devices"
+  gain={["A lost phone doesn't mean a lost account", "Works on a new laptop straight away", "Easy enough for ordinary customers"]}
+  cost={["The sync account becomes a way in", "Ruled out at the highest security level", "Admins may need keys tied to one device"]} />

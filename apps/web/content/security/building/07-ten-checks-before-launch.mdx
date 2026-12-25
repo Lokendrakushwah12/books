@@ -1,0 +1,18 @@
+It's Thursday and you launch on Monday. You won't redesign anything now, but you can still catch the mistakes that hurt most. Each check takes minutes if the work was done, and each needs somebody's name beside it.
+
+1. **The fear list.** You can say in two sentences what you're protecting and from whom (chapters 1 and 2).
+2. **Permission on every object.** Signed in as customer A, you can't open anything of customer B's by changing an id (chapter 10).
+3. **Staff logins.** Every admin and cloud account has a second factor, and shared accounts are gone (chapter 4).
+4. **Least privilege.** The app's database account can't drop tables or read what it doesn't use (chapter 8).
+5. **Safe defaults.** No default passwords, no debug pages, no storage open to the world.
+6. **Secrets.** None in the code or its history, and you have practised replacing one.
+7. **Dependencies.** Versions are locked, and known serious holes are fixed or written down with a reason.
+8. **Logs and alerts.** Logins, permission changes and exports are recorded somewhere the app can't erase. A test alert reached a real person's phone (chapter 11).
+9. **Restore.** Someone has rebuilt the system from backup, on a clean machine, and timed it (chapter 16).
+10. **The bad day.** There is a way to report a flaw to you, a named person who answers, and a way to turn the feature off or roll it back.
+
+Some answers will be no. A "no" isn't always a reason to stop. Write down what could happen, who accepts it, and the date it will be fixed. Numbers 2, 3 and 9 are different: I'd delay a launch for those, because the first two are easy ways in and the third decides whether you come back.
+
+<Note title="Rule of thumb">
+"We think so" counts as no. A check passes when someone has watched it work.
+</Note>

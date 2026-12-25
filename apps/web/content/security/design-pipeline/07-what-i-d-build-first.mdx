@@ -1,0 +1,29 @@
+<PipelineScene at={6} />
+
+Close the widest doors first, then make the rest provable.
+
+1. **Protect the main branch.** One approval, for everyone, with passkeys or security keys. It takes an afternoon, and it stops a single stolen login.
+2. **Remove the long-lived keys.** Split the test job from the release job, and give the release job short-lived passes. Then delete the old key. People often forget that last step.
+3. **Lockfile and inventory.** You can't judge what you can't list.
+4. **Fast rollback.** Practise it every month. It helps with ordinary mistakes far more often than with attacks, so it pays for itself.
+5. **Signed provenance and the deploy gate.** Run the gate in warning mode for two weeks, fix what it finds, then let it refuse.
+6. **Package mirror and the 7-day wait.** Useful, but it needs an owner, so it comes last.
+
+Leave for later: level 3 builds, and making two separate builds produce identical files. Both are good. Neither matters while a build key sits in a settings page.
+
+### Check it against the policy
+
+| What goes wrong | First stop | Second stop |
+|---|---|---|
+| A login is stolen | The reviewer | The deploy gate, which wants an approval |
+| A test script is hostile | No secrets in the test job | Machine thrown away |
+| A package is poisoned | The 7-day wait | Few powers, then the canary |
+| A file is swapped in the store | Hash and signature | The deploy gate |
+
+**What's left?** Two people who agree to cheat, and whoever runs the build platform itself. We accept the first with a log. For the second, we're trusting a supplier, so know who to call and how you'd ship without them for a day.
+
+Speed is a defence too. In Verizon's 2026 report, the median time to fully fix a known-exploited flaw was 43 days [dbir]. A pipeline that can safely ship within an hour removes one excuse.
+
+<Work>
+Ask your team: "If I had your laptop, unlocked, for ten minutes, could I change production?" Trace each yes to the setting that allows it, and fix the shortest path first.
+</Work>

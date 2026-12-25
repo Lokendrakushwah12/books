@@ -1,0 +1,30 @@
+<ProtocolsScene at={5} />
+
+The door has worked well for three years. Then, one sensible step at a time:
+
+- The canteen lets people **pay with the same phone key**.
+- A second company moves into the building and shares the entrance.
+- A reader is moved from the lobby to the **outside wall**, with its cable behind one screw.
+- Old badges still work "until everyone has switched".
+
+Nobody changed the protocol. Each change removed something it was standing on.
+
+| We assumed | What changed | What Mallory can do |
+|---|---|---|
+| The key only opens doors | It also pays for lunch | Run a fake till that asks a *door's* question |
+| The cable is inside a locked building | It's outside | Skip the radio and send "open" down the wire |
+| Everyone speaks the new version | Old badges are accepted | Pretend to be an old badge |
+
+The first row is the subtle one. Two protocols can each be safe and still be unsafe together if they share a key. Use **one key per purpose**, and put the purpose in the message, as version 4 did.
+
+Banks learned this in the 1990s. Early card systems sent the data on the magnetic strip unprotected, because cards only went into the banks' own machines. Then shops and petrol stations got card readers. The old assumption quietly became false, and criminals tapped the lines.
+
+### What to do
+
+- **Write the assumptions next to the protocol.** One line each. Reread them whenever someone reuses it.
+- **Give old versions an end date.** An attacker always picks the weakest version you accept.
+- **Don't invent your own.** Our door took six versions, and it's a teaching model. Even specialists get first versions wrong. Use TLS for connections, passkeys or OpenID Connect for logins, and a product that outsiders have tested for doors.
+
+<Work>
+Pick a protocol your team depends on, such as a service token or a signed link. Write five things that must be true for it to be safe. Then ask which of them were still true last month.
+</Work>

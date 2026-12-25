@@ -1,0 +1,24 @@
+Your internal wiki has had an expired certificate since spring. Every morning 300 people see a full-page browser warning, click through it and get on with their work. One day the warning is real. They click through that as well.
+
+You taught them to. People learn what a warning means from what happens after it. If the answer is always "nothing", ignoring it is the sensible thing to do.
+
+### Ask three questions before adding one
+
+1. **Can the software decide?** If you know the file is malicious, block it. Don't ask someone who knows less than you do.
+2. **Can you make it undoable instead?** "Deleted. Undo" beats "Are you sure?", because it helps after the mistake, when people have noticed it.
+3. **Does the person know something you don't?** Only then ask. They may know whether they meant to share a folder with someone outside the company. They can't know whether a certificate chain is valid.
+
+### If you must warn, be exact
+
+| Vague | Exact |
+|---|---|
+| This action may pose a security risk. Continue? | This folder holds 1,240 customer records. Anyone with the link will be able to open it. |
+| Buttons: OK, Cancel | Buttons: **Keep it private**, Share with anyone |
+
+The better version says what will happen, to what, and makes the safe choice the easy one to see. Better wording does help. When researchers rewrote a browser warning in plain words and made the safe button stand out, about half the people obeyed it, up from roughly a third. Turn that round, though: half still clicked through. So if you're certain something is dangerous, don't warn about it. Block it.
+
+Blocking has a cost. Sooner or later you'll stop something legitimate, so there has to be a way to appeal that a person answers quickly. Otherwise people find a way round, and you can't see that one.
+
+<Work>
+List every security warning your product shows. For each, find how often people click through. Anything above nine in ten should be fixed, removed or turned into a block.
+</Work>

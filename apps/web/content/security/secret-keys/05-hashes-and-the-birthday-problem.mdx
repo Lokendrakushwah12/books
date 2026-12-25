@@ -1,0 +1,30 @@
+A **hash function** turns any input into a short fixed-size fingerprint, with no key. SHA-256 always gives 256 bits. A good one has two properties that sound alike:
+
+- **One-way:** given a fingerprint, you can't find an input that produces it.
+- **Collision-resistant:** you can't find any two different inputs with the same fingerprint.
+
+The second is much harder to provide, and a party trick shows why. In a room of 23 people, the odds that two share a birthday are just over half. That feels wrong because you imagine somebody matching you. But any two people will do, and 23 people make 253 pairs.
+
+Try it below. Add more items, and see how few you need before two of them probably match.
+
+<Birthday />
+
+### The rule it gives you
+
+With `n` bits there are 2^n possible values, but you should expect the first match after about 2^(n/2) of them. So a hash has half the collision strength its length suggests, and SHA-256 gives about 128 bits of it.
+
+This reaches ordinary code too. Say you name uploads with 8 random hex characters. That's 32 bits, over four billion names. Yet by about 77,000 uploads, the chance that two have clashed is one half.
+
+### Collisions are real
+
+If two contracts have the same fingerprint, a signature on one also fits the other. MD5 collisions were found in 2004 and are now easy to make. For SHA-1, researchers published the first real pair in 2017, after about 9 quintillion computations [shattered]. That is a lot, and still far less than the length of SHA-1 promised.
+
+| Job | Use |
+|---|---|
+| Fingerprint a file, or data you'll sign | SHA-256 or SHA-3 |
+| Prove a message came from a key holder | HMAC, not a bare hash |
+| Store passwords | A slow password hash (chapter 4), never plain SHA-256 |
+
+<Note title="Rule of thumb">
+Count the pairs, not the items. If a clash would hurt, use twice as many bits as your first guess.
+</Note>

@@ -1,0 +1,32 @@
+An ordinary test asks whether the feature works. A security test asks whether the thing that must never happen can be made to happen. Nobody files a bug saying "I could see a stranger's invoice, thanks", so you have to look.
+
+Different methods find different bugs.
+
+| Method | Good at | Weak at |
+|---|---|---|
+| Review by a person | Missing checks, bad logic | Large changes, tired eyes |
+| Tests you write | Rules you know about | Cases you didn't think of |
+| Static analysis (a tool that reads the code) | Known risky patterns | What your business rules mean |
+| Fuzzing (feeding in masses of odd input) | Crashes in parsers | Wrong but tidy answers |
+| Outside testers | Chains of small flaws | Cost, and it's one moment in time |
+
+Start with tests for refusal. They are cheap, and they stop an old hole from coming back.
+
+```ts
+test("a customer can't open another customer's invoice", async () => {
+  const invoice = await createInvoice({ owner: "acme" })
+  const res = await as("birch").get(`/invoices/${invoice.id}`)
+  expect(res.status).toBe(404)
+  expect(await res.text()).not.toContain(String(invoice.total))
+})
+```
+
+Fuzzing is worth it wherever your code reads input in a complicated format, such as file uploads, imports or a home-made query language. It is worth little on a form with three fields.
+
+For reviews, pick someone who wants to find a problem. A friend who wants the release to go out is a poor tester, and so is a firm whose next contract depends on a clean report. Praise people for what they break.
+
+When you do find a flaw, look for its relatives. Whoever wrote it has probably made the same mistake elsewhere. Search the code for the pattern, fix all of them, and add a tool rule or a safer helper function so that the mistake is hard to make again.
+
+<Tradeoff title="Fuzzing vs hand-written security tests"
+  gain={["Reaches inputs nobody would think to type", "Keeps looking while you sleep", "Very good at finding crashes in parsers"]}
+  cost={["Someone has to set it up and sort the results", "Can't tell a permission mistake from correct behaviour", "Uses machine time long after the easy bugs are gone"]} />

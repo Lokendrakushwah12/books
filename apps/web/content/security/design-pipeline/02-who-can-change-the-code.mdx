@@ -1,0 +1,30 @@
+<PipelineScene at={1} />
+
+An attacker has Tom's laptop and is signed in as Tom. What can Tom do alone? If the answer is "push to the main branch", so can the attacker.
+
+| Option | Stolen login gets | Cost |
+|---|---|---|
+| Anyone pushes to main | Production | None, until it happens |
+| One other person approves each change | A proposal | Minutes of waiting |
+| Two others approve each change | A proposal | Twice the waiting |
+
+**Pick:** one approval from someone who didn't write the change. The repository enforces it, for administrators too. For the few files that define the pipeline and its permissions, the approval must come from a small named group.
+
+**Why:** it is the smallest rule that meets "no single person". Banks have long split dangerous jobs this way (chapter 13). At 30 changes a day, a second reviewer would double the cost and add little.
+
+**Pick differently when** one change could move a lot of money or can't be undone. Ask for two there, and only there. With a team of two, review each other. If you work alone, hold each release for a while and send yourself an alert from another device.
+
+### Details that undo it
+
+- **New commits cancel the approval.** Otherwise someone gets a harmless change approved, then adds the harmful line.
+- **Whoever pushes last can't be the approver.** They would be approving their own work.
+- **Sign in with a passkey or security key**, so a phished password isn't enough.
+- **Bots count as people.** An automated account that can merge is a login to steal.
+
+### What about 3 a.m.?
+
+The one-hour fix still needs two people. So put two on call, not one. **Undoing** a deploy needs only one, because the older version has already been approved.
+
+Review won't catch a clever insider every time. It means they need to fool someone, and leaves a record with two names.
+
+**Added to the design:** the repository with a protected main branch, and the reviewer.

@@ -1,0 +1,22 @@
+You let customers upload a small script that reshapes their data. Most scripts are harmless. One tries to read the server's files. Permission checks help only if the script can't step around them, and that takes a wall.
+
+| Wall | What it separates | What is still shared |
+|---|---|---|
+| Separate user accounts | Files and processes on one system | The whole operating system |
+| Container | A group of processes with its own view of files and network | The **kernel**, the core of the operating system |
+| Virtual machine | A complete operating system | The physical machine, and the program that divides it |
+| Separate machine | Everything on it | The network, and whoever runs both |
+
+A **sandbox** is a different kind of thing: a box for one piece of code, with a short list of what it may ask for. Your browser puts web pages in one. Android combines two of these ideas: it runs each app as its own user, and asks you before one reaches the camera.
+
+The right-hand column is the one to read. A wall is only as strong as what both sides share. A bug in the kernel can open every container on the machine. A virtual machine shares less, so there is less to attack. Even then, two tenants on one processor can sometimes learn things about each other, as chapter 9 explains.
+
+<Tradeoff title="Container vs virtual machine for untrusted code"
+  gain={["Starts fast and uses little memory", "Fits many more jobs on a machine", "Uses the same tools as your own services"]}
+  cost={["One kernel bug can reach every neighbour", "Safe settings are up to you", "Weak choice for code written by strangers"]} />
+
+Use containers between services you wrote yourself. For strangers' code, pay for a virtual machine.
+
+### The wall is rarely what fails
+
+Settings fail first. A 2019 survey of the 1,000 most popular images on Docker Hub found 194 with a blank password for root, the all-powerful account. So don't run as root, don't mount the host's files, and limit where the code can connect. A perfect box holding your cloud key and an open network isn't a box.

@@ -1,0 +1,32 @@
+Your app downloads its own updates. A key exchange can hide the download from others, but the app has a different question: did we make this file, or did someone who broke into the download server?
+
+A **digital signature** answers it. You have a key pair again. The private key makes a signature over some bytes, and anyone with the public key can check it. Change the bytes, and the check fails. The app ships with the public key, and the private key never goes near the download server.
+
+Large files are hashed first, and the signature covers the hash. That's why collisions matter so much (chapter 6): two files with one hash share one signature.
+
+### Signature or MAC?
+
+| | MAC | Signature |
+|---|---|---|
+| Keys | One, shared | A private one and a public one |
+| Who can check | Only key holders | Anyone |
+| Who could have made it | Anyone who can check it | Only the private key's holder |
+| Speed | Very fast | Slower |
+| Good for | Your own cookies, webhooks between two firms | Software, certificates, documents many people check |
+
+The third row is the real difference. With a MAC, you can't prove to a third person which of you made the message, since either could have.
+
+### What a valid signature doesn't say
+
+It says that this key signed these bytes. It doesn't say the file is safe, that the signer meant it, or that it's recent. Last year's release, with last year's hole, still has a perfect signature. So put the version and the purpose inside the signed data, and refuse to go backwards.
+
+```ts
+import { verify } from "node:crypto"
+
+if (!verify(null, manifestBytes, releasePublicKey, signature)) throw new Error("bad signature")
+const manifest = JSON.parse(manifestBytes.toString("utf8"))     // parse only after checking
+if (manifest.product !== "example-app") throw new Error("wrong product")
+if (!Number.isInteger(manifest.build) || manifest.build <= installedBuild) throw new Error("not newer")
+```
+
+Your code should also fix the algorithm and the key. Never let the message choose how it will be checked.

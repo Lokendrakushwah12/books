@@ -1,0 +1,26 @@
+AES doesn't encrypt files. It encrypts one **block** of exactly 16 bytes. Your PDF is thousands of blocks long, so something must say how to chain them. That something is the **mode of operation**, and a strong cipher in the wrong mode leaks.
+
+### The obvious way leaks
+
+The simplest mode, ECB, encrypts each block by itself. The same 16 bytes under the same key always give the same output. Picture a column of encrypted salary bands. You can't read any value, but you can see who shares a band, and if you know your own you've identified everyone in it. An attacker can also copy a block from one record into another, and it decrypts cleanly.
+
+The figure below encrypts one picture two ways: each block by itself, as ECB does, and with a counter mixed in, as CTR does. Look for the shape you can still recognise.
+
+<BlockModes />
+
+### The common modes
+
+| Mode | How it works | Watch out for |
+|---|---|---|
+| ECB | Each block by itself | Repeats show through. Avoid it for data |
+| CBC | Mixes in the previous ciphertext block, and starts from a random value | Needs a start value nobody can predict. Doesn't detect edits |
+| CTR | Encrypts a counter to make a keystream | The start value must never repeat under one key. Doesn't detect edits |
+| GCM | CTR plus a check that nothing changed | The start value must never repeat under one key |
+
+The start value is called an **initialisation vector**, or IV. It makes two encryptions of the same message look different. It isn't secret, and you store it next to the ciphertext.
+
+CBC has a trap that caught TLS more than once. Messages are padded to fill the last block, and a server that answers "bad padding" differently from "bad message" gives a hint. Send enough altered messages, collect the hints, and the plaintext comes out without the key. This is a **padding oracle**. The cure isn't a better error message. It's to reject altered messages before decrypting them, which is the next section.
+
+<Work>
+Search your code for `ECB`, and for calls that name a cipher without naming a mode. Some libraries choose ECB when you don't say.
+</Work>

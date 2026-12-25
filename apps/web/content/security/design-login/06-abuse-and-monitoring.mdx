@@ -1,0 +1,31 @@
+<LoginScene at={5} />
+
+At 3 a.m. sign-in attempts jump from 5 a second to 2,000. Suppose one password hash takes 0.1 seconds of one processor core. Our normal peak of 20 a second needs 2 cores. This flood needs 200. The slow hash that protects the database now helps the attacker knock us over, so the limits must come **before** the hash.
+
+### What to do about wrong guesses?
+
+| Option | Problem |
+|---|---|
+| Lock the account after 5 failures | Anyone can lock out anyone |
+| Slow down repeated failures | Misses one guess against each of many accounts |
+| Only watch | Someone has to act in time |
+
+**Pick:** slow down, by account and by network address, and watch the total. After 100 failures in a row, switch off the password for that account until it is reset. NIST sets 100 as the most to allow [nist-63b]. Passkeys keep working. An owner without one can still be pushed into an email reset by a patient attacker, and we accept that cost.
+
+**Why:** bots with stolen lists often try each account once. A limit per account never notices. The overall failure rate does.
+
+**Pick differently when** guesses are few and costly to miss, such as a 4-digit PIN on a card. There, lock after a few.
+
+### What to record
+
+Log each sign-in, failure, reset, new factor and payout change: account, time, network address, result. Never log passwords, codes or session ids.
+
+Then choose a few alerts somebody will act on. Examples to tune against your own normal:
+
+- Failures rise from their usual 10% of attempts to 30%.
+- One network address touches 50 different accounts in an hour.
+- Many payout accounts change to the same bank account.
+
+The last one is the most valuable. It spots the thief even if we never learn how they got in.
+
+**Added to the design:** the rate limiter in front, the security log, and alerts.

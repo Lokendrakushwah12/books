@@ -1,0 +1,29 @@
+You add a small package that formats dates. It brings eleven others with it. All of them now run with everything your app has, including its database password. You reviewed none of them.
+
+Three things go wrong.
+
+**An honest mistake in good code.** In 2021, a flaw in Log4j, a very widely used Java logging library, let anyone take control of a server just by getting it to log a certain piece of text [log4j]. Many teams didn't know whether they used it, because it had arrived inside something else.
+
+**A stolen publisher account.** In 2025, a worm got into more than 500 npm packages. It stole developers' tokens and used them to publish more infected packages [npm-2025].
+
+**A hidden backdoor.** In 2024, versions 5.6.0 and 5.6.1 of the compression tool xz were found to hold a backdoor. Part of it was only in the release files, not in the public repository. It came to light because SSH logins had become slow [xz].
+
+### What to do about it
+
+| Habit | Helps with |
+|---|---|
+| Commit the lockfile, and make builds install exactly what it says | Surprise versions |
+| Wait a few days before taking a brand-new release, unless it fixes a security hole | Stolen accounts |
+| Turn off install scripts where you can | Code that runs on download |
+| Keep a searchable list of what you ship | "Do we use it?" |
+| Remove what you don't need | All three |
+
+There's a real tension here. Update slowly and known holes stay open. Update at once and you're first to meet a poisoned release. So use two lanes: security fixes go fast, everything else waits.
+
+Scripts loaded from someone else's server are dependencies too. Host them yourself where you can.
+
+Software supply chain failures are third in OWASP's 2025 list [owasp-top10]. Chapter 15 covers builds and secrets, and chapter 19 designs a whole pipeline.
+
+<Note title="Rule of thumb">
+Every dependency is a person you've given your keys to. Would twenty lines of your own do?
+</Note>

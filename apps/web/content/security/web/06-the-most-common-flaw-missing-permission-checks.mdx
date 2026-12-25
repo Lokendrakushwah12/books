@@ -1,0 +1,37 @@
+A customer opens their invoice at `/invoices/1041`. They change the number to 1042 and see someone else's. There was no clever trick. The code checked that they were signed in and never asked whether that invoice was theirs.
+
+This is an **insecure direct object reference**, or IDOR. It belongs to a wider group called broken access control, which comes first in OWASP's 2025 list of web risks [owasp-top10]. It's easy to see why. The page works perfectly in every test where people open their own things, and nobody writes the other test.
+
+### Put the owner in the query
+
+```ts
+// Vulnerable: any signed-in user can read any invoice
+const invoice = await db.invoice.findUnique({ where: { id } })
+
+// Fixed: someone else's invoice is simply not found
+const invoice = await db.invoice.findFirst({
+  where: { id, customerId: session.customerId },
+})
+if (!invoice) return notFound()
+```
+
+The customer id comes from the session, never from the request. Answering "not found" also avoids confirming that invoice 1042 exists.
+
+Check access for every object, each time [owasp-idor]. The places people forget:
+
+- the update and delete routes, when only the read was fixed
+- an id inside the request body, not the address
+- exports, file downloads and background jobs
+- fields a user may see but not change, such as their own role
+
+Hiding a button isn't a check. The request can be sent without it.
+
+### Long random ids are not permission
+
+Swapping 1042 for a long random id makes guessing hard, and it's a reasonable extra layer. It's only that [owasp-idor]. Ids leak through links, logs and screenshots, and the person holding one may have lost their access last month.
+
+To make forgetting harder, put the check in one shared place that every query passes through. Chapter 18 does this for a product with many customers.
+
+<Work>
+Create two test users. Record every request the first one makes, then replay them with the second one's session. Anything that succeeds needs an explanation. Keep it as an automated test.
+</Work>

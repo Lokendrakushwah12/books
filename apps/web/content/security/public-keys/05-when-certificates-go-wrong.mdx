@@ -1,0 +1,26 @@
+In 2011 attackers broke into DigiNotar, a Dutch CA, and made certificates for Gmail. They were used to watch about 300,000 people in Iran. Nothing at Google had to be broken: a browser that trusted DigiNotar would normally accept them. Browser makers removed DigiNotar from their lists, and the company folded. Dutch government sites that had relied on it needed replacements in a hurry.
+
+### Make mistakes visible
+
+**Certificate transparency** came out of that. Certificates go into public logs that can only be added to, and anyone can watch them. It doesn't stop a wrong certificate from being issued. It lets the owner of a name notice one they didn't ask for [ct]. That helps only if somebody is looking, so set up an alert for your domains. The same logs tell strangers your host names, so don't put secrets in a name.
+
+### Make mistakes short
+
+Cancelling a certificate early is called **revocation**, and it has never worked reliably, because many clients don't check or carry on when the check fails. The practical answer is a short life. The longest a public website certificate may last is 200 days since March 2026, then 100 days from March 2027 and 47 days from March 2029 [cabf-47]. Let's Encrypt, a free and automated CA, already defaulted to 90 days in 2025 [letsencrypt].
+
+### The failure you'll meet
+
+It won't be a spy. It'll be an expired certificate on a Saturday. At 47 days, renewing by hand isn't a plan. Automate it, and let a separate check look at what the live server presents.
+
+The other common failure is switching the check off to silence an error:
+
+```ts
+new https.Agent({ rejectUnauthorized: false })   // accepts anyone in the middle
+new https.Agent({ ca: internalRootPem })         // trusts your own CA, still checks
+```
+
+The first line still encrypts, but to whoever answered.
+
+<Work>
+Search your code, scripts and test settings for switches that turn off certificate checks. Then list your certificates with their expiry dates, and who gets told if a renewal fails.
+</Work>

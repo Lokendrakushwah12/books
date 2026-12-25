@@ -1,0 +1,23 @@
+A team adds a setting: "Require a second step at login". They write a help page, send an email and put up a banner. A year later most customers haven't touched it. Then they switch it on for new customers, and most of those never touch it either. It's the same setting and the same people, but now doing nothing is safe.
+
+Most people keep what they're given. They assume someone sensible chose it, and they have other work to do. So whoever picks the default makes the decision for nearly everyone.
+
+| Thing | Easy default | Safe default |
+|---|---|---|
+| Shared link | Anyone with the link | People in this company |
+| New team member | Can edit everything | Can read, and asks for more |
+| API key | All rights, for ever | One job, expires in 90 days |
+| File storage | Public | Private |
+| Updates | Remind me later | Installed by themselves |
+
+The last row has been measured. Without reminders, about nine people in ten ignored an update in one study. With them, about a third still did. Updates that need no decision do better.
+
+### People have a budget for rules
+
+Staff will put up with a limited amount of security effort that doesn't help them do their job. Spend it on ten small nuisances and there's none left for the one that matters. Before adding a rule, look for one to remove. And if engineers paste production passwords into chat, ask how long the proper way takes.
+
+You're a user too. A library that checks certificates unless told otherwise protects the engineer who never read the manual. When you write an internal library, the shortest call should be the safe one.
+
+<Tradeoff title="Shipping with the strict setting on"
+  gain={["Protects the people who never open settings", "Nothing to explain, chase or remind", "Loosening it becomes a choice you can log"]}
+  cost={["More friction in the first five minutes", "More support questions early on", "Existing customers need notice before you switch"]} />

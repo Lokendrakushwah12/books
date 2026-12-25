@@ -1,0 +1,24 @@
+The matrix is a good way to think and a poor way to store. With 2,000 staff and 40 systems it has 80,000 cells, most of them empty. So real systems store it in slices, and there are two ways to cut.
+
+**Cut by column.** Keep a list with each object saying who may use it. This is an **access control list**, or ACL. A file on Linux has a simple one: rights for its owner, its group and everyone else.
+
+**Cut by row.** Give each subject something that proves what it may do. This is a **capability**. It works like a hotel key card: the door checks the card and doesn't look up your name. A signed download link that works for ten minutes is a capability.
+
+| Question | List on the object | Key in the hand |
+|---|---|---|
+| Who can open this? | Easy, read the list | Hard, keys may be anywhere |
+| What can Tom open? | Hard, search every list | Easy, look at his keys |
+| Can he lend access? | Only by changing the list | Yes, by passing on a key |
+| Can I take it back now? | Yes, at the next check | Only if you track keys, or they expire |
+
+The figure shows one office's rights stored each way. Pick something that happens, and count the places you'd have to change. The third way, groups, is the next section.
+
+<AccessMatrix />
+
+Most systems mix the two. Linux checks a file's list when you open it, then hands your program a key, called a file descriptor. Change the list afterwards and the open file still works. Web apps do the same when they put a user's roles in a token that lasts an hour: remove the role, and the old token goes on working until it expires.
+
+<Tradeoff title="Look up the list every time vs trust a signed token"
+  gain={["No database call on each request", "Works across services that share no database", "Easy to hand out one narrow right"]}
+  cost={["Removing access waits for the token to expire", "Anyone who steals the token has the right", "Hard to say who holds access today"]} />
+
+A good default is short-lived tokens for ordinary reads, and a fresh check for anything that moves money, deletes data or changes permissions.

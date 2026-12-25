@@ -1,0 +1,34 @@
+A customer presses "Pay". The network drops. Did it go through? Your app doesn't know, so it tries again, and the customer pays twice.
+
+A timeout doesn't mean "failed". It means "unknown". So make repeating harmless. An operation is **idempotent** if doing it twice has the same effect as doing it once. The caller makes one random key per intended payment and sends the same key on every retry. Refunds have the same problem, so here is one:
+
+```ts
+async function refund(user: User, key: string, paymentId: string, cents: number) {
+  return db.transaction(async (tx) => {
+    const payment = await tx.payments.lock(paymentId)      // one refund at a time
+    requireCanRefund(user, payment)
+    const earlier = await tx.refunds.find(user.orgId, key)
+    if (earlier) {
+      if (earlier.paymentId !== paymentId || earlier.cents !== cents) throw new KeyReused()
+      return earlier                                       // same request: same answer
+    }
+    if (!Number.isInteger(cents) || cents <= 0) throw new BadAmount()
+    if (payment.refunded + cents > payment.amount) throw new TooMuch()
+    await tx.payments.addRefunded(paymentId, cents)
+    return tx.refunds.insert({ orgId: user.orgId, key, paymentId, cents, state: "pending" })
+  })                                                       // unique index on (orgId, key)
+}
+```
+
+A background job then sends pending refunds to the provider, with the same key if the provider accepts one. If the reply is lost, it asks what happened before trying again. The lock also stops a race, where two refunds at the same moment each see enough money left (chapter 9).
+
+**Undo** is the other half. Card payments can be reversed after a dispute. An instant bank transfer often can't, and that's why criminals like them. They pose as a supplier, say "our bank details have changed", and the victim sends the money themselves. This is **push payment fraud**.
+
+For anything you can't take back, add time and a second look:
+
+- Hold the first payout to a new or changed bank account for a day.
+- Tell the old contact address when details change.
+- Confirm by calling a number you already had (chapter 3).
+- Show the account holder's name before sending, if the bank provides it.
+
+The price is slower payouts, and honest sellers will complain. Keep the delay for new details and unusual amounts.

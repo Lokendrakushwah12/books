@@ -1,0 +1,40 @@
+<ProtocolsScene at={2} />
+
+The badge in version 2 speaks first, and that's the weakness. Turn it round.
+
+### Version 3: the reader asks a question
+
+1. The reader sends a fresh random number, the **challenge**.
+2. The badge works out a keyed code from the challenge and sends it back.
+3. The reader does the same sum and compares.
+
+Mallory can record all day. Tomorrow's question will be different, and yesterday's answers won't fit. Nobody needs a clock or a long memory: the reader remembers one question for a second or two. What it costs is a two-way conversation, and a random source that Mallory can't predict.
+
+### When the question comes back
+
+Now Ana uses a phone, and the phone wants proof that the door is genuine. So both sides may ask, using the same key. That opens a neat hole:
+
+1. The reader asks Mallory: "Answer 83."
+2. Mallory doesn't know the answer. She starts a second conversation and asks the reader: "Prove you're the door. Answer 83."
+3. The reader kindly works it out.
+4. Mallory hands that answer back.
+
+This is a **reflection attack**. The key never leaked. The reader answered its own question, because nothing in the answer said *who was speaking*.
+
+### Version 4: say who, to whom and what for
+
+```ts
+function checkAnswer(badgeId: string, answer: Buffer) {
+  const asked = pending.take(doorId)          // removed: one question, one try
+  if (!asked || asked.expiresAt < Date.now()) return false
+  const message = JSON.stringify(["door-entry-v1", "badge-to-door", badgeId, doorId, asked.nonce])
+  const expected = hmacSha256(keyFor(badgeId), message)
+  return answer.length === expected.length && timingSafeEqual(answer, expected)
+}
+```
+
+The door's own answers say `door-to-badge`, so a reflected one no longer matches. Each part has a job: the purpose, the direction, both names and the fresh number. If the meaning of a message depends on where it turned up, someone will make it turn up elsewhere.
+
+<Work>
+Find one signed token or webhook in your system. Does the signed part say who sent it, who it's for, what it's for and when? Whatever is missing is an assumption.
+</Work>

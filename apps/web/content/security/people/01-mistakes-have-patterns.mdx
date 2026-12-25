@@ -1,0 +1,23 @@
+It's 6 p.m. and an engineer wants to empty a test table. She has two terminal windows open. She types the command she has typed a hundred times, in the wrong window, and the production table is gone.
+
+It's tempting to call that carelessness. But people make mistakes in a few predictable ways, and what's predictable can be designed for. It can also be exploited: an attacker looks for the mistake you were already likely to make and arranges for it to pay.
+
+| Kind | What happens | Example | How an attacker uses it |
+|---|---|---|---|
+| **Slip** | You know what to do and your hands do something else | Right command, wrong window | Registers a misspelling of your domain and waits |
+| **Wrong rule** | You follow a rule that doesn't fit here | "The company's name is in the link, so it's ours" | Puts the name where people look |
+| **Wrong model** | Your picture of how it works is wrong | "It's base64, so it's encrypted" | Reads the secret you thought was hidden |
+
+The second row deserves a closer look. In `payroll.example.com.staff-login.example.net`, people read the front and see payroll. The browser cares about the end, which belongs to someone else.
+
+### Each kind needs its own fix
+
+- **For slips**, make the dangerous action feel different from the everyday one. Typing the database's name breaks the habit. Another OK button doesn't, because pressing OK *is* the habit.
+- **For wrong rules**, don't make people judge. A password manager compares the whole address and won't fill in on the wrong site.
+- **For wrong models**, change the thing so the simple picture is true. If everyone assumes a new file is private, make new files private.
+
+Training helps a little with the third kind and hardly at all with the first. You can't teach someone not to slip.
+
+<Note>
+When many people make the same mistake, it's a fault in the design. Fix it there.
+</Note>

@@ -1,0 +1,23 @@
+There is too much C and C++ to rewrite. So for years the work went into making the bugs harder to use. Three defences are on by default in most systems now.
+
+| Defence | How it works | What gets past it |
+|---|---|---|
+| **Canary** | A random value sits before the return address. If it has changed, the program stops | Overwrites that skip it, or a leak that reveals it |
+| **NX**, or DEP | Memory is marked as data or as code, and data can't be run | Reusing code that is already in the program |
+| **ASLR** | Things sit at different addresses on each run | A leak that reveals one address |
+
+The gaps differ, so together they're worth more than any one. An attacker now often needs two or three bugs where one used to do. That's what raising the price means. None of them removes the bug, and often the "good" outcome is a crash.
+
+### Remove the whole class
+
+A **memory-safe language** makes these mistakes impossible in ordinary code. Some check each access as the program runs. Rust does much of the checking when the code is compiled.
+
+In 2019 Microsoft said about 70% of the flaws it gives a CVE (a public tracking number) each year were memory-safety bugs [ms-memory]. Google's Android team concentrated on writing *new* code in safe languages. Memory-safety bugs fell from 76% of Android's vulnerabilities in 2019 to 24% in 2024 [google-memory], and below 20% in 2025 [google-rust].
+
+So you don't need a grand rewrite. New code is where the change pays off.
+
+<Tradeoff title="New code in a memory-safe language vs hardening the old one"
+  gain={["Removes a whole kind of bug", "Reviewers can look for other mistakes", "Works one component at a time"]}
+  cost={["The team has a language to learn", "Joining old and new code takes care", "Logic bugs and missing checks remain"]} />
+
+If you must keep C or C++, start with code that reads input from strangers: file parsers, network code, image decoders. Leave the compiler's protections on, and test with random input (chapter 15).

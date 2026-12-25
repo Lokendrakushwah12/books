@@ -1,0 +1,32 @@
+<LoginScene at={0} />
+
+The system: a website where freelancers send invoices and get paid. You're building the part that decides who is at the keyboard. All the numbers here are made up for this example, but later sections lean on them, so read them slowly.
+
+| What | Number |
+|---|---|
+| Accounts | 2 million |
+| Accounts with payouts switched on | 400,000 |
+| Sign-ins | 300,000 a day, 20 a second at the busiest |
+| Page and API requests | 3,000 a second at the busiest |
+| "I forgot my password" | 3,000 a day |
+| Support team | 6 people |
+| Typical payout | $800 |
+
+**Who attacks?** Chapter 2 says to name them first.
+
+- **Bots** trying passwords stolen from other sites. They don't care whose account opens.
+- **Phishers** who want one thing: to change the bank account that payouts go to.
+- **Someone the user knows**, such as a former partner who still has the old tablet.
+- **Whoever steals our database.** Assume it happens one day.
+
+**The policy, in four sentences.** Only the account's owner can sign in. One wrong click by the owner must not be enough to redirect their money. A stolen copy of the database must not let anyone sign in. The owner can end a stolen session within one minute.
+
+**What we accept.** If malware controls the user's laptop while they work, login can't save them. We limit what it can do quickly, and we tell the user.
+
+The support number matters more than it looks. Six people can't handle 3,000 resets a day, which would be 500 each. So recovery must run without them, and that makes it the part attackers will study most.
+
+**Added to the design:** the user's browser, a login service, and the invoicing app that trusts its answer.
+
+<Note>
+A login system protects something behind it. Here that is an $800 payout, so the strongest checks belong around the money, not only at the front door.
+</Note>

@@ -1,0 +1,27 @@
+You're signed in to your company's admin tool. In another tab you open a link from a forum. That page quietly submits a form to the admin tool: add this new administrator. Your browser attaches your cookie, as it does for any request to that site. The server sees a valid session and obeys.
+
+This is **cross-site request forgery**, or CSRF. The attacker never sees your cookie or the reply. They don't need to. They borrowed your browser.
+
+### Ask for something the other site can't know
+
+Use your framework's built-in protection if it has one. If not, put a token in every request that changes something [owasp-csrf]. The token is a random value tied to the session and placed in your own pages. Another origin can send a form to you, but it can't read your page, so it can't fill in the token.
+
+### Tell the browser when to send the cookie
+
+`SameSite` is a cookie setting that limits this at the source [mdn-samesite].
+
+| Value | Cookie is sent |
+|---|---|
+| `Strict` | Only on requests from your own site |
+| `Lax` | Also when someone follows a normal link to you |
+| `None` | On every request, and it requires `Secure` |
+
+Only some browsers assume `Lax` when you leave it out, so set it yourself [mdn-samesite]. `Lax` still sends the cookie on a followed link, which is why a plain GET must never change anything.
+
+"Site" here is wider than "origin". Your subdomains usually count as one site, so a forgotten, hacked one can still reach you. Keep the token as well.
+
+<Tradeoff title="A Strict session cookie instead of Lax"
+  gain={["No other site can trigger a signed-in request", "Covers a GET that changes something by mistake"]}
+  cost={["People arriving from an email link look signed out", "Sign-in flows that return from another site can break", "Often needs a second cookie just for reading pages"]} />
+
+One limit to remember: XSS defeats every CSRF defence [owasp-csrf]. A script inside your page can read the token.

@@ -1,0 +1,33 @@
+<ProtocolsScene at={0} />
+
+You hold a badge to a panel by the office door. It beeps and the lock opens. In that second a short conversation took place, and somebody decided in advance what each side says and when to believe it. That's a **protocol**: agreed steps between parties who can't simply trust each other.
+
+This chapter follows that one door. It starts badly and gets better, one section at a time.
+
+| Who | What they do |
+|---|---|
+| **Badge** (later, a phone) | Speaks for its owner, Ana |
+| **Reader** | Asks, listens and opens the lock |
+| **Server** | Knows who may open what |
+| **Mallory** | Wants to get in. Can listen, record, send and carry messages |
+
+### Version 1: say your number
+
+1. The badge says: "I'm badge 4417."
+2. The reader finds 4417 on its list and opens.
+
+It works perfectly for everyone honest. But look at what it takes for granted: that only Ana's badge will ever say 4417. The number goes through the air, so anyone near enough with a receiver has it. It may also be printed on the badge, on the packing slip and in a spreadsheet at reception. An **identifier** (a name for you) is being used as a **secret** (a proof of you).
+
+A longer number doesn't help. Mallory isn't guessing it. She's listening.
+
+### Three questions for any protocol
+
+- What does each side know at the start?
+- What does each message prove, and to whom?
+- What must be true about the world for that proof to hold?
+
+The third is where most protocols break, and it's rarely written down.
+
+Version 1 isn't always wrong. For a cupboard of printer paper beside a busy desk, a plain number is fine. The people around are the security. For an unattended street door it isn't.
+
+You run protocols like this every day: logins, webhooks, password resets, payments. The door only makes them easier to see.

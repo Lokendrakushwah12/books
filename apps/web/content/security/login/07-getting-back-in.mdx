@@ -1,0 +1,29 @@
+Maya drops her phone in a lake. Whatever you do next is also available to someone pretending to be Maya. **Recovery is a second front door**, and attackers use the weaker of the two.
+
+Security questions are the classic mistake. In a 2015 Google study, attackers could get an English speaker's favourite food right nearly 20% of the time, while 40% of US users couldn't recall their own answers. Never make them the only method [owasp-reset].
+
+### A reset link done properly
+
+Following OWASP's advice [owasp-reset]:
+
+- Give the same reply, in the same time, whether or not the account exists. Otherwise strangers learn who your customers are.
+- Make the token long and random. It works once and expires soon. Store it as carefully as a password.
+- After the reset, send them to the normal login, and offer to end other sessions.
+
+The link proves control of the mailbox and no more. If the account has a second factor, ask for it as well, or the reset quietly removes it.
+
+### For accounts that matter
+
+Have people set up two ways in on the first day: a second passkey, or printed one-time codes kept at home. When both are gone, go slowly. Tell every known contact, wait a day or two before giving access, and let the owner cancel. A genuine user hates the wait, so keep it for accounts where a theft would hurt more.
+
+Support staff need the same rules (chapter 3).
+
+### Where biometrics fit
+
+A fingerprint is a handy way to unlock a device. It makes a poor password: you leave copies on every glass, and you can't change it after a leak. Readers also work less well for some people, such as manual workers with worn fingertips.
+
+So NIST allows biometrics only together with a physical device, with another option for those who need it, and doesn't allow voice at all [nist-63b].
+
+<Work>
+Write down every way to get into an account without the password, including "email support". Rank them by how hard they are to fool. The easiest one is your real security level.
+</Work>

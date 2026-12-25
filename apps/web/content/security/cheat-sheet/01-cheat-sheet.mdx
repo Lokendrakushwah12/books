@@ -1,0 +1,97 @@
+The whole book on one page. Ids in brackets match the References. Current guidance was read on 25 December 2026.
+
+### Before any tool
+
+**Four questions** [tm-manifesto]: what are we working on, what can go wrong, what will we do about it, did we do a good enough job?
+
+**Write the policy first**, in three or four sentences that each say who may do what, and any limit. If it names a product or can't be broken, it isn't a policy.
+
+**When a defence fails**, ask which part was missing: policy, mechanism, assurance or incentive.
+
+| Opponent | Wants | Start with |
+|---|---|---|
+| Criminals after anyone | Quick money | Fast patching, second factor, offline backups |
+| Criminals after you | One large payment | Check payment changes by another route |
+| Insiders | Money, curiosity, revenge | Split jobs, less access, logs that get read |
+| Someone the user knows | Control over one person | Visible sharing, safe recovery |
+| States | Information, disruption | Protected builds, a plan to rebuild |
+
+### Login
+
+- **Length:** at least 15 characters if the password stands alone, 8 with a second factor, allow at least 64. No symbol rules, no forced changes. Refuse leaked ones [nist-63b].
+- **Storage:** Argon2id, at least 19 MiB, 2 passes, 1 thread [owasp-pw]. Add a pepper key kept elsewhere.
+- **Factors, best first:** passkey or security key, number-matching prompt, app code, SMS. Only the first resists phishing.
+- **Sessions:** random id of at least 128 bits, new after login, `Secure`, `HttpOnly`, `SameSite`, limits checked on the server [owasp-session].
+- **Recovery is a second front door.** Same reply whether or not the account exists. Links work once and expire. Never only security questions [owasp-reset].
+
+### Cryptography
+
+| Job | Use | Never |
+|---|---|---|
+| Hide and protect stored data | AES-GCM through a good library | ECB, or a cipher with no check for changes |
+| Prove a message came from a key holder | HMAC | A plain hash |
+| Let anyone check who made it | Digital signature | A shared key |
+| Protect data on the way | TLS 1.3, checks left on | Turning certificate checks off |
+| Fingerprint a file | SHA-256 or SHA-3 | MD5, SHA-1 |
+| Make a token or key | The system's random generator | `Math.random()` |
+
+- **Never reuse a nonce** with the same key. With random nonces in GCM, at most 2^32 messages for each key [sp800-38d].
+- **Birthday rule:** expect the first match after about 2^(n/2) values of n bits.
+- **A valid signature isn't a fresh one.** Add a challenge, a counter or a time, and say who, to whom and what for.
+- **Certificates:** 200 days at most since March 2026, 47 from March 2029 [cabf-47]. Automate renewal.
+- **Quantum:** new key agreement (ML-KEM) comes first, because traffic can be recorded today [nist-pqc].
+
+### Software and the web
+
+| Flaw | One-line fix |
+|---|---|
+| SQL injection | Parameterised queries, and a fixed list for column names |
+| XSS | Encode for the place it lands, sanitise users' HTML, add a CSP |
+| CSRF | Framework protection or a token, plus `SameSite` |
+| SSRF | Pick destinations from your own list, follow no redirects |
+| Missing permission check | Put the owner from the session in every query |
+| Buffer overflow | New code in a memory-safe language |
+| Race | One statement that checks and acts, or a unique index |
+| Odd numbers | Say what is valid, refuse the rest, and refuse when unsure |
+
+### Access
+
+- Three parts to every question: subject, object, right. An empty cell means no.
+- Lists answer "who can open this?". Keys answer "what can they open?". Groups cut the work of taking access away.
+- Role says what kind of thing. **Relationship** says which records.
+- A program acting for someone should have no more rights than that person.
+- Containers for your own services. Virtual machines for strangers' code.
+
+### Networks
+
+- Cut the network into zones, refuse by default, and do it for outgoing traffic too.
+- Floods have to be absorbed by someone with a bigger line, already switched on.
+- Few alerts, rarely innocent, each to a named person.
+- Being on the network earns nothing [nist-zt].
+
+### Data and money
+
+- Removing names isn't enough. Share answers, not rows. Watch for totals that can be subtracted.
+- Every field needs a reason and an end date.
+- Tell the regulator within 72 hours of becoming aware, where the GDPR applies and there is a risk [gdpr-33].
+- Store entries, not balances. Add, never edit. Compare with the bank every day.
+- **Base rates:** real alarms ÷ all alarms. Rare fraud means most alarms are honest people.
+- Retry with the same key. Delay money that goes to a new account.
+
+### Making it good
+
+- **Expected loss** = cost of one incident × how many a year. Stop spending when the next dollar saves less than a dollar.
+- Layers multiply only if they fail for different reasons. Ask what single event beats both.
+- **Dependencies:** lockfile, fewer packages, wait a few days, except for security fixes.
+- **Builds:** no secrets in test jobs, short-lived passes, signed provenance from a hosted builder [slsa].
+- **Patch order:** attacked now, reachable from the internet, can be automated, gives full control.
+
+### When it goes wrong
+
+1. **Contain** before you repair. Leave machines on, cut them off, use a clean laptop and another channel.
+2. **Understand:** how they got in, how far they went, what they left behind.
+3. **Rebuild** from clean installers. Restore checked data from a copy the attacker couldn't reach.
+4. **Tell people** what you know, what you don't, and when you'll speak next.
+5. **Learn** without blame: a few fixes, each with a name and a date.
+
+Keep backups for longer than an attacker is likely to hide, and practise restoring them [cisa-ransom].

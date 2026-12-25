@@ -1,0 +1,24 @@
+You type an email and a password at `shop.example.com` and press the button. Here is what follows.
+
+1. Your browser (the **client**) sends a **request**: a message with an address, a method such as `POST`, and your email and password in the body.
+2. The shop's computer (the **server**) looks up your account and checks the password.
+3. If it matches, the server makes up a long random string, the **session id**, and stores it next to your account number.
+4. It sends the string back as a **cookie**: a small piece of text that the browser keeps for this site.
+5. On later requests to that site, the browser attaches the cookie by itself. The server looks the string up and knows it's you.
+
+Steps 3 to 5 exist because HTTP, the language browsers and servers speak, has no memory. Each request arrives as if from a stranger. The cookie is like a cloakroom ticket: it says nothing about you, but whoever holds it gets the coat.
+
+```ts
+// simplified: on every request after login
+const session = await sessions.find(request.cookies.session)
+if (!session) return redirect("/login")
+const orders = await db.ordersFor(session.userId)   // from our records, not from the request
+```
+
+Two things follow, and they come back all through the book.
+
+**A stolen cookie is as good as a stolen password** until the session ends. The thief never sees the login page, so a stronger password doesn't help.
+
+**Everything in a request is chosen by the sender.** Your page may only offer valid options, but nobody has to use your page. A small program can send any text to your server. The server has to check for itself, every time.
+
+**Why this matters for this book:** login is the door most systems share. Chapter 4 covers the password check, chapter 10 covers tricks played on the browser, and chapter 17 designs the whole thing.

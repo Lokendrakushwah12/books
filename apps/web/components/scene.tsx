@@ -26,6 +26,8 @@ export type SceneDef = {
   minWidth?: number
   // ids of boxes, and wires as "a-b", to light up on a step that adds nothing new (a flow, a failure)
   focus?: (k: number) => string[]
+  // replaces the default "each section adds one piece" caption, for a scene that lives in one section
+  caption?: { lead: string; body: string }
 }
 
 const H = 48
@@ -186,7 +188,7 @@ export function Scene({ def, at }: { def: SceneDef; at: number }) {
         </nav>
       </div>
       <figcaption className="mt-3 max-w-[44rem] text-[14px] leading-[1.55] text-muted-foreground [text-wrap:pretty]">
-        <span className="text-foreground">The system so far.</span> Each section of this chapter adds one piece to the same diagram. Step back to see what came before, or ahead to see where it goes.
+        <span className="text-foreground">{def.caption?.lead ?? "The system so far."}</span> {def.caption?.body ?? "Each section of this chapter adds one piece to the same diagram. Step back to see what came before, or ahead to see where it goes."}
       </figcaption>
     </figure>
   )

@@ -1,0 +1,23 @@
+You don't need to be a lawyer, but you'll build the parts the law talks about. Europe's **GDPR** is a good one to know, and its main ideas are engineering ideas. This is an outline, not legal advice. Laws differ by country, and health and payment data often have extra rules.
+
+**Personal data** is wider than most teams think. It's anything about a person who can be identified, even indirectly. A customer number or a pseudonym still counts if someone can link it back.
+
+Article 5 sets out principles [gdpr-5]. Here is how they reach your backlog:
+
+| Principle | What it means for you |
+|---|---|
+| Purpose limitation | Emails collected for receipts aren't free to use for something unrelated |
+| Data minimisation | Each field needs a reason |
+| Accuracy | People need a way to get wrong data fixed |
+| Storage limitation | Tables have end dates, and a job that deletes |
+| Security | Access rules, encryption, tested backups |
+
+You also need a legal reason for each use, decided and written down before you start. Consent is one such reason. A box that's already ticked doesn't count.
+
+**When data leaks, a clock starts.** The regulator must be told within 72 hours of you becoming aware, where feasible, unless the breach is unlikely to put people at risk [gdpr-33]. If the risk to people is likely to be high, they must be told too, without undue delay [gdpr-34]. You can't meet that if it takes a week to learn whose rows were in the file. Chapter 16 covers the telling.
+
+So keep a simple list: what personal data you hold, where, why, who receives it, and when it goes. It answers most questions from lawyers, customers and auditors, and it's the first thing you'll want during a breach.
+
+<Note title="Rule of thumb">
+If you can't say why you hold a piece of data, you probably shouldn't. If you can't say where it is, you can't protect it or delete it.
+</Note>

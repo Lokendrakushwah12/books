@@ -1,0 +1,28 @@
+<PipelineScene at={4} />
+
+It is Tuesday, and production is running a package called `payments-1847`. Did it come from our repository, or did someone upload it by hand on Sunday? A name can't tell you.
+
+**Provenance** is a record of where a package came from: which source, which build, when. A **signature** (chapter 7) lets others check that the record hasn't been changed. The SLSA framework sets out levels [slsa]:
+
+| Level | What you have | If a thief can upload files |
+|---|---|---|
+| None | A file with a name | They swap it and nobody can tell |
+| 1 | A provenance record | They swap it and write a false record |
+| 2 | A signed record from a hosted build platform | The swap has no valid signature |
+| 3 | The same, from a hardened platform | Same, and tampering during the build is harder too |
+
+The last column is my reading, not SLSA's wording.
+
+**Pick:** level 2, for all 6 services. **Why:** our policy asks which source each running thing came from. Level 1 answers only if nobody lies. Level 2 is mostly a matter of switching on what a hosted platform offers, and no engineer holds the signing key.
+
+**Pick differently when** customers install your software on their own machines. One bad release then lands in places you can't reach, so aim for level 3 and publish the signatures for customers to check.
+
+### Build once
+
+Build the package a single time, name it by its hash, and store it where nothing can be overwritten. Test that exact package, then ship that exact package. If you rebuild for production, you tested something else.
+
+### What a signature doesn't say
+
+It says **our build made this from that source**. It doesn't say the source is good. If a poisoned library went in, you get a perfectly signed poisoned package. Review and the package mirror have to do that part.
+
+**Added to the design:** the signer, and the package store that never overwrites.

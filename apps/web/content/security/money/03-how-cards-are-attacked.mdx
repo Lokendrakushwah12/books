@@ -1,0 +1,18 @@
+A card payment has to answer two questions: is this the real card, and is this its owner? Each kind of card fraud goes after a place where one of them isn't asked properly.
+
+| Attack | Why it works | What stops it |
+|---|---|---|
+| Copying the magnetic strip (**skimming**) | The strip is fixed data, so a copy is as good as the card | A chip that answers a fresh challenge each time |
+| Using stolen details online (**card not present**) | No chip to ask, only numbers to type | Ask the bank to check the owner; fraud scoring |
+| Testing many stolen cards on your checkout | Small shops say "yes" or "no" to anyone | Rate limits, bot checks, vague decline messages |
+| Taking over a customer's account | The saved card comes with it | Strong login (chapter 4), fresh check for a new address |
+
+The chip is the challenge and response of chapter 5. The terminal sends a number that should be new each time, and the card answers using a secret key that never leaves it. A copy of yesterday's answer is worthless.
+
+When chips made copying hard, thieves used the places that still accepted strips, and they moved online. This happens with every fix. Close one door and check which door is next.
+
+Extra checks on the payer do help. A 2024 report by European regulators found lower fraud rates on payments with strong customer authentication. Card fraud was about 10 times higher where the other side was outside the European Economic Area [eba-fraud].
+
+As a shop, your best move is not to have the data. Use a payment provider's hosted form, so that card numbers go straight to them and you keep only a **token**, a stand-in that is useless elsewhere. The short security code must never be kept once the payment is approved. Card industry rules (**PCI DSS**) still apply to you, but far less of your system falls under them.
+
+That doesn't make your checkout page safe. A bad script on it can't read the provider's own form, but it can put a fake one in its place. Chapter 10 covers that.

@@ -1,0 +1,25 @@
+A shop lets customers leave reviews. One "review" contains a `<script>` tag. The shop prints it into the page as it came, and now every visitor's browser runs that customer's code, inside the shop's origin.
+
+This is **cross-site scripting**, or XSS. It's injection again, with the browser as the victim. The script can read what the user sees and act as them. An `HttpOnly` cookie, which scripts can't read, stops the session from being copied out, but the script can still send requests from the open page.
+
+The bad text can be saved on the server, like that review, or bounced back from a link the victim clicks.
+
+### Encode for the place it lands
+
+No single technique solves it [owasp-xss]. The main one is **output encoding**: turning characters with a special meaning into harmless versions, so `<` is shown and not obeyed. The right encoding depends on the spot. Text between tags, an attribute, a URL and a block of JavaScript each have their own rules.
+
+Modern frameworks do this for ordinary text. The holes are where you step around them:
+
+| Risky spot | Do this |
+|---|---|
+| Raw HTML, such as `dangerouslySetInnerHTML` | Avoid it, or run the HTML through a sanitiser first |
+| A link address supplied by a user | Allow only `https:` and `http:` |
+| User data placed inside a script block | Pass it as data, not as code |
+
+A **sanitiser** is a library that keeps harmless tags, like bold, and drops the rest. Use one whenever users write HTML [owasp-xss].
+
+### A second layer
+
+**Content Security Policy** (CSP) is a header telling the browser which scripts may run. The best form marks each allowed script with a nonce, a random value that must differ in every response, or with a hash of its content [mdn-csp]. An injected script has neither, so it stays dead. CSP is a backup for encoding, not a replacement [owasp-xss].
+
+It has a price: inline scripts and some third-party widgets break. Start in report-only mode, fix what it finds, then enforce.

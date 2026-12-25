@@ -1,0 +1,32 @@
+An encrypted cookie holds `role=user`. It was made with CTR mode, so flipping a bit in the ciphertext flips the same bit of the plaintext. A user who knows the layout can turn `user` into another four-letter word without knowing the key. Your server decrypts it, sees a tidy value and believes it.
+
+### A tag that needs a key
+
+A **message authentication code**, or MAC, is a short tag computed from a message and a secret key. The receiver computes it again and compares. Change one bit of the message and the tags no longer match. **HMAC**, the common kind, is built from a hash function.
+
+A plain hash won't do here. Anyone can hash their edited message and attach the new result. Nor will gluing the key in front, as in `sha256(key + message)`: with SHA-256 an attacker can add text to the end and work out a valid tag. HMAC is built to prevent that.
+
+### Do both at once
+
+You could encrypt and then add a MAC, but people get the order, the keys or the coverage wrong. **Authenticated encryption** (AEAD) does both in one call. AES-GCM is the usual one.
+
+```ts
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto"
+
+export function seal(key: Buffer, text: string, context: string) {
+  const nonce = randomBytes(12)
+  const c = createCipheriv("aes-256-gcm", key, nonce).setAAD(Buffer.from(context))
+  const body = Buffer.concat([c.update(text, "utf8"), c.final()])
+  return { nonce, body, tag: c.getAuthTag() }
+}
+
+export function open(key: Buffer, box: ReturnType<typeof seal>, context: string) {
+  const d = createDecipheriv("aes-256-gcm", key, box.nonce, { authTagLength: 16 })
+  d.setAAD(Buffer.from(context)).setAuthTag(box.tag)
+  return Buffer.concat([d.update(box.body), d.final()]).toString("utf8") // throws if altered
+}
+```
+
+`context` is **associated data**: not hidden, but covered by the tag. Pass something like `customer:42:tax-number`. If someone copies customer 42's ciphertext into customer 97's row, it won't open.
+
+If the check fails, stop. Don't use or log the partial output. And remember what a tag can't tell you: whether you've seen this message before. An old, valid message is still valid, so you need the replay defences from chapter 5.

@@ -1,0 +1,700 @@
+{
+ "access-control": [
+  {
+   "slug": "subjects-objects-rights",
+   "title": "Subjects, objects, rights",
+   "file": "01-subjects-objects-rights"
+  },
+  {
+   "slug": "lists-on-the-object-or-keys-in-the-hand",
+   "title": "Lists on the object, or keys in the hand",
+   "file": "02-lists-on-the-object-or-keys-in-the-hand"
+  },
+  {
+   "slug": "roles-and-groups-at-scale",
+   "title": "Roles and groups at scale",
+   "file": "03-roles-and-groups-at-scale"
+  },
+  {
+   "slug": "least-privilege-and-the-confused-deputy",
+   "title": "Least privilege, and the confused deputy",
+   "file": "04-least-privilege-and-the-confused-deputy"
+  },
+  {
+   "slug": "isolation-users-containers-virtual-machines-sand",
+   "title": "Isolation: users, containers, virtual machines, sandboxes",
+   "file": "05-isolation-users-containers-virtual-machines-sand"
+  },
+  {
+   "slug": "information-that-must-only-flow-one-way",
+   "title": "Information that must only flow one way",
+   "file": "06-information-that-must-only-flow-one-way"
+  },
+  {
+   "slug": "separate-compartments",
+   "title": "Separate compartments",
+   "file": "07-separate-compartments"
+  }
+ ],
+ "before-you-start": [
+  {
+   "slug": "what-secure-means",
+   "title": "What \"secure\" means",
+   "file": "01-what-secure-means"
+  },
+  {
+   "slug": "what-happens-when-you-log-in-to-a-website",
+   "title": "What happens when you log in to a website",
+   "file": "02-what-happens-when-you-log-in-to-a-website"
+  },
+  {
+   "slug": "scrambling-and-fingerprints",
+   "title": "Scrambling and fingerprints",
+   "file": "03-scrambling-and-fingerprints"
+  },
+  {
+   "slug": "programs-users-and-permissions",
+   "title": "Programs, users and permissions",
+   "file": "04-programs-users-and-permissions"
+  }
+ ],
+ "building": [
+  {
+   "slug": "start-with-threats",
+   "title": "Start with threats",
+   "file": "01-start-with-threats"
+  },
+  {
+   "slug": "attack-trees",
+   "title": "Attack trees",
+   "file": "02-attack-trees"
+  },
+  {
+   "slug": "layers-and-what-they-share",
+   "title": "Layers, and what they share",
+   "file": "03-layers-and-what-they-share"
+  },
+  {
+   "slug": "reviews-tests-fuzzing",
+   "title": "Reviews, tests, fuzzing",
+   "file": "04-reviews-tests-fuzzing"
+  },
+  {
+   "slug": "dependencies-secrets-and-builds",
+   "title": "Dependencies, secrets and builds",
+   "file": "05-dependencies-secrets-and-builds"
+  },
+  {
+   "slug": "prove-it-to-someone-else",
+   "title": "Prove it to someone else",
+   "file": "06-prove-it-to-someone-else"
+  },
+  {
+   "slug": "ten-checks-before-launch",
+   "title": "Ten checks before launch",
+   "file": "07-ten-checks-before-launch"
+  }
+ ],
+ "incidents": [
+  {
+   "slug": "assume-you-ll-be-breached",
+   "title": "Assume you'll be breached",
+   "file": "01-assume-you-ll-be-breached"
+  },
+  {
+   "slug": "notice",
+   "title": "Notice",
+   "file": "02-notice"
+  },
+  {
+   "slug": "contain-then-clean",
+   "title": "Contain, then clean",
+   "file": "03-contain-then-clean"
+  },
+  {
+   "slug": "backups-that-survive-an-attacker",
+   "title": "Backups that survive an attacker",
+   "file": "04-backups-that-survive-an-attacker"
+  },
+  {
+   "slug": "tell-people",
+   "title": "Tell people",
+   "file": "05-tell-people"
+  },
+  {
+   "slug": "learn-without-blame",
+   "title": "Learn without blame",
+   "file": "06-learn-without-blame"
+  },
+  {
+   "slug": "patch-for-the-life-of-the-product",
+   "title": "Patch for the life of the product",
+   "file": "07-patch-for-the-life-of-the-product"
+  }
+ ],
+ "login": [
+  {
+   "slug": "what-a-password-has-to-survive",
+   "title": "What a password has to survive",
+   "file": "01-what-a-password-has-to-survive"
+  },
+  {
+   "slug": "store-it-so-a-leak-hurts-less",
+   "title": "Store it so a leak hurts less",
+   "file": "02-store-it-so-a-leak-hurts-less"
+  },
+  {
+   "slug": "what-current-guidance-says",
+   "title": "What current guidance says",
+   "file": "03-what-current-guidance-says"
+  },
+  {
+   "slug": "stolen-lists-and-stuffing",
+   "title": "Stolen lists and stuffing",
+   "file": "04-stolen-lists-and-stuffing"
+  },
+  {
+   "slug": "second-factors-ranked",
+   "title": "Second factors, ranked",
+   "file": "05-second-factors-ranked"
+  },
+  {
+   "slug": "passkeys-why-phishing-stops-working",
+   "title": "Passkeys: why phishing stops working",
+   "file": "06-passkeys-why-phishing-stops-working"
+  },
+  {
+   "slug": "getting-back-in",
+   "title": "Getting back in",
+   "file": "07-getting-back-in"
+  }
+ ],
+ "networks": [
+  {
+   "slug": "the-internet-trusts-too-much",
+   "title": "The internet trusts too much",
+   "file": "01-the-internet-trusts-too-much"
+  },
+  {
+   "slug": "floods-and-amplification",
+   "title": "Floods and amplification",
+   "file": "02-floods-and-amplification"
+  },
+  {
+   "slug": "malware-and-how-it-spreads",
+   "title": "Malware and how it spreads",
+   "file": "03-malware-and-how-it-spreads"
+  },
+  {
+   "slug": "walls-and-what-gets-through",
+   "title": "Walls, and what gets through",
+   "file": "04-walls-and-what-gets-through"
+  },
+  {
+   "slug": "watching-for-intruders",
+   "title": "Watching for intruders",
+   "file": "05-watching-for-intruders"
+  },
+  {
+   "slug": "zero-trust-stop-trusting-the-inside",
+   "title": "Zero trust: stop trusting the inside",
+   "file": "06-zero-trust-stop-trusting-the-inside"
+  }
+ ],
+ "opponents": [
+  {
+   "slug": "know-who-before-you-choose-how",
+   "title": "Know who before you choose how",
+   "file": "01-know-who-before-you-choose-how"
+  },
+  {
+   "slug": "states",
+   "title": "States",
+   "file": "02-states"
+  },
+  {
+   "slug": "criminals-as-an-industry",
+   "title": "Criminals as an industry",
+   "file": "03-criminals-as-an-industry"
+  },
+  {
+   "slug": "insiders",
+   "title": "Insiders",
+   "file": "04-insiders"
+  },
+  {
+   "slug": "bullies-stalkers-and-people-you-know",
+   "title": "Bullies, stalkers and people you know",
+   "file": "05-bullies-stalkers-and-people-you-know"
+  },
+  {
+   "slug": "from-opponent-to-defence",
+   "title": "From opponent to defence",
+   "file": "06-from-opponent-to-defence"
+  }
+ ],
+ "people": [
+  {
+   "slug": "mistakes-have-patterns",
+   "title": "Mistakes have patterns",
+   "file": "01-mistakes-have-patterns"
+  },
+  {
+   "slug": "how-persuasion-works-on-everyone",
+   "title": "How persuasion works on everyone",
+   "file": "02-how-persuasion-works-on-everyone"
+  },
+  {
+   "slug": "phishing-and-why-training-isn-t-enough",
+   "title": "Phishing, and why training isn't enough",
+   "file": "03-phishing-and-why-training-isn-t-enough"
+  },
+  {
+   "slug": "warnings-nobody-reads",
+   "title": "Warnings nobody reads",
+   "file": "04-warnings-nobody-reads"
+  },
+  {
+   "slug": "safe-defaults-beat-good-advice",
+   "title": "Safe defaults beat good advice",
+   "file": "05-safe-defaults-beat-good-advice"
+  },
+  {
+   "slug": "calls-texts-and-fake-voices",
+   "title": "Calls, texts and fake voices",
+   "file": "06-calls-texts-and-fake-voices"
+  }
+ ],
+ "protocols": [
+  {
+   "slug": "a-protocol-is-a-conversation-with-rules",
+   "title": "A protocol is a conversation with rules",
+   "file": "01-a-protocol-is-a-conversation-with-rules"
+  },
+  {
+   "slug": "replay-and-how-to-stop-it",
+   "title": "Replay, and how to stop it",
+   "file": "02-replay-and-how-to-stop-it"
+  },
+  {
+   "slug": "challenge-and-response",
+   "title": "Challenge and response",
+   "file": "03-challenge-and-response"
+  },
+  {
+   "slug": "the-person-in-the-middle",
+   "title": "The person in the middle",
+   "file": "04-the-person-in-the-middle"
+  },
+  {
+   "slug": "sharing-a-key-through-someone-both-trust",
+   "title": "Sharing a key through someone both trust",
+   "file": "05-sharing-a-key-through-someone-both-trust"
+  },
+  {
+   "slug": "change-the-setting-and-it-breaks",
+   "title": "Change the setting and it breaks",
+   "file": "06-change-the-setting-and-it-breaks"
+  }
+ ],
+ "public-keys": [
+  {
+   "slug": "agree-on-a-key-in-public",
+   "title": "Agree on a key in public",
+   "file": "01-agree-on-a-key-in-public"
+  },
+  {
+   "slug": "signatures",
+   "title": "Signatures",
+   "file": "02-signatures"
+  },
+  {
+   "slug": "whose-key-is-this",
+   "title": "Whose key is this?",
+   "file": "03-whose-key-is-this"
+  },
+  {
+   "slug": "tls-step-by-step",
+   "title": "TLS, step by step",
+   "file": "04-tls-step-by-step"
+  },
+  {
+   "slug": "when-certificates-go-wrong",
+   "title": "When certificates go wrong",
+   "file": "05-when-certificates-go-wrong"
+  },
+  {
+   "slug": "forward-secrecy-and-quantum-computers",
+   "title": "Forward secrecy, and quantum computers",
+   "file": "06-forward-secrecy-and-quantum-computers"
+  },
+  {
+   "slug": "keys-are-the-hard-part",
+   "title": "Keys are the hard part",
+   "file": "07-keys-are-the-hard-part"
+  }
+ ],
+ "secret-keys": [
+  {
+   "slug": "what-a-cipher-promises",
+   "title": "What a cipher promises",
+   "file": "01-what-a-cipher-promises"
+  },
+  {
+   "slug": "one-time-pad-perfect-and-unusable",
+   "title": "One-time pad: perfect and unusable",
+   "file": "02-one-time-pad-perfect-and-unusable"
+  },
+  {
+   "slug": "blocks-and-modes",
+   "title": "Blocks and modes",
+   "file": "03-blocks-and-modes"
+  },
+  {
+   "slug": "keeping-it-unchanged",
+   "title": "Keeping it unchanged",
+   "file": "04-keeping-it-unchanged"
+  },
+  {
+   "slug": "hashes-and-the-birthday-problem",
+   "title": "Hashes and the birthday problem",
+   "file": "05-hashes-and-the-birthday-problem"
+  },
+  {
+   "slug": "randomness-and-nonces",
+   "title": "Randomness and nonces",
+   "file": "06-randomness-and-nonces"
+  },
+  {
+   "slug": "don-t-build-your-own",
+   "title": "Don't build your own",
+   "file": "07-don-t-build-your-own"
+  }
+ ],
+ "software-bugs": [
+  {
+   "slug": "data-that-turns-into-instructions",
+   "title": "Data that turns into instructions",
+   "file": "01-data-that-turns-into-instructions"
+  },
+  {
+   "slug": "overflowing-a-buffer",
+   "title": "Overflowing a buffer",
+   "file": "02-overflowing-a-buffer"
+  },
+  {
+   "slug": "defences-that-raised-the-price-and-safer-languag",
+   "title": "Defences that raised the price, and safer languages",
+   "file": "03-defences-that-raised-the-price-and-safer-languag"
+  },
+  {
+   "slug": "two-things-at-once",
+   "title": "Two things at once",
+   "file": "04-two-things-at-once"
+  },
+  {
+   "slug": "numbers-that-wrap-and-other-quiet-bugs",
+   "title": "Numbers that wrap and other quiet bugs",
+   "file": "05-numbers-that-wrap-and-other-quiet-bugs"
+  },
+  {
+   "slug": "secrets-that-leak-through-time-and-power",
+   "title": "Secrets that leak through time and power",
+   "file": "06-secrets-that-leak-through-time-and-power"
+  }
+ ],
+ "thinking": [
+  {
+   "slug": "four-parts-of-every-secure-system",
+   "title": "Four parts of every secure system",
+   "file": "01-four-parts-of-every-secure-system"
+  },
+  {
+   "slug": "three-systems-three-different-threats",
+   "title": "Three systems, three different threats",
+   "file": "02-three-systems-three-different-threats"
+  },
+  {
+   "slug": "words-that-cause-arguments",
+   "title": "Words that cause arguments",
+   "file": "03-words-that-cause-arguments"
+  },
+  {
+   "slug": "say-what-you-re-protecting",
+   "title": "Say what you're protecting",
+   "file": "04-say-what-you-re-protecting"
+  },
+  {
+   "slug": "attackers-go-round-not-through",
+   "title": "Attackers go round, not through",
+   "file": "05-attackers-go-round-not-through"
+  },
+  {
+   "slug": "how-to-read-an-attack-story",
+   "title": "How to read an attack story",
+   "file": "06-how-to-read-an-attack-story"
+  }
+ ],
+ "web": [
+  {
+   "slug": "one-origin-many-tabs",
+   "title": "One origin, many tabs",
+   "file": "01-one-origin-many-tabs"
+  },
+  {
+   "slug": "injection",
+   "title": "Injection",
+   "file": "02-injection"
+  },
+  {
+   "slug": "script-in-someone-else-s-page",
+   "title": "Script in someone else's page",
+   "file": "03-script-in-someone-else-s-page"
+  },
+  {
+   "slug": "requests-you-didn-t-mean-to-send",
+   "title": "Requests you didn't mean to send",
+   "file": "04-requests-you-didn-t-mean-to-send"
+  },
+  {
+   "slug": "asking-the-server-to-fetch",
+   "title": "Asking the server to fetch",
+   "file": "05-asking-the-server-to-fetch"
+  },
+  {
+   "slug": "the-most-common-flaw-missing-permission-checks",
+   "title": "The most common flaw: missing permission checks",
+   "file": "06-the-most-common-flaw-missing-permission-checks"
+  },
+  {
+   "slug": "code-you-didn-t-write",
+   "title": "Code you didn't write",
+   "file": "07-code-you-didn-t-write"
+  }
+ ],
+ "cheat-sheet": [
+  {
+   "slug": "cheat-sheet",
+   "file": "01-cheat-sheet"
+  }
+ ],
+ "design-login": [
+  {
+   "slug": "requirements",
+   "title": "Requirements",
+   "file": "01-requirements"
+  },
+  {
+   "slug": "sign-up-and-storage",
+   "title": "Sign-up and storage",
+   "file": "02-sign-up-and-storage"
+  },
+  {
+   "slug": "sign-in-and-the-second-factor",
+   "title": "Sign-in and the second factor",
+   "file": "03-sign-in-and-the-second-factor"
+  },
+  {
+   "slug": "sessions",
+   "title": "Sessions",
+   "file": "04-sessions"
+  },
+  {
+   "slug": "recovery",
+   "title": "Recovery",
+   "file": "05-recovery"
+  },
+  {
+   "slug": "abuse-and-monitoring",
+   "title": "Abuse and monitoring",
+   "file": "06-abuse-and-monitoring"
+  },
+  {
+   "slug": "what-i-d-build-first",
+   "title": "What I'd build first",
+   "file": "07-what-i-d-build-first"
+  }
+ ],
+ "design-pipeline": [
+  {
+   "slug": "requirements",
+   "title": "Requirements",
+   "file": "01-requirements"
+  },
+  {
+   "slug": "who-can-change-the-code",
+   "title": "Who can change the code",
+   "file": "02-who-can-change-the-code"
+  },
+  {
+   "slug": "secrets-the-build-needs",
+   "title": "Secrets the build needs",
+   "file": "03-secrets-the-build-needs"
+  },
+  {
+   "slug": "what-you-pull-in",
+   "title": "What you pull in",
+   "file": "04-what-you-pull-in"
+  },
+  {
+   "slug": "prove-what-you-shipped",
+   "title": "Prove what you shipped",
+   "file": "05-prove-what-you-shipped"
+  },
+  {
+   "slug": "deploy-and-roll-back",
+   "title": "Deploy and roll back",
+   "file": "06-deploy-and-roll-back"
+  },
+  {
+   "slug": "what-i-d-build-first",
+   "title": "What I'd build first",
+   "file": "07-what-i-d-build-first"
+  }
+ ],
+ "design-saas": [
+  {
+   "slug": "requirements",
+   "title": "Requirements",
+   "file": "01-requirements"
+  },
+  {
+   "slug": "where-the-wall-goes",
+   "title": "Where the wall goes",
+   "file": "02-where-the-wall-goes"
+  },
+  {
+   "slug": "every-query-knows-its-customer",
+   "title": "Every query knows its customer",
+   "file": "03-every-query-knows-its-customer"
+  },
+  {
+   "slug": "roles-inside-a-customer",
+   "title": "Roles inside a customer",
+   "file": "04-roles-inside-a-customer"
+  },
+  {
+   "slug": "support-staff-and-other-insiders",
+   "title": "Support staff and other insiders",
+   "file": "05-support-staff-and-other-insiders"
+  },
+  {
+   "slug": "exports-logs-and-deletion",
+   "title": "Exports, logs and deletion",
+   "file": "06-exports-logs-and-deletion"
+  },
+  {
+   "slug": "what-i-d-build-first",
+   "title": "What I'd build first",
+   "file": "07-what-i-d-build-first"
+  }
+ ],
+ "economics": [
+  {
+   "slug": "security-fails-when-the-wrong-person-pays",
+   "title": "Security fails when the wrong person pays",
+   "file": "01-security-fails-when-the-wrong-person-pays"
+  },
+  {
+   "slug": "why-insecure-products-win",
+   "title": "Why insecure products win",
+   "file": "02-why-insecure-products-win"
+  },
+  {
+   "slug": "how-much-is-enough",
+   "title": "How much is enough",
+   "file": "03-how-much-is-enough"
+  },
+  {
+   "slug": "weakest-link-or-best-effort",
+   "title": "Weakest link, or best effort",
+   "file": "04-weakest-link-or-best-effort"
+  },
+  {
+   "slug": "bugs-for-sale",
+   "title": "Bugs for sale",
+   "file": "05-bugs-for-sale"
+  },
+  {
+   "slug": "rules-insurance-and-patching",
+   "title": "Rules, insurance and patching",
+   "file": "06-rules-insurance-and-patching"
+  }
+ ],
+ "glossary": [
+  {
+   "slug": "glossary",
+   "file": "01-glossary"
+  }
+ ],
+ "money": [
+  {
+   "slug": "double-entry-the-oldest-security-system",
+   "title": "Double-entry: the oldest security system",
+   "file": "01-double-entry-the-oldest-security-system"
+  },
+  {
+   "slug": "split-the-dangerous-job",
+   "title": "Split the dangerous job",
+   "file": "02-split-the-dangerous-job"
+  },
+  {
+   "slug": "how-cards-are-attacked",
+   "title": "How cards are attacked",
+   "file": "03-how-cards-are-attacked"
+  },
+  {
+   "slug": "finding-fraud-among-millions",
+   "title": "Finding fraud among millions",
+   "file": "04-finding-fraud-among-millions"
+  },
+  {
+   "slug": "making-payments-safe-to-repeat-and-to-undo",
+   "title": "Making payments safe to repeat and to undo",
+   "file": "05-making-payments-safe-to-repeat-and-to-undo"
+  },
+  {
+   "slug": "who-pays-when-it-fails",
+   "title": "Who pays when it fails",
+   "file": "06-who-pays-when-it-fails"
+  }
+ ],
+ "private-data": [
+  {
+   "slug": "removing-names-isn-t-enough",
+   "title": "Removing names isn't enough",
+   "file": "01-removing-names-isn-t-enough"
+  },
+  {
+   "slug": "small-counts-and-differencing",
+   "title": "Small counts and differencing",
+   "file": "02-small-counts-and-differencing"
+  },
+  {
+   "slug": "adding-noise-on-purpose",
+   "title": "Adding noise on purpose",
+   "file": "03-adding-noise-on-purpose"
+  },
+  {
+   "slug": "who-inside-may-look",
+   "title": "Who inside may look",
+   "file": "04-who-inside-may-look"
+  },
+  {
+   "slug": "collect-less",
+   "title": "Collect less",
+   "file": "05-collect-less"
+  },
+  {
+   "slug": "what-the-law-expects-in-one-page",
+   "title": "What the law expects, in one page",
+   "file": "06-what-the-law-expects-in-one-page"
+  }
+ ],
+ "references": [
+  {
+   "slug": "references",
+   "file": "01-references"
+  }
+ ]
+}

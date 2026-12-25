@@ -1,0 +1,32 @@
+<NetworkScene at={4} />
+
+The walls are up. One night the web server, through a hole nobody knew about, starts sending requests it has never sent before. Who notices?
+
+Stopping everything is too expensive, so plan to catch what gets through. **Intrusion detection** means watching logs and traffic for signs of an attack. There are two basic ways.
+
+- **Look for known bad.** A machine contacts an address on a list of botnet controllers. This is precise, and blind to anything new.
+- **Look for unusual.** A laptop sends far more data at 4 am than it ever has. This can catch new attacks, and it also catches the designer uploading holiday photos.
+
+### Most alarms will be false
+
+Say the company makes 50,000 connections a day and one is hostile. A detector that is wrong only once in 1,000 raises about 50 false alarms for that one real one. Soon nobody opens them. Chapter 13 works through this arithmetic for card fraud.
+
+So a small team shouldn't buy the loudest box. Pick a few signals that are almost never innocent:
+
+| Signal | Why it's rarely innocent |
+|---|---|
+| The database tries to reach the internet | Its zone has no reason to |
+| A new admin account appears | It happens a few times a year, and you know when |
+| Someone uses a decoy login left on the file server | No real person has any use for it |
+
+The last one is a **honeypot**, bait that exists only to be touched.
+
+### Keep the evidence somewhere else
+
+An intruder who controls a server can edit its logs. Send copies to a separate place as they're written, where servers can add but not delete. Keep all the clocks in step.
+
+**Change 5:** every zone gets one more allowed line, to a separate log store, and three alerts go to a named person. The decoy login sits on the file server.
+
+<Work>
+Set off one of your own alerts on purpose. Time how long it takes until a person looks at it.
+</Work>

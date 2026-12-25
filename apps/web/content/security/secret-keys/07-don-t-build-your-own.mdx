@@ -1,0 +1,28 @@
+Almost nobody breaks AES. They break the code around it: a repeated nonce, a missing check, a key in a log file, a comparison that takes slightly longer when more of the tag is right. None of these show up in tests, because the data still encrypts and decrypts perfectly.
+
+That is what makes this subject different from most code. A sorting bug gives a wrong order. A cryptography bug gives the right answer and no security. You can't show it's safe by failing to break it yourself.
+
+### Three levels of "your own"
+
+| Level | Example | Advice |
+|---|---|---|
+| Your own cipher | "We shuffle the bytes, then add a secret" | Never |
+| Your own code for a known cipher | AES written from the standard | No. It can leak through timing even when correct |
+| Your own mix of good parts | AES-CTR plus SHA-256 plus a format you made up | Avoid. This is where good engineers get hurt |
+
+Prefer the highest-level tool that does the job. For data moving between machines, that's TLS (chapter 7). For stored data, use a library or cloud key service with an "encrypt this" call that handles mode, nonce and tag itself. Go lower only when you can name the reason, and get a specialist to review it.
+
+<Tradeoff title="High-level crypto library vs raw building blocks"
+  gain={["Mode, nonce and tag are chosen for you", "Fewer lines to review", "Fixes arrive as an update"]}
+  cost={["You're tied to its data format", "Older partners may need something it doesn't offer", "One more dependency to keep patched"]} />
+
+### Small habits that matter
+
+- One key, one job. Don't encrypt and compute MACs with the same key.
+- Compare tags with a constant-time function such as `timingSafeEqual`, not `===`.
+- Store a version and a key id beside each ciphertext, so you can change algorithm or key later.
+- First ask whether you need the data. A tax number you never stored needs no key.
+
+<Work>
+Find the lowest-level cryptography call in your codebase. Write one sentence on why a higher-level call wouldn't do. If you can't, you've found your next cleanup.
+</Work>

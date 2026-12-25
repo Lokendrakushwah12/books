@@ -1,0 +1,28 @@
+A service encrypts messages with AES-GCM and numbers them 1, 2, 3. One night it restarts, and the counter goes back to 1 with the same key. Nothing crashes and no test fails. But the new message 1 used the same keystream as the old one, which is the reused one-time pad again.
+
+### A nonce is used once
+
+A **nonce** is a value that must never repeat under the same key. It needn't be secret. With AES-GCM the penalty for a repeat is harsh: the messages involved lose their secrecy, and the key loses its power to detect forgeries [rfc5116]. That second part hits every message under that key, not just the two that clashed.
+
+You have two ways to avoid a repeat.
+
+<Tradeoff title="Random nonces vs a counter"
+  gain={["Random needs no shared state between servers", "Random survives restarts and restored backups", "Simple to review: one call, every time"]}
+  cost={["Random values can clash, so each key has a limit", "You must track or bound how many messages a key seals", "A counter allows more messages, if it never goes back"]} />
+
+The clash is the birthday problem from the last section. For GCM with random nonces, NIST's limit is 2^32 encryptions under one key [sp800-38d]. That's about 4.3 billion: plenty for tax numbers, not for every packet on a busy link. Change the key well before you get there.
+
+### Where random numbers come from
+
+Keys, session ids and reset tokens are only as good as their source. `Math.random()` is made for games and animations. Its output can be predicted from earlier output. Use the operating system's generator:
+
+```ts
+const bad = Math.random().toString(36).slice(2)       // predictable
+const good = randomBytes(32).toString("base64url")    // from node:crypto
+```
+
+Bad randomness fails quietly. Small devices often make their keys at first boot, before they have gathered anything unpredictable, so different devices end up with related keys. By 2020, about 1 in 172 certificates found on internet-connected gadgets could be broken for this kind of reason.
+
+<Work>
+List every place that creates a key, token or nonce. For each one, write down where the randomness comes from, and what happens after a restart, a restored snapshot, or two copies running at once.
+</Work>

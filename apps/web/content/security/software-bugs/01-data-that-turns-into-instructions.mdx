@@ -1,0 +1,32 @@
+A support form asks for your name. Someone types a name with a quote mark in it, and the search page crashes. That crash is a warning. Something the user typed was read as part of a command.
+
+Many of the worst bugs share this shape. A program takes in **data**, passes it to something that understands **instructions**, and the second thing can't tell which part came from the stranger.
+
+| The data | What reads it as instructions | Name |
+|---|---|---|
+| A search term | The database | SQL injection |
+| A comment on a post | Another visitor's browser | Cross-site scripting |
+| A file name | The command line | Command injection |
+| Bytes longer than their space | The processor | Buffer overflow |
+
+It turns up in odd places. In 2021, a very common Java logging library, Log4j, treated part of the text it was logging as something to act on. Anyone who could get a line into the log could take control, without an account [log4j].
+
+### Three habits that stop it
+
+1. **Keep the two apart.** Use an interface with separate slots for the command and the data. A parameterised query does this for databases. Chapter 10 covers it.
+2. **Turn text into a typed value at the door.** After parsing, a quantity is a number and a date is a date. Neither can carry a command.
+3. **List what's allowed.** Filtering out bad input means guessing every trick in advance. Accepting only what you expect means guessing none.
+
+```ts
+// Risky: the shell reads the file name as part of the command
+exec(`convert ${name} out.png`)
+
+// Better: no shell, and our own name for the file
+execFile("convert", [`/uploads/${uploadId}.jpg`, "out.png"])
+```
+
+The **shell** is the program that runs typed commands. In the second version it never reads the user's text. Nobody had to list the dangerous characters.
+
+<Note>
+Ask of every input: who will read this next, and could they mistake it for an order?
+</Note>

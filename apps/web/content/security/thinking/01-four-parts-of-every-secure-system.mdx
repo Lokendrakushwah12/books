@@ -1,0 +1,20 @@
+A company buys door badges for its server room. A month later the door is held open with a fire extinguisher, because deliveries come twice a day and only one person has a badge. The badge reader works perfectly.
+
+To see what failed, split the system into four parts.
+
+| Part | The question it answers | In the server room |
+|---|---|---|
+| **Policy** | What are we trying to achieve? | Only operations staff go in unaccompanied |
+| **Mechanism** | What enforces it? | Badge reader, lock, door |
+| **Assurance** | How do we know it works? | Someone tries the door and reads the log |
+| **Incentive** | Who wants it to work, and who wants to beat it? | The person taking deliveries wants it open |
+
+Engineers like the second row, because mechanisms are what we build. Many failures come from the others. Here the incentive was wrong, and there was no assurance, so nobody noticed for a month. A stronger lock would change nothing.
+
+Incentives also decide what gets bought. A new camera over the door is easy to show to a visiting customer. Changing the delivery times would fix the problem, and nobody would ever see it. Measures that look good tend to win money over measures that work, so ask which kind you're being offered.
+
+Software is no different. "All admin actions need a second person" is a policy. The approval screen is the mechanism. A test that tries to skip it is assurance. If approvers are judged on speed, they'll approve without reading, and incentive has beaten the other three.
+
+<Note title="Rule of thumb">
+When a defence fails, ask which of the four parts was missing before you buy a better mechanism. It's often one of the other three.
+</Note>

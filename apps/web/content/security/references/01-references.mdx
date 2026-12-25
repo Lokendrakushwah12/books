@@ -1,0 +1,71 @@
+This book follows *Security Engineering*, 3rd edition, by Ross Anderson (Wiley, 2020). The author put it [free on his site](https://www.cl.cam.ac.uk/archive/rja14/book.html), and it goes far deeper than these pages. Facts with no source beside them come from that book or are ordinary engineering knowledge.
+
+Everything newer has its id in brackets in the text, like `[nist-63b]`, and is listed here. Each page was read on 25 December 2026.
+
+
+### Login
+
+- `[nist-63b]` [SP 800-63B-4, Digital Identity Guidelines: Authentication. NIST, 2025](https://pages.nist.gov/800-63-4/sp800-63b.html)
+- `[owasp-pw]` [Password Storage Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+- `[owasp-session]` [Session Management Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- `[owasp-reset]` [Forgot Password Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)
+- `[webauthn]` [Web Authentication, Level 3. W3C Recommendation, 2026](https://www.w3.org/TR/webauthn-3/)
+- `[passkeys]` [Passkeys. FIDO Alliance](https://fidoalliance.org/passkeys/)
+- `[hibp]` [Pwned Passwords. Have I Been Pwned](https://haveibeenpwned.com/API/v3)
+- `[google-2sv]` [How effective is basic account hygiene at preventing hijacking. Google, 2019](https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html)
+- `[cisa-phish]` [More than a Password. CISA](https://www.cisa.gov/mfa)
+- `[ftc-voice]` [Scammers use AI to enhance their family emergency schemes. FTC, 2023](https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes)
+
+### Cryptography and TLS
+
+- `[rfc9846]` [TLS 1.3 (current text). IETF, 2026](https://www.rfc-editor.org/info/rfc9846/)
+- `[rfc5116]` [Authenticated Encryption. IETF, 2008](https://www.rfc-editor.org/rfc/rfc5116)
+- `[sp800-38d]` [GCM and GMAC. NIST, 2007](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf)
+- `[shattered]` [SHAttered. CWI Amsterdam and Google, 2017](https://shattered.io/)
+- `[nist-pqc]` [Post-Quantum Cryptography project. NIST, 2024 to 2026](https://csrc.nist.gov/projects/post-quantum-cryptography)
+- `[ir8547]` [Transition to Post-Quantum Cryptography Standards, IR 8547. NIST, October 2026](https://csrc.nist.gov/pubs/ir/8547/final)
+- `[cabf-47]` [Ballot SC-081v3 and TLS Baseline Requirements. CA/Browser Forum, 2025 and 2026](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
+- `[ct]` [How CT works. Certificate Transparency](https://certificate.transparency.dev/howctworks/)
+- `[letsencrypt]` [Let's Encrypt FAQ. ISRG, 2025](https://letsencrypt.org/docs/faq/)
+
+### Web and software
+
+- `[owasp-top10]` [OWASP Top 10:2025](https://owasp.org/Top10/2025/)
+- `[owasp-sqli]` [SQL Injection Prevention Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)
+- `[owasp-xss]` [Cross Site Scripting Prevention Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+- `[owasp-csrf]` [Cross-Site Request Forgery Prevention Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+- `[owasp-ssrf]` [Server-Side Request Forgery Prevention Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
+- `[owasp-idor]` [Insecure Direct Object Reference Prevention Cheat Sheet. OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
+- `[mdn-sop]` [Same-origin policy. MDN](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy)
+- `[mdn-samesite]` [Set-Cookie. MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)
+- `[mdn-csp]` [Content Security Policy. MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)
+- `[ms-memory]` [A proactive approach to more secure code. Microsoft, 2019](https://www.microsoft.com/en-us/msrc/blog/2019/07/a-proactive-approach-to-more-secure-code/)
+- `[google-memory]` [Eliminating Memory Safety Vulnerabilities at the Source. Google, 2024](https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html)
+- `[google-rust]` [Rust in Android: move fast and fix things. Google, 2025](https://blog.google/security/rust-in-android-move-fast-fix-things/)
+- `[xz]` [Backdoor in upstream xz/liblzma. Andres Freund, oss-security, 2024](https://www.openwall.com/lists/oss-security/2024/03/29/4)
+- `[log4j]` [Apache Log4j Vulnerability Guidance. CISA, 2021 to 2022](https://www.cisa.gov/news-events/news/apache-log4j-vulnerability-guidance)
+- `[npm-2025]` [Widespread Supply Chain Compromise Impacting npm. CISA, 2025](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem)
+- `[slsa]` [SLSA 1.2, Build track. OpenSSF](https://slsa.dev/spec/v1.2/build-track-basics)
+- `[nist-ssdf]` [Secure Software Development Framework 1.1, SP 800-218. NIST, 2022](https://csrc.nist.gov/projects/ssdf)
+- `[stride]` [Threats, Microsoft Threat Modeling Tool. Microsoft](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats)
+- `[tm-manifesto]` [Threat Modeling Manifesto](https://www.threatmodelingmanifesto.org/)
+
+### Networks and breaches
+
+- `[cisa-amp]` [UDP-Based Amplification Attacks. CISA, 2014, revised 2019](https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks)
+- `[cf-ddos]` [DDoS threat report, 2025 Q4. Cloudflare, 2026](https://blog.cloudflare.com/ddos-threat-report-2025-q4/)
+- `[cf-ddos-q3]` [DDoS threat report, 2026 Q3. Cloudflare, 2026](https://blog.cloudflare.com/ddos-threat-report-2026-q3/)
+- `[dbir]` [2026 Data Breach Investigations Report. Verizon, 2026](https://www.verizon.com/business/resources/reports/dbir/)
+- `[nist-zt]` [Zero Trust Architecture, SP 800-207. NIST, 2020](https://csrc.nist.gov/pubs/sp/800/207/final)
+- `[cisa-bod]` [BOD 26-04: Prioritizing Security Updates Based on Risk. CISA, 2026](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)
+- `[cisa-ransom]` [#StopRansomware Guide. CISA, 2023](https://www.cisa.gov/stopransomware/ransomware-guide)
+- `[nist-csf]` [Cybersecurity Framework 2.0. NIST, 2024](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf)
+
+### Privacy and payments
+
+- `[gdpr-33]` [GDPR Article 33](https://gdpr-info.eu/art-33-gdpr/)
+- `[gdpr-34]` [GDPR Article 34](https://gdpr-info.eu/art-34-gdpr/)
+- `[gdpr-5]` [GDPR Article 5](https://gdpr-info.eu/art-5-gdpr/)
+- `[sweeney]` [Simple Demographics Often Identify People Uniquely. Latanya Sweeney, 2000](https://dataprivacylab.org/projects/identifiability/)
+- `[census-dp]` [Disclosure avoidance. US Census Bureau, 2023 and 2026](https://www.census.gov/newsroom/blogs/director/2026/08/understanding-the-new-disclosure-avoidance-policy.html)
+- `[eba-fraud]` [Joint report on payment fraud. EBA and ECB, 2024](https://www.eba.europa.eu/publications-and-media/press-releases/eba-and-ecb-release-joint-report-payment-fraud)

@@ -1,0 +1,24 @@
+<IncidentScene at={2} />
+
+Priya is on the phone by 05:20. Everyone's instinct is to fix it: restart the servers, restore the files, get the trucks moving. That order is wrong. While the attackers can still get in, whatever you restore they can lock again.
+
+**Contain first.** By 05:40 she has done four things:
+
+1. Pulled the network cables from the servers and cut the office's internet connection. The machines stay switched on, because useful evidence lives in memory and is lost at power-off.
+2. Turned off remote access for everybody.
+3. Disabled every administrator account and made one new one, on a clean laptop.
+4. Moved the conversation to personal phones. If the attackers are in the company's email, they can read the plan.
+
+Dispatch goes to paper. It's slow, but trucks leave.
+
+**Then understand.** Larkfield's insurer sends a response team. They copy the disks before touching anything, and look for three answers: how did they get in, how far did they go, and what did they leave behind? By 16:00 on Friday they've found the contractor's account, a hidden task that would let the attackers back in, and the 40 GB that left.
+
+**Then clean.** A machine that an administrator-level attacker has owned can't be trusted after a scan. Wipe it and rebuild from a known good installer. Replace every password, key and token the machine could have seen. Close the way in before you reconnect anything.
+
+Keep a simple diary as you go: time, what was done, by whom. You'll need it for the insurer, the regulator and the review.
+
+<Tradeoff title="Cutting everything off vs keeping the business running"
+  gain={["Stops the damage spreading while you think", "Keeps evidence from being overwritten", "Denies the attackers a view of your response"]}
+  cost={["Healthy systems go down too", "Staff need a paper way of working, today", "Attackers who are watching learn they've been seen"]} />
+
+Decide in advance who may pull the cable. At 05:30, nobody wants to be the one who stopped the company without permission.

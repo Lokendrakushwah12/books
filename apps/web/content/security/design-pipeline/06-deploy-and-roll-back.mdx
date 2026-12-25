@@ -1,0 +1,34 @@
+<PipelineScene at={5} />
+
+Signatures only help if somebody checks them. That somebody shouldn't be a person.
+
+### Who is allowed to deploy?
+
+| Option | Problem |
+|---|---|
+| Engineers run a deploy command | 40 laptops hold production keys |
+| The release job pushes to production | Whoever takes over the build is in |
+| Production pulls, after its own check | One more piece to run |
+
+**Pick:** the third. A **deploy gate** on the production side accepts a package only if it's signed by our build platform, came from the main branch, and has a recorded approval. People have no direct way in.
+
+**Why:** a stolen laptop or build pass now gets no further than the gate. **Pick differently when** you have one small service. Let the release job push, but keep the signature check.
+
+### How fast should it spread?
+
+**Options:** everywhere at once, or in steps. **Pick** steps: 2% of traffic for 10 minutes, then 10% for 10 minutes, then all. The first small group is called a **canary**. A fault then meets about 40,000 of our 2 million users first, not everybody. That's 20 minutes per deploy. Shared over 6 services, 30 deploys a day is 5 each, or under 2 hours of waiting per service. For an urgent fix, shorten the steps but keep the gate. The hour still holds.
+
+### Going back
+
+Keep the last few packages ready, so one person can switch back within 5 minutes. Two traps:
+
+- **The database has moved on.** Each change to it must work with both the old and new code.
+- **The old version has the hole you just fixed.** Give the gate a list of blocked packages, so nobody rolls back into it.
+
+Settings and feature switches change production too. Send them down the same path. Write every deploy to a log the pipeline can't edit.
+
+<Tradeoff title="Build pipeline: letting only the gate deploy"
+  gain={["Stolen laptops can't reach production", "Every running version has a source and an approver", "Rolling back is a routine, not an adventure"]}
+  cost={["If the gate breaks, nothing ships", "Quick fixes by hand are no longer possible", "Someone must own and test the gate"]} />
+
+**Added to the design:** the deploy gate, the canary, and the deploy log.

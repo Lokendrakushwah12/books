@@ -1,0 +1,17 @@
+A well-known singer is admitted to a hospital. By evening, forty staff have opened her file. Four were treating her.
+
+Nobody broke in. Every one of them had a valid login and a job that involves patient records. With private data, the usual threat is a curious or careless insider. The risk grows with two things, how much is stored together and how many people can reach it, and one big shared system raises both.
+
+A **role** alone ("nurse") is too wide, since it opens every patient to every nurse. Hospitals learned to add a **relationship**: this nurse, and patients who were on her ward in the last few months. The same works for a support team: this agent, and customers with an open ticket assigned to them.
+
+Look at what a role shows, too. The person who bills for a blood test needs its date and price, not its result. If all three sit in one record with one permission, billing sees the result. Split the record where the audience changes.
+
+Then there's the emergency. A doctor can't wait for an approval while someone is bleeding. So allow a **break-glass** path: access is given at once, the doctor states a reason, and a person responsible for that patient is told.
+
+<Tradeoff title="Break-glass access vs a hard no"
+  gain={["Urgent work isn't blocked by a missing permission", "Every exception leaves a name and a reason", "Fewer people need wide access all the time"]}
+  cost={["Harm is found afterwards, not stopped", "Someone must really read the alerts", "If it's used daily, it stops meaning anything"]} />
+
+Logs matter only if someone looks. In a case against Finland, a nurse's own diagnosis had spread among her colleagues. The hospital's system couldn't keep uninvolved staff out, and its logs couldn't show who had looked. The European Court of Human Rights sided with her. You need both halves. Better still, let people see who opened their own record.
+
+Chapter 8 covers the access rules themselves, and chapter 18 applies them to support staff.

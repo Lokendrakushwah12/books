@@ -1,0 +1,27 @@
+<NetworkScene at={0} />
+
+Meet the company this chapter will protect. It rents out camping gear and has 40 people. In the office there are 40 laptops, a printer, a door camera, guest Wi-Fi and a file server. In the same room sit the website, `www.example.com` at `203.0.113.20`, and the database with every customer's address and booking. Everything is on one network, behind one router.
+
+Start with the outside. When a customer types the shop's name, three old systems have to tell the truth.
+
+| System | Its job | How it can lie |
+|---|---|---|
+| **IP** | Carries packets between addresses | The sender's address on a packet is just a field, and can be forged |
+| **DNS** | Turns a name into an address | A hijacked account or resolver gives the wrong address |
+| **BGP** | Lets networks tell each other which addresses they can reach | A network can announce addresses that aren't its own |
+
+Writing a false sender address is called **spoofing**. In 2008, Pakistan tried to block YouTube inside the country with a false route. The route spread, and YouTube was unreachable around the world for hours.
+
+Repairs exist, and they're partial. DNSSEC signs DNS answers, but uptake was patchy in 2020. RPKI lets an address owner publish which network may announce it. That catches typing mistakes better than it catches a determined attacker.
+
+### Don't rely on the road
+
+The company can't fix the internet. It can make lies less useful. With TLS (chapter 7), a visitor sent to the wrong machine gets a browser error, because that machine can't prove it's `www.example.com`.
+
+The weak spot is the account where the domain is managed. Whoever controls it can point the name anywhere, and can then usually get a valid certificate too.
+
+**Change 1:** HTTPS on the whole site, a phishing-resistant second factor (chapter 4) on the domain account, and an alert from the public certificate logs when anyone gets a certificate for the name [ct].
+
+<Note>
+Treat the network as a stranger carrying your letter. Seal it, and check who answers.
+</Note>

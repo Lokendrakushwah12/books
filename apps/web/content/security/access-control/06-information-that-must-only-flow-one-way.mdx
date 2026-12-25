@@ -1,0 +1,18 @@
+A developer copies the production database to a test server to chase a bug. Everyone who touched it was allowed to. But customer data has moved from a guarded place to one that forty people and three contractors can read. No single permission check failed. The *flow* was wrong.
+
+Armed forces met this early. A person cleared for Secret may read Secret papers. What stops them, or a program they run, from copying one into an ordinary file? The answer, from 1973, is called **Bell-LaPadula**, and it has two rules: don't read above your level, and don't write below it. The second is the clever one. It holds even if the program is hostile, because the system enforces it, not the user. That is **mandatory** access control. When owners decide for their own files, it's **discretionary**.
+
+Turn the rules over and you protect correctness instead. This version is called **Biba**: trusted things mustn't take input from less trusted ones.
+
+| Goal | Rule | Everyday example |
+|---|---|---|
+| Keep it secret | Nothing flows from high to low | Production data stays out of test |
+| Keep it correct | Nothing flows from low to high | A stranger's pull request can't change the release build |
+
+A public status page is a good case of the second. It reads your health checks and must never be able to restart a server.
+
+### What it costs
+
+Pure one-way systems are expensive and awkward. Files drift up to the highest level, because anything that touches a secret becomes secret. And real work needs exceptions: someone has to publish the summary of a secret report. Each exception is a trusted program that needs its own review.
+
+So borrow the idea, not the machinery. Draw your data's levels, draw arrows for every copy, and look for one pointing the wrong way. Put one small, reviewed step on each arrow you must keep, such as a job that strips personal details before data reaches test.

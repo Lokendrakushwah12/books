@@ -1,0 +1,32 @@
+A search page builds its query by gluing text together. It works for months. Then someone searches for a name with an apostrophe in it, like O'Brien, and the page crashes. That crash is a warning: the apostrophe ended the text early, and the database tried to read the rest as part of the command.
+
+Someone who notices can choose what "the rest" says. They can widen the search to every customer, or worse. This is **injection**: input meant as data gets read as instructions. Chapter 9 shows the same mistake in memory. Here it happens in a query.
+
+<InjectionLab />
+
+Pick an ordinary email, then the name with an apostrophe, and watch where the database thinks the text stops. Then switch to the safe version and try the same input.
+
+### Keep the command and the data apart
+
+```ts
+// Vulnerable: the input becomes part of the command
+await db.query(`SELECT * FROM orders WHERE email = '${email}'`)
+
+// Fixed: the command is settled first, the value travels separately
+await db.query("SELECT * FROM orders WHERE email = $1", [email])
+```
+
+The second form is a **parameterised query**. The value can contain anything, because it's never parsed as a command. Escaping the input by hand instead is strongly discouraged [owasp-sqli]: you have to be right about every character, every time.
+
+Parameters only work for values. A column name to sort by can't be one, so look it up in a fixed list of names you allow [owasp-sqli]:
+
+```ts
+const SORTABLE = new Map([["date", "created_at"], ["total", "total"]])
+const column = SORTABLE.get(input) ?? "created_at"
+```
+
+### The same bug elsewhere
+
+Shell commands, search filters and templates all have it. Call programs with a list of arguments, not one string. And check the raw-query escape hatch in your ORM (the library that writes SQL for you): it's as unsafe as gluing if you glue.
+
+Finally, limit the damage. Give the app a database account with only the rights it needs [owasp-sqli]. A reporting page has no reason to be able to delete a table.

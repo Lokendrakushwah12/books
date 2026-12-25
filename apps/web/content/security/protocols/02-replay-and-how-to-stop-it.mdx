@@ -1,0 +1,27 @@
+<ProtocolsScene at={1} />
+
+Mallory sits near the door with a small receiver. Ana badges in. That evening Mallory sends the same signal again and the door opens. This is a **replay**: a genuine message used a second time.
+
+The first idea is to encrypt the number. It doesn't work. The scrambled message is the same each morning, so Mallory records the scrambled version. She doesn't need to understand it. Secrecy wasn't the problem. **Freshness** was.
+
+### Version 2: never say the same thing twice
+
+Put a secret key in the badge, also known to the reader. The badge adds something that changes every time, then a **keyed code** worked out from the whole message. Without the key you can't make a valid code, and changing one digit of the message spoils it (chapter 6). A value that's used only once is called a **nonce**.
+
+| What changes | The reader must | The catch |
+|---|---|---|
+| A counter: 1, 2, 3 | Remember the last one and accept only higher | Presses away from the door leave gaps, so allow some |
+| A random number | Remember every one it has seen | Needs memory that keeps growing |
+| The time | Accept only the last few seconds | Both sides need clocks that agree |
+
+If the reader only makes sure that a random number differs from the *last* one, Mallory needs two recordings, played in turn.
+
+One gap remains with the first two. If Mallory borrows the badge and triggers it at her desk, she collects a message the door has **never heard**. It's genuine, unused, and works later. The badge talks without being asked, so the reader can't tell when a message was made.
+
+### You've met this at work
+
+A payment provider calls your webhook with a signed message. The signature proves who wrote it, not that it's new. Check a signed timestamp, and store the message id so that a second copy does nothing.
+
+<Note>
+A signature or a code tells you a message came from someone holding the key. It doesn't tell you when. Freshness needs its own check.
+</Note>

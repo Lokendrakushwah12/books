@@ -1,0 +1,29 @@
+Asha joins support. Somebody copies Tom's permissions, because Tom does the same job. But Tom spent two years in finance and still has those rights. Now Asha can approve refunds, and nobody decided that.
+
+People in an organisation mostly fall into a few dozen kinds of job. So name the kinds, and stop giving rights to individuals. Two words get mixed up here:
+
+- "Everyone in support" is a **group**. It names people.
+- "The engineer on call this week" is a **role**. It names a job with certain rights, and whoever has the job this week holds them.
+
+The difference matters when a duty moves around. If "on call" is a role, it can be taken up and put down, and the log shows who held it at 3am. If it's a group, people are added and never removed.
+
+### Where it goes wrong
+
+- **Rights pile up.** People change teams and keep the old access. Long service becomes wide access. Aldrich Ames, a CIA officer who betrayed American agents in Russia, could do so much damage partly because his years there had opened so many doors.
+- **Roles multiply.** Every exception gets its own role, until there are more roles than people. If a role has one member, ask why.
+- **Roles are too coarse.** "Support can read customer records" is a role. "Support can read the record of the customer they're helping" is not. It needs a **relationship** as well: is this person linked to this record right now?
+
+In practice you want both. The role says what kind of thing you may do, and the relationship says to which records.
+
+```ts
+function canReadTicket(user: User, ticket: Ticket) {
+  return user.roles.includes("support")   // the kind of job
+    && ticket.assignedTeam === user.team  // the link to this record
+}
+```
+
+Put checks like this in one place that every route calls. Chapter 10 shows what happens to the route that forgot.
+
+<Work>
+Pick three people who changed teams in the last year. List what they can still reach from the old job, and remove it. Then find out why nobody was told to.
+</Work>

@@ -1,0 +1,20 @@
+Suppose you want to know how many staff have shared a password. Nobody will admit it. So you tell each person to flip a coin in private. Heads, answer honestly. Tails, flip again and say "yes" for heads and "no" for tails.
+
+Now a "yes" proves nothing about anyone, since it may have come from the coin. But the total still works. Of 1,000 people, about 500 answered by coin, giving about 250 yeses. If you count 300, the other 50 came from the 500 honest answers: about 10%.
+
+**Differential privacy** turns that idea into a promise you can calculate. Random noise is added so that the results look almost the same whether or not any one person is in the data. It holds up even if the reader already knows a great deal.
+
+A number called **epsilon** sets how close "almost the same" must be. Small means more noise and more privacy. The maths won't choose it for you.
+
+Two practical points:
+
+- **Answers add up.** Ask the same thing a hundred times and the noise averages out. So there is a **privacy budget**: each answer spends some, and when it's gone, you stop. Save an answer and repeat it, rather than drawing fresh noise.
+- **Small groups suffer most.** Noise of about 10 is nothing on 50,000 people and ruins a count of 12.
+
+Not everyone accepts the price. The US added noise to its 2020 census on purpose. In June 2026 an order stopped noise in new statistical products and preferred coarser categories [census-dp].
+
+<Tradeoff title="Minimum group size vs added noise"
+  gain={["Noise survives differencing and outside knowledge", "The total privacy loss can be calculated", "Fewer cells need to be hidden"]}
+  cost={["Totals stop adding up, and users ask why", "Small groups become useless", "Someone must choose and defend epsilon", "Easy to get wrong, so use a tested library"]} />
+
+For an internal dashboard with a few fixed reports, group size and coarse categories are usually enough. Consider noise when you publish widely, or let outsiders ask many questions.

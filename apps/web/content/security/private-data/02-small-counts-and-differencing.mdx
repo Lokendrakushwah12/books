@@ -1,0 +1,29 @@
+So you share only totals. A staff survey tool shows managers the average stress score for any group they pick. One manager picks "design team, joined this year". There is one such person. The average is her answer.
+
+The usual fix is a **minimum group size**: refuse any answer based on fewer than, say, five people. It's a good rule, and it isn't enough. The manager asks for two groups that are both large:
+
+| Question | People | Average stress |
+|---|---|---|
+| Everyone in design | 9 | 5.0 |
+| Everyone in design who joined before this year | 8 | 4.5 |
+
+Nine people at 5.0 add up to 45. Eight at 4.5 add up to 36. The missing person scored 9. This is **differencing**: subtracting one allowed answer from another to get a forbidden one.
+
+<SmallCounts />
+
+The figure does the same with salaries. Start with no noise and read the difference. Then add noise, which the next section explains, and ask again and again.
+
+Hiding one cell in a table has the same hole. If the row total is printed, the hidden number is the total minus the rest. You have to hide a second cell too, and sometimes a third.
+
+What helps in a product:
+
+- **Offer fixed reports, not free filters.** Ten reports can be checked against each other. A filter builder can't.
+- **Check the leftover as well.** If a filter leaves out fewer than five people, refuse that too.
+- **Use coarse groups and coarse dates.** "This quarter" gives fewer pairs to subtract than "this day".
+- **Watch for change over time.** Yesterday's total minus today's total is one person who left.
+
+Remembering what each user has asked sounds like the full answer. It gets costly quickly, and two users can compare notes.
+
+<Work>
+Find one dashboard that shows averages or counts about people. Try to get one person's value using two questions that are both allowed.
+</Work>

@@ -1,0 +1,29 @@
+Your team makes invoicing software. A new ticket says: let a customer share an invoice with their accountant through a link. It looks like two days of work. Before anyone writes code, spend half an hour asking how it could be abused. That is **threat modelling**, and four questions are enough to run it [tm-manifesto]:
+
+1. What are we working on?
+2. What can go wrong?
+3. What are we going to do about it?
+4. Did we do a good enough job?
+
+For the first, draw boxes and arrows: browser, web server, database, email service. Mark where data crosses from someone you trust less to something you trust more, and spend most of your time there.
+
+The second question is hard to answer from a blank page. **STRIDE** is a list of six kinds of trouble that gets people started [stride]. Read each one against the drawing.
+
+| Kind | For the share link |
+|---|---|
+| Spoofing: pretending to be someone | A stranger who finds the link counts as the accountant |
+| Tampering: changing data | Someone edits the invoice number in the address |
+| Repudiation: denying it happened | "I never shared that", and there's no record |
+| Information disclosure: leaking | The link ends up in a search engine or a chat log |
+| Denial of service: making it unusable | A script asks for thousands of PDFs a minute |
+| Elevation of privilege: gaining rights | A viewer's link also allows editing |
+
+If a row gives you nothing after a minute, move on.
+
+For question three, every threat gets one of four answers: fix it, remove the feature that causes it, pass it to someone better placed, or accept it and write down who accepted it. Here the team chose links that expire after 14 days, open one invoice, only allow reading, and can be cancelled.
+
+Do this for changes that touch money, login, permissions or private data. A button colour doesn't need it.
+
+<Work>
+Take the next feature on your list. Draw it in five boxes and spend 30 minutes on question two with one person who isn't building it.
+</Work>

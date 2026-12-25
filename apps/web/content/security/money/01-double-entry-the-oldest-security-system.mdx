@@ -1,0 +1,28 @@
+A small marketplace keeps one number per seller: `balance`. One morning a seller's balance is €900 too high. Was it a bug, a mistake or a theft? There's no way to tell, because the old number was overwritten.
+
+Merchants met this problem centuries ago, when their firms grew too big for one family to watch. Their answer was **double-entry bookkeeping**: money never just appears. Every movement is written twice, once where it leaves and once where it arrives. Add up all the entries and you must get zero.
+
+Say a buyer pays €40, and the marketplace keeps €4:
+
+| Account | Change |
+|---|---|
+| Buyer's account | −40 |
+| Owed to seller 118 | +36 |
+| Our fees | +4 |
+| **Sum** | **0** |
+
+To give themselves €900, a thief now has to take it from some other account, and the owner of that account may notice. A one-sided change breaks the sum and raises an alarm.
+
+In code, that means:
+
+- Store **entries**, not balances. A balance is the sum of the entries. If you cache it, check it.
+- Only add. Never edit or delete an entry. Correct a mistake with a new entry that reverses it.
+- Let one small service write entries, and let it refuse any set that doesn't add to zero.
+- Record who asked and why, with each entry.
+- Use whole cents, not floating-point numbers.
+
+**Balanced isn't the same as true.** You can pay the wrong seller in perfect balance. And books can agree with each other about money that isn't there. In 2020 the payment firm Wirecard collapsed when about €1.9bn on its books couldn't be found. So compare your ledger with an outside record, such as the bank's statement, every day. This is called **reconciliation**.
+
+<Note>
+A good ledger doesn't stop every theft. It makes sure a theft has to leave a mark somewhere that another person looks.
+</Note>

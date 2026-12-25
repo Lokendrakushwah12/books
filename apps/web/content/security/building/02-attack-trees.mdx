@@ -1,0 +1,29 @@
+A list of threats tells you what might happen. It doesn't tell you which fix does the most good. For the one or two outcomes you fear most, draw an **attack tree**: the bad outcome at the top, and below it the ways to get there, each split again until you reach something a person could actually do.
+
+Here is one for the invoicing product.
+
+```text
+Read another company's invoices
+├── Sign in as one of their users
+│   ├── Reuse a password stolen from another site
+│   └── Take over the user's email, then reset the password
+├── Get the data without signing in
+│   ├── Find a share link that was forwarded or posted
+│   └── Change an id in the address (no permission check)
+└── Go through our own staff
+    ├── Trick support into changing the account's email
+    └── Steal a developer's laptop
+        AND use the database password saved on it
+```
+
+Most branches mean "or": any one of them will do. Some mean "and": the stolen laptop only matters if a database password is on it. An "and" is good news, because breaking either half stops that path.
+
+Now read it from the bottom.
+
+- **Find the cheapest leaf for the attacker.** Here it is probably the changed id. It needs no skill and no victim, so fix it first.
+- **Find what several branches share.** Taking over the user's email and tricking support both end in a password reset sent to the attacker. If a reset still asks for the second factor, both paths stop there.
+- **Remove a leaf completely if you can.** With no database passwords on laptops, that branch is gone.
+
+A tree only holds what its authors thought of. Ask someone from support to add to it, since they know which stories work on them. The finished tree is also a guide to attacking you, so don't leave it in a public folder.
+
+Trees cost an afternoon and go stale when the design changes. Draw them for the few outcomes that could sink the company, and let the lighter four questions cover the rest.

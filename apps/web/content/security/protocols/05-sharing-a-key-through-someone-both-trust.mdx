@@ -1,0 +1,30 @@
+<ProtocolsScene at={4} />
+
+Now there are 40 doors and 600 people. If every phone shares a separate key with every door, that's 24,000 keys. Each person who joins or leaves means a trip to 40 readers.
+
+If all doors share one key per phone instead, opening up a single reader in the car park gives Mallory everyone's keys.
+
+### Version 6: ask the server for a ticket
+
+Give each phone and each door **one** long-lasting key, shared only with the server. When Ana wants the lab:
+
+1. Her phone asks the server for the lab door.
+2. The server checks that she's allowed, and invents a new key for this pair, the **session key**.
+3. It sends two sealed copies. One only Ana's phone can open. The other, the **ticket**, only the lab door can open. It also holds Ana's name and an end time.
+4. The phone gives the ticket to the door, and answers the door's challenge using the session key.
+
+The door never contacts the server. It trusts the ticket because only the server could have sealed it. It trusts Ana's phone because only that phone could have opened the other copy.
+
+This is the idea behind **Kerberos**, which many company networks use for shared files and printers.
+
+### The end time matters
+
+An influential design from 1978 left the date out. A session key stolen long ago could be presented as new, and access was hard to take back. Kerberos put times in the tickets. In return, everybody's clocks have to agree.
+
+<Tradeoff title="Tickets that last five minutes, not a day"
+  gain={["Someone who leaves loses access within minutes", "A phone reported stolen soon stops working"]}
+  cost={["If the server is down, doors soon stop opening", "More load on the server", "Small clock errors lock people out"]} />
+
+The server is now the prize. Whoever controls it can open every door, so guard it, log it and keep a metal key for when it fails.
+
+Access tokens in web apps make the same bargain: a trusted party issues them, others accept them, and they expire.

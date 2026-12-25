@@ -1,0 +1,30 @@
+<NetworkScene at={3} />
+
+The company's laptops no longer talk to each other. But the printer, the door camera and every laptop can still open a connection to the customer database. Not one of them needs to.
+
+A **firewall** sits between networks and decides what may pass. The simplest kind looks only at addresses and ports, which are the numbered doors on a machine. Others follow whole connections, or act as a **proxy**: a middleman that understands one kind of traffic, such as web or mail, and can inspect it.
+
+### Several small walls
+
+One wall round the office treats everything inside as equal. Cut the network into **zones** and allow only the connections you can name.
+
+| Zone | Holds | May be reached from |
+|---|---|---|
+| Public | Website | The protection service |
+| Data | Database | The website only |
+| Staff | Laptops, file server | Nothing outside |
+| Things | Printer, camera, guest Wi-Fi | Staff, for printing |
+
+The rule underneath is **default deny**: whatever isn't on the list is refused. Apply it to traffic going out as well. A database that can't start a connection to the internet is a much worse place to steal from.
+
+### What a wall can't see
+
+- **Allowed traffic.** SQL injection (chapter 10) arrives through the web door, which has to be open.
+- **Encrypted content.** The firewall sees that a laptop talks to a site, but not what is said.
+- **Ways round it.** If the rules stop people working, they'll use a phone hotspot, and then you see nothing at all.
+
+**Change 4:** four zones with default deny between them, in both directions. The database has a single line left, to the website.
+
+<Tradeoff title="Four small zones instead of one office network"
+  gain={["One infected camera can't reach customer data", "Each allowed connection is written down", "Odd traffic between zones stands out"]}
+  cost={["Someone must own the rules and remove old ones", "New tools fail until a rule is added", "Rushed exceptions slowly undo it"]} />

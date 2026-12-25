@@ -1,0 +1,25 @@
+A small hobby forum is broken into. A week later your shop sees thousands of logins, each with the correct password, for people whose accounts you never lost.
+
+Those people used the same password in both places. The attacker has a list of emails and passwords from the forum and software that tries each pair everywhere else. This is **credential stuffing**. There's no guessing in it: one try per person, often right. Your slow hash and strict limits did their job and it made no difference.
+
+Stolen credentials were the first way in for 13% of the breaches in Verizon's 2026 report [dbir].
+
+### Refuse passwords that have already leaked
+
+Have I Been Pwned offers a free check that never sees the password. Your server hashes it with SHA-1, sends only the **first five characters** of the hash, gets back the matching endings and compares them itself [hibp]. SHA-1 is fine for this lookup. Never store passwords with it.
+
+Check when someone signs up or changes their password, and at login too, since a good password can leak later. If it's on the list, verify them another way, then make them choose a new one. If the service is down, let the login through and check next time.
+
+### Notice the pattern
+
+- The failure rate jumps while each account sees only a try or two.
+- Many accounts are tried from one network or one kind of browser.
+- Successful logins come from new devices and go straight to saved cards or the email setting.
+
+Respond in steps. Ask for a second factor on a new device. Slow the source down. Email the user about a new login. Blocking by address alone won't do, because attackers spread the work over many machines.
+
+The lasting fix is a login with nothing reusable in it. The next two sections go there.
+
+<Work>
+Plot failed logins per hour across the whole site for the last month, next to the number of different accounts tried. If you can't draw that chart, you couldn't see stuffing today.
+</Work>

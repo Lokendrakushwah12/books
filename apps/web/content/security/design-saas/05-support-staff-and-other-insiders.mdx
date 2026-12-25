@@ -1,0 +1,25 @@
+<TenantScene at={4} />
+
+A customer writes: "My payslip page is blank." To help, a support agent wants to see what they see. The quick answer is an admin tool that opens any account. Then one phished agent opens all 3,000 companies, and one curious agent can look up a neighbour's salary.
+
+| Option | Problem |
+|---|---|
+| Support can open anything, and it's logged | The harm is done before anyone reads the log |
+| The customer approves every visit | 200 tickets a day, many waiting for a click |
+| Access tied to a ticket, short, with sensitive fields hidden | More to build |
+
+**Pick:** the third. An agent opens one customer, for one open ticket, for one hour. Salaries and sick notes show as dots. To reveal them, the customer must approve. The tool can look, but it can't change data.
+
+**Why:** 200 tickets among 12 people is about 17 each per day. Waiting for approval every time would stall them, and a blank page can usually be fixed without seeing the number on it. Reserve the slow step for the few cases that need it.
+
+**Pick differently when** the data is more sensitive and tickets are few. For medical records, ask for approval every time.
+
+### Engineers are insiders too
+
+All 25 engineers have a database client, and it walks round every check in the app. So nobody gets standing access to live data. In an emergency, an engineer requests it with a reason, a colleague approves, it ends after an hour, and an alert goes to the whole team. Practise it, or people will quietly keep a spare password.
+
+Both kinds of staff sign in with a hardware security key. A phishing page can't use one (chapter 4).
+
+Finally, show customers the list of staff visits. People behave better when the person affected can see. Honest agents gain as well, since the record clears them.
+
+**Added to the design:** the support console, and access grants that expire.

@@ -1,0 +1,24 @@
+Ask five people on a team what their product protects, and you'll get five answers. Some will name tools: "we use encryption", "we have single sign-on". Those are mechanisms, and nobody can tell whether they're enough until someone writes down the goal.
+
+A **security policy**, in this book, is that goal in a few plain sentences. It isn't the forty-page document that staff click through once a year. For an online tutoring service it might be:
+
+1. A tutor sees only the pupils they teach, and loses access when the term ends.
+2. A parent sees their own child's lessons and nobody else's.
+3. Nobody edits a lesson report after it's sent. Corrections are added next to it.
+4. Support staff may open a pupil's record only with a ticket number, and each opening is logged.
+
+Each sentence says who may do what, and any limit on it. Each could become a test. And each leaves the mechanism open, so you can change the database without changing the promise.
+
+Writing it down also brings the arguments forward. Can a head teacher see every pupil? What about a tutor covering for a sick colleague? It's better to settle that on paper than to find out what the code happened to decide.
+
+Three warning signs in a draft:
+
+- **It names a product.** "Data is protected by our firewall" is not a goal.
+- **It can't be broken.** "We take security seriously" describes a mood.
+- **It has no owner.** If nobody decides on exceptions, everyone will.
+
+<Tradeoff title="A short written policy vs a full rulebook"
+  gain={["Fits in one reading, so people remember it", "Each sentence can become a test", "Disagreements surface before the code exists"]}
+  cost={["Leaves rare cases for a person to decide", "Auditors and large customers may still ask for the long version"]} />
+
+If you work in a regulated field you'll need the long document as well. Write the short one first, and let the long one explain it.

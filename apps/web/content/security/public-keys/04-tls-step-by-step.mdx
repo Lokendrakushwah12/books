@@ -1,0 +1,24 @@
+<TlsScene at={0} />
+
+**TLS** is the protocol behind `https`. It joins the pieces so far: a key exchange, a certificate, a signature, and authenticated encryption for the data. Below is version 1.3, the current one [rfc9846]. Older descriptions show the browser encrypting a secret with the server's public key. That way is gone.
+
+| Step | Who sends | What's in it |
+|---|---|---|
+| 1. Client hello | Browser | Ciphers it supports, a random value, the site's name, and its **key share**: a fresh Diffie-Hellman public key |
+| 2. Server hello | Server | The chosen cipher, a random value, and its own fresh key share |
+| 3. Certificate | Server | The certificate, and any intermediates |
+| 4. Certificate verify | Server | A signature, made with the certificate's private key, over the whole conversation so far |
+| 5. Finished | Server | A MAC over the whole conversation so far |
+| 6. Finished | Browser | The browser's own MAC over the conversation |
+
+(Between steps 2 and 3 the server also sends a few settings, left out here.) After step 2 both sides can compute shared keys, so everything from step 3 on is encrypted, the certificate included. The browser sends step 6 only if the certificate, the signature and the server's MAC all pass. Its first request can travel right behind it, so the setup costs one round trip.
+
+### Why step 4 matters most
+
+Someone in the middle can swap the key shares and pass on a copy of the real certificate. But the signature covers the key shares that the server saw. The browser saw different ones, so the check fails, and the attacker can't make a new signature without the private key. The certificate's key only signs. It doesn't encrypt your data.
+
+### Limits
+
+- TLS protects the trip, not the ends. If it stops at your load balancer, the next hop needs its own.
+- Normally only the server proves who it is. The user still has to log in. In **mutual TLS** the client shows a certificate too, which suits service-to-service calls.
+- A returning browser may send **early data** along with its first message. An attacker can replay it [rfc9846], so allow it only for requests that are safe to repeat, never for a payment.

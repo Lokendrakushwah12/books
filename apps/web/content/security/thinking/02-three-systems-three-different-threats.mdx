@@ -1,0 +1,23 @@
+"Follow best practice" assumes every system has the same problem. Compare three.
+
+### A bank
+
+The bank's core is its books, so integrity comes first: money may move, but must never appear or vanish. The main threat to the books has long been the bank's own staff. The defences are old and mostly not technical. Every entry has a matching one, large payments need two people, and staff must take holidays, since a hidden fraud often needs its owner present. Outside, criminals found it easier to trick customers than to attack the bank. Chapter 13 returns to all this.
+
+### A hospital
+
+Here availability can matter more than secrecy, because a doctor who can't see an X-ray may not be able to operate. In May 2017 the WannaCry malware infected machines in several British hospitals. The infection did damage, and so did the cure. With the networks switched off to contain it, X-rays couldn't be sent to the doctors who needed them, and emergency departments had to close. Plans for losing electricity existed. Plans for losing the network didn't. Secrecy matters too, and the likely snoop is a curious colleague who already has a login.
+
+### A home
+
+A home has no security team, and its gadgets answer to companies far away. In 2019 the EU recalled a children's watch that talked to its maker's servers without encryption. Someone listening in could have found out where a child had been.
+
+### Side by side
+
+| | Comes first | Likely opponent | Typical defence |
+|---|---|---|---|
+| Bank | Integrity of the books | Staff, then fraudsters | Matching entries, two people |
+| Hospital | Availability, then privacy | Malware, curious staff | Fallbacks, access by care team |
+| Home | Privacy and physical safety | Careless makers, people nearby | Safe defaults, updates |
+
+A control copied from one column can do harm in another. Locking a screen after two idle minutes suits a bank clerk. In an operating theatre it's dangerous.

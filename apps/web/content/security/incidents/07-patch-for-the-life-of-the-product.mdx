@@ -1,0 +1,22 @@
+<IncidentScene at={6} />
+
+One finding was left over. On day 3, the attackers became administrators through a bug in the dispatch server that had been public for years. Priya knew. The company that sold the software had stopped updating it two years earlier, and it wouldn't run on a newer system.
+
+That is a problem for whoever *uses* software and for whoever *makes* it.
+
+**If you use it,** keep a list of what you run, who looks after it, and when support ends. Then patch by risk, not in order of arrival: first what faces the internet and is already being attacked. For US federal agencies, a 2026 directive sets deadlines along those lines, with three days for the worst cases [cisa-bod]. Most firms are far slower. In the 2026 Verizon report, only 26% of holes known to be under attack were fully fixed, and the median time to do it was 43 days [dbir].
+
+When there is no patch, buy time. Larkfield put the dispatch server on its own network segment, reachable only from six dispatch desks, and set a date to replace it. Without the date, a stopgap becomes permanent.
+
+**If you make it,** launch day is the start of the work. Decide these before you sell:
+
+- how people report a hole, and who answers (chapter 14)
+- how a fix reaches every copy, including the ones on customers' machines
+- how long you'll keep fixing it, stated in public
+- what happens at the end: a warning, a way to export data, a safe way to switch off
+
+Long support is expensive, and every old version adds to the bill. So keep few versions alive, and make updates small, frequent and easy to undo. In an emergency, use the same release path you use every week, only faster. A special path that nobody has practised can do more harm than the bug.
+
+<Note>
+A system is secure for as long as someone is still looking after it. When that ends, plan its replacement.
+</Note>

@@ -1,0 +1,33 @@
+<TenantScene at={3} />
+
+The wall holds. Now look inside one company. Priya manages 6 people. She should approve their leave. She shouldn't see their sick notes, or anything about the team next door.
+
+| Option | Good | Bad |
+|---|---|---|
+| Two roles: admin and member | Simple | Managers become admins to get work done |
+| A few fixed roles, plus "whose record is it?" | Fits most companies | Some will want exceptions |
+| Roles each customer builds | Fits everyone | Few people can say who sees what |
+
+**Pick:** four fixed roles (chapter 8): employee, manager, HR, owner. Every check asks three things: what role, which record, which field.
+
+| | Own record | Direct reports | Everyone |
+|---|---|---|---|
+| Employee | All | Nothing | Names |
+| Manager | All | Leave | Names |
+| HR | All | All | All |
+| Owner | All | Nothing extra | Names, billing, roles |
+
+**Why:** our average customer has 40 people and nobody whose job is permissions. They need defaults that are safe on the first day. Notice that the owner can't read salaries. Paying the bill isn't a reason to see them.
+
+**Pick differently when** big customers dominate. The one with 8,000 people will ask for custom roles. Add them later, built from the same small permissions, with a page that shows exactly who can see a record.
+
+### Rules that catch people out
+
+- **Check on the server, for every object** [owasp-idor]. A hidden button isn't a check.
+- **No matching rule means no.** A new field stays invisible until somebody grants it.
+- **Watch for people raising their own role.** An owner could make themselves HR, so tell the other owners and HR when a role changes.
+- **Leaving is instant.** Removing a person ends their sessions too.
+
+Keep all of this in one permission check that every page calls. Rules scattered over 200 pages can't be reviewed.
+
+**Added to the design:** the permission check, and the role table it reads.

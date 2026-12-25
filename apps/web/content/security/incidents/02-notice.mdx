@@ -1,0 +1,25 @@
+<IncidentScene at={1} />
+
+Larkfield did get a warning. On day 10, when the antivirus was switched off, the software sent an email. It went to a shared inbox with 2,300 unread messages. Two days later the attackers announced themselves.
+
+You can only cut an attack short if you see it. That takes three things: a record, a signal, and a person.
+
+**A record.** Logs of sign-ins, new accounts, permission changes, and large movements of data. Send them to another system straight away, under a different login. An attacker with administrator rights can delete whatever that server holds.
+
+**A signal.** Few and loud beats many and ignored (chapter 13 has the arithmetic). Start with events that are rarely innocent:
+
+| Signal | At Larkfield |
+|---|---|
+| A sign-in to an account that should be dead | Day 1, the contractor |
+| A new administrator, or a new place an administrator signs in from | Day 3 |
+| Far more data leaving than usual | Day 9 |
+| Protection or logging switched off | Day 10 |
+| Backups deleted | Day 11 |
+
+Each of these was a chance to stop it early. You can also plant a **tripwire**: a file called something like `payroll-passwords` or an account nobody uses. No honest person has a reason to touch it, so a touch is worth a phone call.
+
+**A person.** Each alert needs someone who will be woken by it and knows the first step. A small firm can't staff a night shift. It can pay a monitoring service, or send just the five signals above to a phone.
+
+Watching has costs: storage, false alarms, and records about your own staff that you must protect and explain to them. If you can afford only a little, watch your administrator accounts and your backups.
+
+People notice things too. Make it easy to report something odd, and thank the ones who were wrong. Someone who was laughed at last time will wait until morning.

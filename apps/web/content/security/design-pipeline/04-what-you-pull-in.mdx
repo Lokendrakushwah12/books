@@ -1,0 +1,25 @@
+<PipelineScene at={3} />
+
+You chose 60 packages. They brought 840 friends. Any of the 900 can run code on your build machines and in production, and you've read almost none of it.
+
+| Option | Stops | Misses |
+|---|---|---|
+| Always take the newest | Old known bugs | Freshly poisoned versions |
+| Never update | Fresh poison | Every fix |
+| Pin exact versions, wait, then update | Most quick attacks | Patient ones |
+
+**Pick:** the third. A **lockfile** in the repository names the exact version and hash of all 900 (chapter 15). Builds download from our own **package mirror**, which holds the copies we've accepted. A new version waits 7 days before it can enter. Security fixes skip the wait, after a person looks.
+
+**Why:** a noisy attack, like the 2025 worm that reached over 500 packages [npm-2025], tends to be found by somebody quickly. Waiting lets that somebody be someone else. The mirror also keeps builds working when the public registry is down.
+
+**Pick differently when** you have 20 packages: skip the mirror and keep the lockfile.
+
+### What waiting won't catch
+
+In 2024 the xz compression library was found to carry a backdoor, noticed because SSH logins had become slow. Part of it was only in the release files, not in the public repository [xz]. A 7-day wait promises nothing against an attacker that patient. So limit what a package can do once it's in: no install scripts unless allowed, no secrets in the test job, and few outgoing connections.
+
+### Know what you have
+
+When the Log4j flaw appeared in 2021, text that got logged could give an attacker control [log4j]. The first question everywhere was "do we use it?" Keep a **package inventory** for each release, so the answer takes a minute. Fewer packages help most of all. Before adding one, ask whether 20 lines of your own would do.
+
+**Added to the design:** the lockfile, the package mirror, and the package inventory.

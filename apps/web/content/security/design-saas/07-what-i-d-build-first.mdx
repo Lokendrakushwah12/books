@@ -1,0 +1,28 @@
+<TenantScene at={6} />
+
+The order follows the policy: the wall between customers first, then the people inside it.
+
+1. **Customer context and row rules**, from the first table. Adding a customer id to a live product later means touching every query you have.
+2. **The two-customer test**, run on every change. It is the cheapest check in this chapter and it catches the worst bug.
+3. **One permission check** with the four fixed roles.
+4. **The audit log.** You can't record the past afterwards.
+5. **The support console**, before the third support hire. Until then, a screen share where the customer drives is safer than an admin tool.
+6. **Export and deletion jobs.** Customers ask about both before they sign.
+7. **Separate databases**, when the first contract that requires one is signed. Put the customer directory in on day one, even though it gives the same answer each time.
+
+Leave for later: custom roles, a key per customer, and customers signing in through their own company system. The biggest customers will ask for that last one, so expect it to move up.
+
+### Check it against the policy
+
+| What goes wrong | First stop | Second stop |
+|---|---|---|
+| A query forgets the customer | Row rules | The two-customer test |
+| A user changes an id | Permission check | Row rules |
+| A manager is curious | Permission check | Audit log |
+| A support agent is phished | Security key | One ticket, one hour, hidden fields |
+
+One gap remains. A flaw in the shared app or database itself could still cross the wall for all the customers in it. We accepted that to keep the system small enough to run well. The 5 customers who won't accept it pay for a separate database.
+
+<Work>
+Find one table in your product that has no customer id. Ask how the code knows whose row it is. If the answer is "we join to another table", check every query that forgot to.
+</Work>

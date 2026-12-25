@@ -1,0 +1,27 @@
+<NetworkScene at={1} />
+
+It's the Friday before a holiday weekend and the shop's site is down. Nobody has broken in. The office line is full of junk. This is **denial of service**. When the junk comes from many machines at once, it's *distributed*: DDoS.
+
+Many of those machines belong to a **botnet**, a crowd of infected devices under one controller. Cheap cameras with factory passwords are a favourite.
+
+### Making a small push into a big one
+
+An attacker can also get innocent servers to do the shouting. They send a small question to a public server, with the shop's address forged as the sender. The large answer goes to the shop. This is **amplification**.
+
+CISA lists how many bytes come back for each byte sent (2014, revised 2019): DNS 28 to 54, NTP 556.9, Memcached 10,000 to 51,000 [cisa-amp].
+
+<Amplification />
+
+Pick a service and change how much the attacker sends. Compare what arrives with a normal office line.
+
+It works with protocols that answer without checking that the asker is real. When you design a service, never let a stranger's small request cost you a lot of work.
+
+### What to do
+
+You can't filter this at your own door, because the line in front of the door is what's full. Someone with a much bigger line has to absorb it. In late 2025 Cloudflare reported an attack of 31.4 Tbps, a record then, that lasted 35 seconds [cf-ddos]. In the third quarter of 2026, 96% of the network-layer attacks it saw ended within 10 minutes [cf-ddos-q3]. Protection must already be on.
+
+**Change 2:** a protection service in front of the website. The site gets its own line and a new, unpublished address, and accepts visitors only from that service. The router drops outgoing packets with forged addresses.
+
+<Tradeoff title="A DDoS protection service in front of a small website"
+  gain={["Floods are absorbed before they reach your line", "It works at 3 am without you"]}
+  cost={["The provider can usually read your traffic", "If it goes down, so do you", "Useless if the server's real address still answers"]} />

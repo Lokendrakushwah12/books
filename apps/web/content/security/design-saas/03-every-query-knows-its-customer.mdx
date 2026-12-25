@@ -1,0 +1,47 @@
+<TenantScene at={2} />
+
+An engineer adds a "recent leave" page on a Friday. The query filters by employee id and forgets the customer id. Tests pass, because the test database has only one customer. Broken access control is first in OWASP's 2025 list of web risks [owasp-top10], and this is what it looks like.
+
+| Option | Weakness |
+|---|---|
+| Each engineer remembers the filter | Somebody will forget |
+| A shared data layer adds it | A hand-written query goes round it |
+| The database enforces it | Needs careful setup |
+
+**Pick:** the last two together. The app sets the customer once per request, and row rules in the database hide every other row. The database half is a rule on each table, here in Postgres:
+
+```sql
+ALTER TABLE leave ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_company ON leave
+  USING (customer_id = current_setting('app.customer_id')::bigint);
+```
+
+The app's half says which company is asking:
+
+```ts
+// The customer comes from the session, never from the URL or the body.
+async function forCustomer<T>(session: Session, work: (tx: Tx) => Promise<T>) {
+  const db = await directory.databaseFor(session.customerId) // throws if unknown
+  return db.transaction(async (tx) => {
+    // "true" means: forget this value when the transaction ends
+    await tx.query("select set_config('app.customer_id', $1, true)", [session.customerId])
+    return work(tx)
+  })
+}
+```
+
+**Why:** with 25 engineers, a forgotten filter is certain sooner or later. Now the query returns only this company's rows, not those of 3,000 companies.
+
+Two details decide whether this works. The value must end with the transaction, or the next request on that connection inherits it. And the app's database account must not own the tables or be able to switch the rules off, because owners often skip them.
+
+**Pick differently when** your database has no row rules. Then make the shared data layer the only code that holds the database password.
+
+### The places that aren't the database
+
+Caches, file storage, search indexes and background jobs need the customer id too. Put it in every cache key, file path and job. Random record ids help a little, but they are only an extra layer [owasp-idor].
+
+<Work>
+Create two test customers. Sign in as A, then request every address in your API using B's ids. Run it on each change. Anything except "not found" fails the build.
+</Work>
+
+**Added to the design:** the customer context, and the row rules.

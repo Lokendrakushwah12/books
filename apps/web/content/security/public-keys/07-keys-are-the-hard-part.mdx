@@ -1,0 +1,29 @@
+A team encrypts its customer table with AES-GCM, correctly. The key sits in the same repository as the code, and a copy of the repository is on forty laptops. The mathematics is perfect, and anyone with an old laptop can read the table.
+
+### Where a key can live
+
+| Place | What a thief needs |
+|---|---|
+| In the code | Any copy of the repository, even an old one |
+| In an environment variable or secrets manager | The running service, or permission to read the secret |
+| In a key service or **hardware security module** that never hands the key out | Permission to use it, for as long as that lasts |
+
+The last row changes the damage. An intruder can ask the service to decrypt things while they're inside, and each request can be logged and limited. They can't take the key home.
+
+Calling that service for every row is slow. **Envelope encryption** fixes it: a data key encrypts the rows, and the key service encrypts the data key. You store the locked data key next to the data.
+
+<Tradeoff title="Key service vs a key in your own config"
+  gain={["The master key can't be copied out", "Every use can be logged and permissioned", "Changing the master key doesn't mean re-encrypting all rows"]}
+  cost={["If it's down, you can't unlock new data keys", "Extra delay and a bill per call", "Whoever sets its permissions holds the real power"]} />
+
+### Changing keys
+
+**Rotation** means moving to a new key on purpose. Store a key id with every ciphertext. New data uses the new key, old data is read with the old one, and a background job re-encrypts until the old key can go. Check your backups first, since they may still need it.
+
+Rotation isn't repair. If a key leaked, whatever the thief already copied stays readable. Treat it as a data breach (chapter 16), and replace the key at once. Deleting it from the latest commit isn't enough.
+
+Losing a key is the opposite disaster: the data is gone for you too. Keep a protected second copy, and test that you can restore from it.
+
+<Work>
+Pick your most important key. Who can read it? When did it last change? How long would changing it take today? Practise once, before you have to.
+</Work>

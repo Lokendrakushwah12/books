@@ -1,0 +1,25 @@
+Two people argue for an hour about whether a payment provider is "trusted". One means "we rely on it". The other means "it deserves it". Both are right. These pairs are worth separating early.
+
+### Trusted and trustworthy
+
+Say you install a chat plugin, and it can read your whole customer table. If its author goes bad, you're in trouble. That makes the plugin **trusted**, even if nobody has ever read its code. The word only says how much it could hurt you. Whether it deserves that position is a separate question, and if the answer is yes, it's **trustworthy**.
+
+Your cloud provider's administrators are trusted as well, whether you like them or not. So "trusted" is no compliment. It's a list of things that can hurt you, and you want that list short.
+
+### Intact and authentic
+
+A message has **integrity** if nobody has altered it. It's **authentic** if, besides that, it comes from who it claims to and belongs to now. Say your deploy tool accepts a signed "release version 41" order. An attacker records it, and sends it again next month to bring back an old bug. Not a byte has changed. It's intact, and it's still an attack. Chapter 5 shows how to make messages expire.
+
+### Secrecy, confidentiality and privacy
+
+One payslip shows all three:
+
+- The employee would rather their salary weren't office gossip. That wish, and their say in who knows, is **privacy**.
+- The payroll clerk has to see the number and mustn't repeat it. That duty is **confidentiality**.
+- The file opens only for the payroll group. That is **secrecy**: what the access rules achieve, whatever anyone feels about it.
+
+You can have secrecy and still lose privacy. Encrypt every message between a user and a debt advice service, and the bare fact that they talk each week still tells a story. That is **metadata**: data about the communication, such as who, when and how often. Encryption alone doesn't hide it.
+
+<Work>
+List the outside services, libraries and people your product trusts, in the sense above. For each, write what happens if it turns hostile. Remove one you don't need.
+</Work>

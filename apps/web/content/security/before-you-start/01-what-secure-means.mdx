@@ -1,0 +1,26 @@
+A friend asks whether your invoicing app is secure. You can't answer yet, because the question is missing two halves: which harm, and caused by whom?
+
+Start with the harm. Most of them fall into three groups.
+
+| Property | Plain meaning | How an invoicing app loses it |
+|---|---|---|
+| **Secrecy** | Only the right people can read it | A customer opens another customer's invoice |
+| **Integrity** | Only the right people can change it, and only in allowed ways | Someone swaps the bank account number on an invoice |
+| **Availability** | It works when people need it | The site is down on the last day of the month |
+
+The three can pull against each other. Extra copies of the data help availability, and each copy is one more place to steal it from. Locking an account after a few wrong passwords slows a guesser, and also lets a stranger lock you out on purpose.
+
+Now the second half. A padlock on a garden shed is secure against a passer-by and useless against someone with bolt cutters. The padlock didn't change, the opponent did. So "secure" is always short for a longer sentence: *this property holds, against this person, with these abilities*.
+
+Compare two claims about the same app:
+
+- "Our invoices are secure."
+- "A signed-in customer can't read another customer's invoices, even if they edit the web address."
+
+You can test the second one this afternoon. You can only nod at the first. The second is also honest about its limits: it says nothing about your own support staff, or about a thief with an administrator's laptop. Those need sentences of their own.
+
+<Note>
+Nothing is just "secure". Name the property and name the opponent, or you haven't said anything you can check.
+</Note>
+
+**Why this matters for this book:** every chapter is about one of these properties, against some opponent. Chapter 1 turns the long sentence into a short written policy, and chapter 2 is about the opponents.

@@ -1,0 +1,23 @@
+Your reporting service only reads orders. It connects to the database as the owner, because that was the password in the example config. One bug in its search box, and an attacker can delete every table.
+
+**Least privilege** means each person and program gets what its job needs and nothing more. It doesn't prevent the bug. It decides how bad the bug is. With a read-only account, limited to two tables, the same mistake leaks some orders and destroys nothing.
+
+It has a cost. Narrow rights break things, usually during a release, and people respond by granting everything "for now". Start with what matters most: production databases, cloud keys, build systems. For rare jobs, grant access for an hour and let it lapse.
+
+### Tricking a program that has more rights than you
+
+Picture an export service. You send it a report and a file name, and it saves the file. The service may write anywhere on the disk, because it also keeps the billing log. A user asks for a report to be saved under the billing log's name. The user couldn't touch that file. The service could, and did.
+
+This is the **confused deputy**: a program acting for you, using its own rights where it should have used yours. Nobody broke into anything. The service simply never asked whose request this was.
+
+You'll meet it again in chapter 10. A server that fetches any web address a user types is a confused deputy. So is a browser that attaches your login cookie to a request another site started.
+
+There are three fixes, best first:
+
+1. **Carry the caller's right along.** The user passes a key that works only for their own folder.
+2. **Check as the caller.** Ask "may this user write here?", not "may I?"
+3. **Shrink the deputy.** Give exports their own account that can't reach the billing log.
+
+<Note>
+When a program acts for someone, it should be able to do no more than that person could.
+</Note>

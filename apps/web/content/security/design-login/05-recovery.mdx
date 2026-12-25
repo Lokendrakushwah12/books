@@ -1,0 +1,26 @@
+<LoginScene at={4} />
+
+A user writes: "New phone, lost my codes, can't remember my password." An attacker writes the same message, word for word. Recovery is a second way to sign in, so it deserves the same care as the first.
+
+| Option | Problem |
+|---|---|
+| Security questions | Answers can be guessed or looked up |
+| A support agent decides | 3,000 a day for 6 people, and agents can be talked round (chapter 3) |
+| Emailed link alone | Whoever holds the inbox holds the account |
+| Emailed link plus something else | Slower for people who lost everything |
+
+**Pick:** split it by what was lost.
+
+- **Lost the password only.** Email a link that is random, single use and expires. It resets the password and nothing else. A second factor is still required if the account has one. Don't sign the user in automatically, and offer to end other sessions [owasp-reset].
+- **Lost the second factor.** Use another passkey, or a recovery code saved at sign-up.
+- **Lost all of it.** Email a link, start a 3-day wait, and send notices to every address and device we know. Any of them can cancel.
+
+**Why:** no human is needed, so 500 cases a day per agent becomes a handful of odd ones. The wait costs an honest user three days, but it costs an attacker their secrecy.
+
+**Pick differently when** each account is worth far more than $800. Then pay for an identity check by trained staff. With 60 employees instead of 2 million users, a manager who knows the person is better than any link.
+
+Support agents can explain and can start the slow path. They can't skip it. Build no "just this once" button, because that is what a caller will ask for.
+
+When an email address changes, notify the **old** one too. And show users a list of signed-in devices, with a button to remove each. That is how someone gets rid of the former partner's tablet.
+
+**Added to the design:** the recovery flow, and a notifier that reports every sensitive change.

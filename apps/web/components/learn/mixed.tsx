@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { getBook } from "@/books"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardEyebrow, CardGroup, CardHeader } from "@/components/ui/card"
+import { shuffled } from "@/components/learn/recall"
 import { heroIcons } from "@/lib/icons-hero"
 
 // ponytail: mixed drills aren't scheduled; add them to the SRS queue if people come back for them.
@@ -34,7 +35,7 @@ export function MixedPractice({ bookSlug }: { bookSlug: string }) {
         </CardHeader>
         <CardContent className="grid gap-3 pb-4">
           <div className="grid gap-2 sm:grid-cols-2">
-            {s.options.map((o) => (
+            {shuffled(s.options, s.id).map((o) => (
               <Button
                 key={o}
                 variant={pick ? (o === s.answer ? "primary" : o === pick ? "secondary" : "ghost") : "secondary"}

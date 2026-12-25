@@ -1,0 +1,29 @@
+<TenantScene at={5} />
+
+Data leaves through doors you built on purpose. Three of them need a decision.
+
+### Exports
+
+HR downloads all 8,000 employees into a spreadsheet. That's a real need, and also what a thief would do first. **Options:** no bulk export, a free button, or a controlled job. **Pick** the job: HR role only, a fresh sign-in check, a download link that expires after an hour, and a notice to the other HR users. **Pick differently when** customers export every night. Give them a narrow API key instead of a person's login.
+
+Reports leak too. "Average salary in a team of 2" tells each of them the other's pay. Hide groups under a minimum size, and watch for answers that can be subtracted (chapter 12).
+
+### Logs
+
+Record who read or changed what, for which customer, and when. Our own staff's visits go in as well. Send it to a separate store that the app can add to but not edit. Log record ids, never salaries, or the log becomes a second copy of the secrets.
+
+One test: if B's data is seen, can you name the records within a day? European regulators must often be told within 72 hours of someone becoming aware of a breach [gdpr-33], so customers will ask fast.
+
+### Deletion
+
+The contract says 30 days. Backups are the hard part, since you can't easily remove one customer from them.
+
+| Option | Problem |
+|---|---|
+| Edit old backups | Slow, and risks breaking them |
+| Let backups expire | They can't be kept long |
+| A key per customer, destroy the key | Many keys to protect |
+
+**Pick:** delete live data within 2 days, and keep backups for 28. That adds up to 30. Keep a list of deleted customers and apply it again after any restore. **Pick differently when** you must keep backups for a year: then use a key per customer.
+
+**Added to the design:** the export job, the audit log, and the deletion job.

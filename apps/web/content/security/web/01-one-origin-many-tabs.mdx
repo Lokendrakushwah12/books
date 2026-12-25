@@ -1,0 +1,30 @@
+You have your bank open in one tab and a page of dubious football streams in another. Both run code in the same browser, on the same laptop. Why can't the football page read your balance?
+
+Because the browser keeps sites apart by **origin**. An origin is three things together: the scheme, the host and the port [mdn-sop]. Change any one of them and it's a different origin.
+
+| Compared with `https://shop.example.com` | Same origin? |
+|---|---|
+| `https://shop.example.com/cart` | Yes, only the path differs |
+| `http://shop.example.com` | No, the scheme differs |
+| `https://api.example.com` | No, the host differs |
+| `https://shop.example.com:8443` | No, the port differs |
+
+The **same-origin policy** is the rule that script from one origin can't read data that belongs to another. It is the wall most web security leans on.
+
+### What the wall doesn't do
+
+It mostly stops reading, not sending. The football page can still show an image from your bank, or submit a form to it. It just can't see the reply. That gap is the reason for the section on unwanted requests, later in this chapter.
+
+It also doesn't look inside an origin. Any script running in your page has the full power of your page, whether you wrote it, an advertiser did, or an attacker slipped it into a comment.
+
+### Opening a door on purpose
+
+Sometimes your app at one origin needs to read from your API at another. **CORS** (cross-origin resource sharing) is a set of response headers by which a server says which other origins may read its replies. It loosens the wall; it never adds protection. So list the exact origins you own. Don't copy back whatever origin the request claims, least of all on replies that depend on the user's cookie, because that lets every site in.
+
+<Note>
+The browser protects origins from each other. Nothing protects your page from code you let into it.
+</Note>
+
+<Work>
+Do you host files that users upload? Serve them from a separate domain, so that a hostile file never runs with your app's origin.
+</Work>

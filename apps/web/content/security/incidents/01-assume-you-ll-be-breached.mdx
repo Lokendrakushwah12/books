@@ -1,0 +1,31 @@
+<IncidentScene at={0} />
+
+It's 05:05 on a Friday at Larkfield Haulage, a made-up firm with 60 people, two depots and one IT manager, Priya. The night dispatcher opens the order screen and finds a message instead: your files are locked, we have copies, pay us. This is **ransomware**: attackers scramble your files with a key only they hold, and usually steal a copy too, so they can threaten you twice. We'll follow Larkfield through this chapter.
+
+Here is what nobody there knew yet.
+
+| Day | What happened |
+|---|---|
+| 1, Monday | Someone signs in to remote access as a contractor who left last year. The password was stolen elsewhere. There's no second factor |
+| 3 | An old bug in the dispatch server gives them administrator rights |
+| 9 | They copy out 40 GB of files |
+| 10 | They switch off the antivirus on one server |
+| 11 | They delete the nightly backups |
+| 12, Friday 04:20 | They start locking files |
+
+It isn't a rare story. Ransomware was involved in 48% of the breaches in Verizon's 2026 report [dbir].
+
+Notice how much time there was. Between day 1 and day 12 there were several chances to turn a disaster into a bad afternoon. A firm that only plans to keep attackers out has no plan for those days. NIST's framework has six functions, and three of them, Detect, Respond and Recover, are about what comes after prevention fails [nist-csf].
+
+So plan for it, on two pages:
+
+- who decides, and who stands in when they're asleep
+- phone numbers, **on paper**, for staff, insurer, lawyer and outside experts
+- which systems must come back first
+- who may switch things off without asking
+
+Then rehearse. Put people in a room for an hour, read them the first paragraph of this section, and ask what they'd do. The gaps show up quickly, and an hour is all it costs.
+
+<Work>
+Print your contact list and put it where you could find it with every computer in the building switched off.
+</Work>

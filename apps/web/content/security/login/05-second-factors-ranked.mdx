@@ -1,0 +1,23 @@
+Proofs of identity come in three kinds: something you **know** (a password), something you **have** (a phone, a key) and something you **are** (a fingerprint). A **second factor** adds a proof of a different kind, so that stealing one isn't enough. Two passwords are still one kind.
+
+From strongest to weakest:
+
+| Factor | How it can fail |
+|---|---|
+| Passkey or hardware security key | Losing it, or a weak way back in |
+| App prompt where you type a number shown on screen | A convincing fake page that shows the same number |
+| Code from an authenticator app | A fake page that passes the code on in time |
+| Code by SMS or voice call | The same, plus someone taking over the phone number |
+| Code by email | Whoever has the mailbox has everything |
+
+Only the first resists phishing. A code proves that you have the phone. It says nothing about *which site* you typed it into. NIST doesn't count typed codes as phishing-resistant, restricts SMS and voice, and rules out email for login codes [nist-63b].
+
+The phone number risk has a name, **SIM swap**. The attacker persuades the phone company that they're you and need a new SIM, and your codes go to them.
+
+Plain "Approve?" prompts have their own weakness. An attacker with the password sends them until a tired person taps yes. Typing a number stops the careless tap. The US agency CISA calls that an interim step on the way to phishing-resistant login [cisa-phish].
+
+### A weak second factor still beats none
+
+In Google's 2019 study of its own accounts, an SMS code blocked all automated bots, 96% of bulk phishing and 76% of targeted attacks. An on-device prompt managed 100%, 99% and 90%. Nobody relying only on security keys fell to targeted phishing [google-2sv].
+
+So the choice depends on who's after you (chapter 2). For a recipe site, an app code is plenty. For your own administrators, require security keys or passkeys. There are few of them, and they can open everything.

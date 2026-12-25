@@ -255,7 +255,72 @@ build time and put them in `lesson.js` as constants with a comment.
   for the celebrity case, then the hybrid: push for most, pull for the few.
 - **Numbers:** 50 million writes for one post at 50M followers (the figure's predict question).
 
-## After the twelve
+### Learn Security Engineering
+
+Book sub-brand on the end card: `Learn Security Engineering · <n.n>`. Videos are defensive: show what fails and what stops it, never a
+recipe. Every number below was worked out from the figure's defaults (2026-12-25).
+
+**13. What a leaked password file is worth** (`login/02-store-it-so-a-leak-hurts-less`, slug `guess-time`, end card 4.2, ~45 s)
+- **Claim:** The same password lasts hours or thousands of years, depending only on how the site stored it.
+- **Figure:** one password, two bars on a ten-times-per-step scale: fast hash (rose) and slow hash (green).
+- **Beats:** the file leaks · the thief guesses at home, as fast as they can pay for · fast hash: about five hours · slow hash, same password: about ten thousand years · a common password falls in about eight minutes even so.
+- **Numbers:** `GuessTime.tsx`: 95⁸ ÷ 2 tries; 10 machines × 20 billion/s = 4.6 h; 10 × 1,000/s = 10,500 years; 10 million common ÷ 2 ÷ 10,000/s = 500 s. Say they are example speeds.
+
+**14. The recorded badge** (`protocols/02-replay-and-how-to-stop-it`, slug `replay`, end card 5.2, ~45 s)
+- **Claim:** Encrypting a message doesn't stop someone sending it again. A fresh question does.
+- **Figure:** badge, door, and a listener between them with a recorder; messages travel as dots.
+- **Beats:** the badge says its number · recorded, played back, the door opens · scramble it: the recording still works · the door asks a new random question each time · yesterday's answer doesn't fit.
+- **Numbers:** none.
+
+**15. The picture that survived encryption** (`secret-keys/03-blocks-and-modes`, slug `block-modes`, end card 6.3, ~40 s)
+- **Claim:** A strong cipher used block by block still shows the picture.
+- **Figure:** the padlock grid from `BlockModes.tsx` in its three states.
+- **Beats:** 576 squares, three colours · encrypt each square alone · same in, same out: the padlock is still there · nobody broke the cipher · mix in a counter: noise.
+- **Numbers:** 24 × 24 = 576 blocks; 3 different results, then 576.
+
+**16. A secret agreed in public** (`public-keys/01-agree-on-a-key-in-public`, slug `key-exchange`, end card 7.1, ~55 s)
+- **Claim:** Two strangers can end up with a number nobody else has, while everyone listens.
+- **Figure:** Asha, a listener, Ben. The public numbers cross the middle; the secrets never do.
+- **Beats:** everyone knows 5 and 23 · Asha picks 6 and sends 8 · Ben picks 15 and sends 19 · both reach 2 · the listener has 8 and 19 and is stuck · real numbers are hundreds of digits long · but who is on the other end? Certificates answer that.
+- **Numbers:** `KeyExchange.tsx`: 5⁶ mod 23 = 8; 5¹⁵ mod 23 = 19; 19⁶ mod 23 = 8¹⁵ mod 23 = 2.
+
+**17. Input that spills over** (`software-bugs/02-overflowing-a-buffer`, slug `stack-smash`, end card 9.2, ~40 s)
+- **Claim:** Input that is too long writes over the note saying where the program goes next.
+- **Figure:** the row of byte squares from `StackSmash.tsx`: 8 for the name, then 4 for the return address.
+- **Beats:** room for eight · eight arrive, fine · twelve arrive, and four land on the return address · a marker in between gets noticed, and the program stops · check the length first and nothing spills.
+- **Numbers:** 8 bytes of room, 12 sent, 4 past the end. Concept only: no code, no addresses.
+
+**18. When text becomes a command** (`web/02-injection`, slug `injection`, end card 10.2, ~40 s)
+- **Claim:** Glue user text into a query and the user writes part of the query. Send it separately and they can't.
+- **Figure:** the query as one strip, the user's part coloured, with rows returned below (from `InjectionLab.tsx`).
+- **Beats:** an email goes in, one row comes back · a name with an apostrophe breaks it · a trick returns all four rows · command first, value separately: the same trick finds nobody.
+- **Numbers:** 1 of 4, error, 4 of 4, 0 of 4.
+
+**19. Small questions, huge answers** (`networks/02-floods-and-amplification`, slug `amplification`, end card 11.2, ~45 s)
+- **Claim:** An attacker with a small line can fill a big one by getting others to answer.
+- **Figure:** thin arrow to a row of servers, thick arrow to the victim; the victim's line as a tube that fills.
+- **Beats:** a question with your address on it · the answer goes to you, 54 times larger · 100 megabits becomes 5.4 gigabits · with memcached, up to 51,000 times: 5.1 terabits · stop false addresses at the source, and have a bigger line in front.
+- **Numbers:** `Amplification.tsx`, CISA's upper factors [cisa-amp].
+
+**20. Two harmless totals** (`private-data/02-small-counts-and-differencing`, slug `small-counts`, end card 12.2, ~45 s)
+- **Claim:** Two answers that name nobody can give away one person. Noise hides them, until you ask too often.
+- **Figure:** eight salary blocks, two totals, one subtraction.
+- **Beats:** only totals are allowed · all eight: 504 thousand · all but the newest: 414 · the difference is Asha: 90 · add noise and the difference blurs · ask two hundred times and it comes back.
+- **Numbers:** `SmallCounts.tsx`: 504 − 414 = 90. Made-up salaries.
+
+**21. Mostly honest people** (`money/04-finding-fraud-among-millions`, slug `false-alarms`, end card 13.4, ~45 s)
+- **Claim:** When fraud is rare, a very good detector still flags mostly honest people.
+- **Figure:** a field of dots; the flagged ones pulled aside, about 1 in 11 of them rose.
+- **Beats:** catches 99%, wrong 1% of the time · 100,000 payments, 100 are fraud · it catches 99 · it also flags 999 honest people · so a flag is right 9% of the time · lower the false alarms first.
+- **Numbers:** `FalseAlarms.tsx`: 99 ÷ (99 + 999) = 9.0%.
+
+**22. Layers, and what they share** (`building/03-layers-and-what-they-share`, slug `layers`, end card 15.3, ~45 s)
+- **Claim:** Independent layers multiply. One shared weakness takes most of that away.
+- **Figure:** 1,000 attacks passing three walls; then a side door through all three.
+- **Beats:** each layer misses one in ten · after three, one in a thousand · now all three have one admin account · stolen twice in a hundred · about 21 in a thousand get through · more layers don't help; move one away from what they share.
+- **Numbers:** `Layers.tsx`: 0.1³ = 0.001; 0.02 + 0.98 × 0.001 = 0.021.
+
+## After these
 
 Only make more if ROADMAP 5b's measure (watchers' recall against non-watchers') shows a gain. When
 the cards run out, the next candidates are the arithmetic figures ROADMAP lists as skipped, chosen

@@ -1,0 +1,20 @@
+A team spends a month encrypting its customer database. Meanwhile a nightly job writes a plain copy to a shared storage bucket for the analysts. Nobody will attack the encryption. They'll read the copy.
+
+This is normal. An attacker isn't sitting your exam and has no need to beat your best defence. They need one way in, and they'll take the cheapest.
+
+How did the team miss it? They drew the boundary in the wrong place. Ask them what "the system" is and they'd point at the database. For the person who wants the data, it's the database, the nightly job, the bucket, the eleven analysts, the laptops they work on, and the company that hosts it all. One of the analysts reuses a password. That's in the system too, whether it's on the diagram or not.
+
+So draw the boundary the way the attacker does, with people inside it.
+
+Then walk round it. For the one thing you most want to protect, ask:
+
+- **Where else does it exist?** Backups, logs, exports, test databases, laptops, email attachments.
+- **Who can get it by asking?** Support staff, a new contractor, someone who calls and sounds stressed.
+- **What happens when the normal way fails?** Password resets, manual overrides, the "temporary" account from last year.
+- **Which supplier has it too?** Analytics, email delivery, payroll.
+
+You won't close every path, and you shouldn't try. The point is to notice when one door has five locks and the window beside it is open. Moving effort from the door to the window costs little and buys a lot.
+
+<Note>
+Your security is roughly that of the easiest path to the thing you're protecting, not of the strongest wall around it.
+</Note>

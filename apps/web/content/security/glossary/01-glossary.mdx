@@ -1,0 +1,183 @@
+The main terms the book uses, each defined once in plain words.
+
+- **Access control list / ACL:** A list kept with an object, saying who may use it and how.
+- **Access matrix:** A grid of who may do what to which thing. Real systems store it in slices.
+- **Access proxy:** A gate in front of internal tools that checks the person and the device on every request.
+- **Amplification:** Using small questions with a forged sender address to make servers send large answers to a victim.
+- **Append-only log:** A record that can be added to but not edited or deleted.
+- **Argon2id:** A widely recommended slow hash for passwords. It costs memory as well as time.
+- **ASLR (address space layout randomisation):** Putting parts of a program at different addresses on each run, so an attacker can't know where to aim.
+- **Associated data:** Information that isn't hidden but is covered by the tag in authenticated encryption, such as a record's owner.
+- **Assurance:** The evidence that a defence really works.
+- **Attack tree:** A diagram with a bad outcome at the top and the ways to reach it below, split until each is something a person could do.
+- **Audit log:** A record of who read or changed what, and when, kept where the people it describes can't edit it.
+- **Authentic (message):** Unaltered, from who it claims to be from, and current.
+- **Authenticated encryption / AEAD:** Encryption that also detects any change to the message. AES-GCM is the usual one.
+- **Availability:** The system works when people need it. One of the three classic goals, with secrecy and integrity.
+- **Base rate:** How common something is to begin with. When fraud is rare, even a good detector flags mostly honest people.
+- **Bell-LaPadula:** A rule set for keeping secrets: no reading above your level, no writing below it.
+- **BGP (border gateway protocol):** How networks tell each other which addresses they can reach. A network can announce addresses that aren't its own.
+- **Biba:** Bell-LaPadula turned over to protect correctness: trusted things take no input from less trusted ones.
+- **Biometric:** A body feature, such as a fingerprint, used to recognise a person.
+- **Birthday problem:** Matches between random values turn up far sooner than you'd expect, after about the square root of the number of possible values.
+- **Blameless review:** A review after an incident that looks for what made a mistake easy, not for who made it.
+- **Block cipher:** A cipher, such as AES, that encrypts one fixed-size chunk at a time.
+- **Botnet:** Many infected devices belonging to other people, under one controller.
+- **Break-glass:** Emergency access that is given at once, with a reason recorded and someone told.
+- **Buffer overflow:** Writing past the end of the space set aside for some input, into whatever is next to it.
+- **Bug bounty:** A programme that pays outsiders for security flaws they report.
+- **Canary:** An early warning. In memory, a random value that reveals an overwrite. In a deploy, the small first share of traffic that gets the new version.
+- **Capability:** Something a program or person holds that proves a right, like a hotel key card or a signed link.
+- **CAPTCHA:** A puzzle meant to tell people from programs.
+- **Certificate authority:** An organisation that signs certificates. Browsers and systems keep a list of the ones they trust.
+- **Certificate transparency:** Public logs of issued certificates that can only be added to, so owners can spot ones they didn't ask for.
+- **Certificate:** A signed file that says which public key belongs to a name, and for how long.
+- **Chargeback:** A card payment taken back from the shop after the customer disputes it.
+- **Check then use:** A race in the gap between checking a rule and acting on it.
+- **Chinese Wall:** A rule that depends on history: once you've seen one side's secrets, you can't see its rival's.
+- **Ciphertext:** The scrambled result of encryption.
+- **Collision:** Two different inputs with the same hash.
+- **Command injection:** User input that ends up being run as a system command.
+- **Compartment:** A set of records that the same people may see.
+- **Confidentiality:** The duty to keep someone else's secret.
+- **Confused deputy:** A program tricked into using its own rights for someone who lacks them.
+- **Container:** A group of processes with its own view of the system, sharing the operating system's core with others.
+- **Containment:** Stopping an attack from spreading before you repair anything.
+- **Content Security Policy / CSP:** A header that tells the browser which scripts may run on a page.
+- **Cookie:** A small piece of text a browser keeps for a site and sends back with later requests.
+- **Coordinated disclosure:** Reporting a flaw privately, giving the maker a fixed time to fix it, then publishing.
+- **CORS (cross-origin resource sharing):** Response headers by which a server lets chosen other sites read its replies.
+- **Credential stuffing:** Trying logins leaked from one site on other sites.
+- **CSRF (cross-site request forgery):** Another site making your signed-in browser send a request you didn't intend.
+- **Data minimisation:** Holding only the personal data you need, as exactly and for as long as you need it.
+- **DDoS (distributed denial of service):** Flooding a service from many machines so real users can't get through.
+- **Default deny / Deny by default:** Refusing everything that isn't explicitly allowed.
+- **Defence in depth:** Several layers of protection, so that one failure isn't enough.
+- **Differencing:** Subtracting one allowed answer from another to work out a forbidden one.
+- **Differential privacy:** Adding measured random noise so results look almost the same with or without any one person.
+- **Diffie-Hellman:** A way for two sides to agree on a secret while others listen.
+- **Digital signature:** A value made with a private key that anyone can check with the public key.
+- **DNS (domain name system):** The system that turns names into network addresses.
+- **Double-entry bookkeeping:** Writing every movement of money twice, where it leaves and where it arrives, so the total is always zero.
+- **Doxxing:** Publishing someone's private details to invite harassment.
+- **Dual control:** Two people must approve the same action.
+- **Elliptic curve:** A kind of arithmetic that gives strong public-key cryptography with short keys.
+- **Envelope encryption:** Encrypting data with one key, and that key with another.
+- **Epsilon:** The number that sets how much privacy differential privacy gives. Smaller means more noise and more privacy.
+- **Expected loss:** What one incident costs, times how many you expect in a year.
+- **Externality:** A cost that lands on someone outside the deal.
+- **Firewall:** A device or program that decides which connections may pass between networks.
+- **Forward secrecy:** A stolen long-term key can't open conversations recorded earlier.
+- **Freshness:** Assurance that a message was made now and not recorded earlier.
+- **Fuzzing:** Feeding a program masses of odd input to see what breaks.
+- **GDPR (general data protection regulation):** Europe's law on personal data.
+- **Hash:** A short, fixed-size fingerprint of data that can't be turned back.
+- **HMAC:** The common kind of message authentication code, built from a hash function.
+- **Honeypot:** Bait with no real use, so any touch is a warning.
+- **HSM (hardware security module):** A device that uses keys on request and doesn't hand them out.
+- **Idempotent:** Doing it twice has the same effect as doing it once.
+- **Identifier:** A name for someone or something, which proves nothing by itself.
+- **IDOR (insecure direct object reference):** Reaching someone else's record by changing an id, because nobody checked whose it was.
+- **Initialisation vector / IV:** A start value, not secret, that makes two encryptions of the same message differ.
+- **Injection:** Input meant as data that gets run as instructions.
+- **Insider:** Someone who already has legitimate access: staff, a contractor, a supplier's engineer.
+- **Integer overflow:** A number passing its largest value and wrapping round to a wrong one.
+- **Integrity:** Data changes only in allowed ways, by allowed people.
+- **Intrusion detection:** Watching logs and traffic for signs of an attack.
+- **Kerberos:** A login system used in many company networks, built on tickets from a trusted server.
+- **Kerckhoffs's principle:** A system should stay safe even if the attacker knows everything except the key.
+- **Kernel:** The core of the operating system, which controls everything else.
+- **Key service:** A service that keeps keys and uses them for you, so they are never copied out.
+- **Lateral movement:** An intruder moving from one machine to others on the same network.
+- **Least privilege:** Each person or program gets only the access its job needs.
+- **Liability:** Who has to carry the loss.
+- **Lock-in:** What makes it painful to leave a product, such as your data and habits being inside it.
+- **Lockfile / Lock file:** A record of the exact version and fingerprint of every package used.
+- **MAC (message authentication code):** A short tag, made with a shared secret key, that shows a message wasn't changed.
+- **Malware:** Software that works against the owner of the machine.
+- **Mandatory access control:** Rules the system enforces and users can't change.
+- **Market for lemons:** A market where buyers can't see quality, so the bad pushes out the good.
+- **Memory safety:** A guarantee that a program only touches memory it is meant to.
+- **Metadata:** Data about a communication, such as who, when and how often.
+- **Mode of operation:** The rule for using a block cipher on data longer than one block.
+- **Mutual TLS:** TLS where the client also proves who it is with a certificate.
+- **Network effect:** A product becoming worth more as more people use it.
+- **Nonce:** A value that must be used only once with a given key.
+- **NX (no-execute):** Marking memory so that data can't be run as code. Also called DEP.
+- **Offline guessing:** Testing passwords against a stolen table, with no limit but the attacker's hardware.
+- **One-time pad:** A cipher with a random key as long as the message, used once. Unbreakable and impractical.
+- **Online guessing:** Trying passwords at the real login page, where the site can limit the tries.
+- **Origin:** The scheme, host and port of a web address, taken together.
+- **Output encoding:** Turning special characters into harmless versions for the place they will appear.
+- **Padding oracle:** A server whose replies reveal whether padding was valid, which lets an attacker decrypt messages.
+- **Parameterised query:** A database query whose command is fixed first and whose values are sent separately.
+- **Passkey:** A key pair that replaces a password and works only on the site it was made for.
+- **Password spraying:** Trying one common password on many accounts.
+- **PCI DSS (payment card industry data security standard):** The card industry's rules for anyone who handles card data.
+- **Pepper:** A secret key mixed into password hashes and kept away from the database.
+- **Perfect secrecy:** The ciphertext tells an attacker nothing about the message, however much computing power they have.
+- **Person-in-the-middle:** Someone who secretly sits between two parties and passes on or changes their messages.
+- **Personal data:** Anything about a person who can be identified, even indirectly.
+- **Phishing-resistant:** Giving a fake site nothing useful, even if the user is fooled.
+- **Phishing:** A message that pretends to be from someone you trust, to get a password, a payment or a click.
+- **Plaintext:** The readable data before encryption.
+- **Post-quantum:** Public-key methods meant to hold even against a large quantum computer.
+- **Privacy budget:** The total privacy you allow answers to use up before you stop answering.
+- **Private key:** The half of a key pair that stays with its owner.
+- **Protocol:** Agreed steps between parties who can't simply trust each other.
+- **Provenance:** A record of which source and which build produced a file.
+- **Pseudonym:** A code used in place of a name. It still links all of one person's records together.
+- **Public key:** The half of a key pair that can be shared with everyone.
+- **Push payment fraud:** Tricking someone into sending the money themselves.
+- **Quasi-identifier:** A fact that isn't a name but helps point to one person, such as a postcode or birth date.
+- **Race condition:** A bug where the result depends on which of two things happens first.
+- **Ransomware:** Malware that locks files, and often steals copies, to demand payment.
+- **Re-identification:** Matching a record without a name to a person by using facts you already have.
+- **Reconciliation:** Comparing your own records with an outside one, such as a bank statement.
+- **Reflection attack:** Sending someone's own question back so that they answer it for you.
+- **Relay attack:** Passing messages over a distance so that something far away seems near.
+- **Replay:** Sending a genuine message a second time.
+- **Repudiation:** Denying you did something when no record proves otherwise.
+- **Return address:** The stored note of where a program carries on when a function ends.
+- **Revocation:** Cancelling a certificate before its end date.
+- **Role (access):** A set of rights someone takes on, often for a time.
+- **Root certificate:** A certificate your browser or system trusts from the start.
+- **Salt:** A random value for each user, mixed into a password hash so that equal passwords look different.
+- **Same-origin policy:** The browser rule that script from one origin can't read another origin's data.
+- **SameSite:** A cookie setting that limits when requests started by other sites carry the cookie.
+- **Sandbox:** A restricted box for running code that may ask for only a few things.
+- **Sanitiser:** A library that keeps safe HTML tags and removes the rest.
+- **Second factor:** An extra proof of a different kind from the password.
+- **Secrecy:** Only the right people can read something.
+- **Security policy:** A few plain sentences saying what must stay true.
+- **Separation of duties:** Splitting a dangerous job so that no single person can finish it alone.
+- **Session id:** A long random string that links requests to a logged-in user.
+- **Session key:** A temporary key for one conversation.
+- **Side channel:** Information that leaks from how a result is produced, such as its timing or power use.
+- **SIM swap:** Taking over a phone number by fooling the phone company.
+- **Skimming:** Copying a card's data without its owner knowing.
+- **Slow hash:** A hash built to cost time and memory, so that guessing is expensive.
+- **SLSA:** A graded standard for how well a build can be trusted.
+- **Spear phishing:** Phishing written for one particular person.
+- **Spoofing:** Pretending to be someone or something else, such as by forging a sender's address.
+- **SSRF (server-side request forgery):** Tricking a server into sending a request to a place the attacker chose.
+- **Stalkerware:** An app that secretly reports a person's messages or location.
+- **Stream cipher:** A cipher that stretches a short key into random-looking bytes and combines them with the data.
+- **STRIDE:** A list of six kinds of threat, used to prompt ideas.
+- **Tenant:** A customer that shares software with others but must never see their data.
+- **Threat model:** A description of who may attack, what they want and what they can do.
+- **Threat modelling:** Asking how a design could be abused before you build it.
+- **Ticket (Kerberos):** A sealed, expiring message from a trusted server that lets its holder use one service.
+- **TLS (transport layer security):** The protocol behind `https`. It proves who the server is and protects data on the way.
+- **Tripwire:** A fake file or account that no honest person would touch, so any use is a warning.
+- **Trojan:** Malware that pretends to be something useful, so that you run it.
+- **Trusted (part):** Able to break your security if it fails. It says nothing about whether it deserves the trust.
+- **Use after free:** Using a piece of memory after giving it back.
+- **Virtual machine:** A complete operating system running on a shared physical machine.
+- **Virus:** Malware that hides inside other files.
+- **VPN (virtual private network):** An encrypted tunnel that joins a remote machine to a private network.
+- **Warning fatigue:** Ignoring warnings because most of them never matter.
+- **Weakest link:** Security that depends on the worst of many efforts.
+- **Worm:** Malware that copies itself between machines with no help.
+- **XSS (cross-site scripting):** An attacker's script running inside someone else's page.
+- **Zero trust:** Giving no access because of network location, and checking the person and device each time.

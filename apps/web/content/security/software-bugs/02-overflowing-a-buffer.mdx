@@ -1,0 +1,22 @@
+A form at a hotel desk has ten boxes for your surname. Someone with a longer name keeps writing, over the edge and into the next field, which says "room rate". The clerk types in whatever is there.
+
+A **buffer** is a fixed amount of memory set aside for some input. In C and C++, nothing checks the edge for you. If a program sets aside 64 bytes and copies in 100, the extra 36 land on whatever comes next.
+
+What comes next can matter a lot. When a program calls a function, it keeps the function's working data in an area called the **stack**. Close by, it keeps the **return address**: where to carry on when the function ends. Overwrite that, and the function "returns" to a place the attacker chose. A mistake about length has become control of the program.
+
+<StackSmash />
+
+Try a short input first, then one longer than the space it was given. Watch what it reaches, and in what order.
+
+This is old. In 1988 the Morris worm spread across the early internet partly through a program that never checked how long its input was.
+
+### Its relatives
+
+- **Reading too far.** The program returns more than it should, and neighbouring memory leaks out. Nothing crashes, so nobody notices.
+- **Use after free.** A program gives a piece of memory back but keeps its address. The memory is reused for something else, and the old address now points at a stranger's data. By 2020 this was the most common cause of bugs that let someone run code from far away.
+
+All of these are **memory-safety** bugs: the program touches memory it has no business touching.
+
+### Is this your problem?
+
+If you write TypeScript, Python, Java or Go, the language checks the edges for you. But the image library, database and browser beneath you may well be C or C++. You inherit their bugs, and your defence is to update them quickly (chapter 16).

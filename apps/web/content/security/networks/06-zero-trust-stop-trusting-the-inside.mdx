@@ -1,0 +1,27 @@
+<NetworkScene at={5} />
+
+The company lets people work from home. The quick answer is a **VPN**, an encrypted tunnel that would put a home laptop on the office network. But then whoever is on the network can reach whatever the staff zone can reach. A stolen laptop at a kitchen table is "inside".
+
+**Zero trust** drops the idea of an inside. NIST's description, from 2020, comes down to this: being on a certain network earns you nothing, all communication is secured, and access is granted per session by a policy that looks at the person, the device and how they behave [nist-zt].
+
+### What it looks like for 40 people
+
+Put a proxy in front of each internal tool. Every request passes through it, from the office or from home, and it asks:
+
+1. Who is this? A company login with a second factor (chapter 4).
+2. What are they using? A laptop on the company's list, up to date.
+3. May this person use this tool? Accounts staff can open the invoices, and the warehouse can't.
+
+Services prove themselves too. The database accepts the website because it holds the right credential, not because of the address it calls from.
+
+### What it costs
+
+You need an accurate list of people and devices, kept current when someone leaves. The login system becomes the thing everything depends on, so it needs the most care and a plan for the day it breaks. And the door camera will never do a modern login, so it stays behind the wall from change 4.
+
+For a small company that already uses hosted tools, much of this is one shared login with a strong second factor. Start there. Zones and logs stay: zero trust means not relying on the wall, not knocking it down.
+
+**Change 6:** no VPN. An access proxy checks person and device for every internal tool, and the office Wi-Fi is worth no more than a café's.
+
+<Note title="Rule of thumb">
+If being on the network is enough to get in, the network is your password, and everyone shares it.
+</Note>

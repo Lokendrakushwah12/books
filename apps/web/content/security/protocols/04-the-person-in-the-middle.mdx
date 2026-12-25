@@ -1,0 +1,26 @@
+<ProtocolsScene at={3} />
+
+Ana is in a café down the street with her phone in her pocket. Mallory's friend stands near her with one radio. Mallory stands at the office door with another.
+
+1. The door asks its question. Mallory's radio passes it to the café.
+2. Ana's phone hears a genuine question from her office door and answers.
+3. The answer travels back, and the door opens.
+
+Every message was fresh, genuine and correctly named. No key was stolen. Version 4 did what it promised: it proved that Ana's phone was **answering**. We had assumed that meant it was **here**.
+
+This is a **relay**, the simplest form of a **person-in-the-middle attack**, where someone sits between two parties and passes messages on, sometimes changing them. Car thieves have used it on keys that unlock as the owner walks up.
+
+### Version 5: prove you're near, or that you meant it
+
+More encryption won't help, because Mallory never needs to read anything. You need new evidence.
+
+- **Ask the owner.** The phone answers only after Ana unlocks it and taps "Open front door". In the café she'd wonder why.
+- **Measure the distance.** Radio covers about 30 cm in a billionth of a second, so a detour takes longer. Ultra-wideband radio chips can time it well enough. The timing must be part of the protected exchange, or Mallory will fake that too.
+
+<Tradeoff title="Doors that open as you walk up"
+  gain={["Hands stay free for bags and wheelchairs", "No queue at the door in the morning"]}
+  cost={["Relays work unless distance is measured", "Distance needs newer chips in every phone and reader", "Doors may open when nobody meant them to"]} />
+
+### The same attack on the web
+
+A fake login page is a relay: it passes your password and code to the real site. The web has one advantage. The page's address differs, so if the answer includes the address, it's useless elsewhere. That's how passkeys work (chapter 4). At our door the name was right and only the *distance* was wrong, so the name couldn't help.

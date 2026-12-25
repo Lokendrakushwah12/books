@@ -1,0 +1,23 @@
+Twelve teams each keep their own copy of the same database password. Eleven store it carefully. One pastes it into a chat. It makes no difference how good the eleven were.
+
+Not all security works like that. It helps to ask how separate efforts add up:
+
+| Pattern | The result depends on | Example | So spend on |
+|---|---|---|---|
+| **Weakest link** | The worst one | Who can leak a shared password | Raising the floor, or having fewer links |
+| **Sum of efforts** | Everyone together | Testing, reporting odd emails | More people, more hours |
+| **Best effort** | The strongest one | The design of your login library | One excellent person, not ten average ones |
+
+As a company grows, sum-of-efforts work gets better by itself, since more people are looking. Weakest-link work gets worse, since there are more people who might slip. That's why habits that were fine with five engineers fail with a hundred.
+
+Training everyone to be careful is the usual reply to a weakest-link problem, and it's the weak one. The better move is to change the pattern:
+
+- **Remove links.** Give each service its own short-lived credential, so there's no shared password to paste.
+- **Do it once, well.** Put permission checks, encryption and login in one shared library written by your best people. Now a best effort protects everyone.
+- **Add a second layer.** If one slip isn't enough to get in, the weakest link no longer decides alone (chapter 15).
+
+<Tradeoff title="One shared security library vs each team's own"
+  gain={["Your best work protects every team", "One fix reaches everyone", "Reviewers have one place to look"]}
+  cost={["One flaw hits everyone at once", "Teams wait for the owners", "It needs an owner for as long as it's used"]} />
+
+Attackers mostly don't care which link breaks. If they want any company, they look for the easiest one, and basic care moves you out of reach. If they want yours, they'll look for your weakest link, and only that one counts.

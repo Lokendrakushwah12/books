@@ -1,0 +1,28 @@
+<LoginScene at={2} />
+
+Picture a convincing fake of our sign-in page. A user types their password, then the six-digit code from their phone. The fake page passes both to us within seconds, and the attacker is in. Whatever we choose has to face that scene.
+
+| Option | Survives the fake page? | Trouble |
+|---|---|---|
+| Password only | No | One leak elsewhere opens the account |
+| Password and a texted code | No | Phone numbers can be hijacked |
+| Password and an authenticator app code | No | Users lose phones |
+| Passkey | Yes | Some users can't or won't use one |
+
+A passkey works only on the site it was made for, and it signs a fresh challenge from our server [webauthn] (chapter 5). The fake page gets nothing it can use.
+
+**Pick:** offer a passkey first to everybody. Keep the password path for people who need it. Any account with payouts on must have a passkey, or a password with an authenticator app.
+
+**Why:** 400,000 accounts can lose real money, so they carry the extra step. The other 1.6 million are invited, not forced. We leave out texted codes, which NIST treats as a restricted method [nist-63b].
+
+**Pick differently when** many payout users have no smartphone: a texted code beats nothing. In Google's 2019 study of its own accounts, it stopped 96% of bulk phishing and 76% of targeted attacks [google-2sv]. For your own staff, go stricter and require hardware security keys.
+
+### Don't say who has an account
+
+"No such user" tells a bot which addresses to keep. Give one message for every failure. Run the slow hash even when the account doesn't exist, or the quick reply gives it away. At sign-up and reset, say "check your email" either way.
+
+<Tradeoff title="Login system: requiring a second factor only for payout accounts"
+  gain={["1.6 million low-risk users sign in with less effort", "Fewer lost-phone cases for a small team", "The strongest check sits next to the money"]}
+  cost={["Accounts without payouts can still be phished", "Passwords must be longer, because some stand alone", "Two sets of rules to test and explain"]} />
+
+**Added to the design:** the passkey check and the password path with its second factor.

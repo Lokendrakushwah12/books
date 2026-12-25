@@ -1,0 +1,21 @@
+Two tools look alike, because both turn readable data into nonsense. They do different jobs.
+
+**Encryption** scrambles data so that it can be unscrambled later, by someone who has the **key**. A key is a secret value, usually a long random number. If your laptop encrypts its disk, a thief sees noise and you see your files.
+
+**A hash** turns data of any size into a short fixed-size value, a kind of fingerprint. There is no key and no way back. The same input always gives the same output, and changing a single letter gives a completely different one. A good hash also makes it impractical to find two inputs with the same fingerprint.
+
+| | Encryption | Hash |
+|---|---|---|
+| Needs a key? | Yes | No |
+| Can you get the data back? | Yes, with the key | No |
+| Good for | Reading it again later: messages, disks, backups | Checking for a match: is this the same file? |
+
+So which one for stored passwords? You never need to read a password again. You only need to check that what was typed matches. That calls for a hash, though a special slow kind, because attackers can guess likely passwords, hash each guess and compare. Encrypting them would leave a key that opens every password at once.
+
+And neither tool, on its own, proves who sent something. Anyone can compute a plain hash, so a person who swaps a file can swap its fingerprint too. For proof you need a secret mixed in, and that's a different tool.
+
+<Tradeoff title="Encrypting a stored value vs hashing it"
+  gain={["You can read the value again when you need it", "Works for things you must send on, such as a partner's API key"]}
+  cost={["A key now exists, and it must be stored and guarded", "Whoever steals the key can read every value"]} />
+
+**Why this matters for this book:** chapter 4 uses hashes for passwords, chapter 6 builds encryption that also notices changes, and chapter 7 shows how two strangers can agree on a key in public.

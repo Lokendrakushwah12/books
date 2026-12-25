@@ -1,0 +1,29 @@
+<LoginScene at={6} />
+
+First decide what not to write. **Options:** a hosted login provider, a well-kept library inside your own app, or your own code. **Pick** the library here: 2 million accounts are the heart of this business, and our payout rules need custom steps. **Pick differently when** you have three engineers and no custom rules, and let a provider run it. Writing your own passkey or hashing code is never the pick.
+
+Then build in this order, with the biggest loss first:
+
+1. **Password path, done properly.** Length, block list, Argon2id with the pepper key, server-side sessions, one message for every failure. Add the authenticator app code here too, because step 3 needs it.
+2. **Rate limiter and security log.** Bots arrive in the first week. Without a log you won't know.
+3. **Payout check, 3-day wait and notifier.** This protects the money even when sign-in fails.
+4. **Recovery flow.** Launch can't happen without it, and rushed recovery undoes everything above.
+5. **Passkeys.** The 400,000 payout accounts get them first, then everyone.
+6. **Alerts**, once you've seen a month of normal traffic.
+
+Leave for later: guessing risk from how people type or move, signing in through a customer's own company, and a second hashing scheme.
+
+### Check it against the policy
+
+| Someone steals | What stops them |
+|---|---|
+| The database | Slow hash, pepper key, hashed session ids |
+| A password | Second factor on payout accounts, then the 3-day wait |
+| A session | The payout check, then the owner ending it |
+| The email inbox | Second factor, then the 3-day wait and other notices |
+
+One gap stays: an account with no second factor and a stolen inbox. The thief can read its invoices. We accepted that when we didn't force everyone, so write it down.
+
+<Work>
+Draw your own login on one page, with every way back in after a lost password. Put your finger on the weakest path. That is how strong your login is today.
+</Work>

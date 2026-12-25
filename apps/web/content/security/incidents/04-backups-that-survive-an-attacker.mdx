@@ -1,0 +1,25 @@
+<IncidentScene at={3} />
+
+Larkfield had two sets of backups. A nightly copy went to a server in the same office, managed with the same administrator login as everything else. The attackers deleted it on day 11. That is normal behaviour: ransomware looks for backups it can reach and destroys them [cisa-ransom].
+
+The second set saved the firm. Every Sunday a copy went to cloud storage under a separate account, with a lock that stopped anyone, including Priya, from deleting it for 30 days.
+
+A backup that must survive an enemy needs three properties:
+
+- **Out of reach.** Offline, or in an account that no everyday administrator login can touch.
+- **Unchangeable** for a set time, longer than an attacker is likely to hide.
+- **Tested.** CISA's advice is offline, encrypted copies, and practice at restoring them [cisa-ransom].
+
+Now, which copy do you restore? The newest one loses the least work, but the attackers may already be in it.
+
+<RestorePoint />
+
+Change how long the attacker hides and how long you keep copies, and see when nothing clean is left. Then put the backups on the same network.
+
+Larkfield could use day 7, with the attackers already inside, or the Sunday before day 1, which was clean but a week older. They split the problem. The *systems* were rebuilt from fresh installers. Only the *data*, orders and invoices, came from day 7, and it was checked before use. They lost Monday to Thursday, and retyped those days from delivery notes. Dispatch was running on day 15 and everything else by day 23.
+
+They didn't pay. In the 2026 Verizon report, 69% of ransomware victims didn't, and the median payment was $139,875 [dbir]. Paying buys a promise from criminals, and it can't un-steal a copy. It may be illegal in some cases, so ask a lawyer first.
+
+<Tradeoff title="Locked backups vs ordinary ones"
+  gain={["A stolen administrator login can't erase them", "You keep a way back without paying"]}
+  cost={["You pay to store copies you can't delete early", "Personal data you must erase stays until the lock ends", "One more account to guard and test"]} />

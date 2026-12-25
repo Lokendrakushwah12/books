@@ -1,0 +1,26 @@
+Levels go up and down. Most business secrets go sideways. Two customers of your product are equally important, and neither may see the other. The same goes for two patients.
+
+A **compartment** is a set of records that the same people may see. That gives you a useful test: if two facts have different audiences, they belong in different records.
+
+A clinic shows why. Suppose one patient file holds both appointment times and a therapist's notes. The front desk must be able to change appointments, so it gets access to the file, and now it can read the notes. This happened in some English hospitals, when a national project insisted on a single record for each patient. No role could fix it, because the record itself was drawn wrongly. Split it in two.
+
+### When the wall depends on what you did before
+
+An agency works for two rival supermarkets. Any designer may join either account, but after seeing one plan they mustn't see the other. This is a **Chinese Wall** rule. Access depends on history, so a plain role can't express it. You need to store who has seen what, and decide when it expires.
+
+### Walls against sharing
+
+Compartments get in the way of honest work. After the attacks of September 2001, American agencies blamed theirs for hiding clues, and opened many up. Later Edward Snowden, a system administrator, was able to collect files from a large number of them. Both failures were real.
+
+A workable middle:
+
+- Make the everyday case easy: people see the records they're linked to.
+- Allow an emergency override that asks for a reason and tells the record's owner.
+- Watch for volume. One person opening 500 records in a day deserves a question, even if each one was allowed.
+- Remember the administrators. They sit above every wall.
+
+Chapter 12 looks at insiders and patient records, and chapter 18 builds customer walls into a product.
+
+<Work>
+Find one table in your system where two columns have different audiences. Write down who can read each today. Then decide whether to split it.
+</Work>

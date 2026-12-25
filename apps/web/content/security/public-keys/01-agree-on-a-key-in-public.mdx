@@ -1,0 +1,25 @@
+Chapter 6 assumed that both sides already share a secret key. But your browser may never have met the shop you're about to pay, and everything you send crosses networks run by strangers. How do you agree on a secret while they listen?
+
+**Diffie-Hellman key exchange**, published in 1976, does it with a calculation that is easy forwards and very hard backwards.
+
+### With small numbers
+
+Everyone may know two numbers, here 23 and 5. Every result is the remainder after dividing by 23.
+
+| Step | Asha | Ben |
+|---|---|---|
+| Pick a secret number | 6 | 15 |
+| Raise 5 to it, and send the result | 8 | 19 |
+| Raise what arrived to your own secret | 19^6 gives **2** | 8^15 gives **2** |
+
+Both hold 2, and 2 was never sent. It works because 5^6 raised to 15 equals 5^15 raised to 6. A listener has 23, 5, 8 and 19, and must find which power of 5 gives 8. With 23 you could try them all. With numbers of 3,072 bits, nobody knows a practical way on today's computers. Most systems now use **elliptic curves**, a different sort of arithmetic with the same shape, where 256 bits give similar strength.
+
+The secret number is a **private key** and the number you send is its **public key**. The shared result isn't used as it is. It goes through a function that turns it into proper encryption keys.
+
+The figure uses these same numbers. Follow what each side keeps and what it sends. At each step, ask what somebody listening would know.
+
+<KeyExchange />
+
+### What it doesn't tell you
+
+Asha knows that she shares a key with somebody. She doesn't know it's Ben. Someone in the middle can do one exchange with her and another with him, then pass messages along while reading them all (chapter 5). The maths is fine. The missing part is proof of who sent that 19, and the next two sections add it.

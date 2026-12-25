@@ -1,0 +1,21 @@
+Suppose someone records your encrypted traffic for two years, then steals your server's private key. Can they read the recordings?
+
+With old TLS setups, often yes. The browser sent a secret locked with the server's long-term key, so that one key opened every past session. TLS 1.3 doesn't allow it [rfc9846]. A full handshake uses fresh Diffie-Hellman keys, and both sides delete them afterwards. The stolen certificate key can only sign, so it's no help with old recordings. This is **forward secrecy**.
+
+It has edges. A thief with the certificate key can still pretend to be you from now on, until the certificate ends. Session keys you saved for debugging aren't covered, and neither is TLS early data.
+
+### The quantum problem
+
+A large enough quantum computer could work out private keys from the public ones used in today's key exchanges and signatures. None that size is known to exist, and people disagree about whether one ever will. Forward secrecy doesn't help here, since the recording itself contains the public keys.
+
+So the risk begins before the machine does: record now, decrypt later. If your data must stay secret for twenty years, that matters today. If it's stale in a month, much less.
+
+### What to do
+
+NIST published replacements in August 2024: ML-KEM for agreeing on keys, and ML-DSA and SLH-DSA for signatures. Its advice is to start using them now [nist-pqc]. It plans to deprecate today's vulnerable algorithms after 2030 and disallow them after 2035 [ir8547].
+
+Key agreement comes first, because of the recordings. A forged signature on a live connection needs the machine to exist at that moment. Long-lived signing keys, such as one built into a device for fifteen years, need early attention too.
+
+You can run old and new key agreement together, so that an attacker must break both. The cost is larger messages. Secret-key ciphers and hashes are much less affected.
+
+You'll mostly get this by updating your TLS library. Your job is to know where you use public keys, and to be able to change them.

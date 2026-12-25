@@ -1,0 +1,23 @@
+Your shop handles 2 million payments a day. One in 10,000 is fraud, so 200. You buy a detector that catches 90% of fraud and wrongly flags only 0.1% of good payments. It sounds excellent.
+
+Do the sum. It catches 180 frauds. It also flags 0.1% of nearly 2 million good payments: about 2,000. So of roughly 2,180 alarms, 180 are real. That's about one in twelve. The other eleven are customers with a declined card at the checkout.
+
+This is the **base rate** problem. When the thing you look for is rare, even a small error rate on everyone else buries it.
+
+<FalseAlarms />
+
+Change how rare fraud is and how often good payments are flagged, and watch what share of the alarms is real.
+
+What to do with that:
+
+- **Lower the false alarms first.** Halving them often helps more than catching a few more frauds.
+- **Don't treat every alarm the same.** Let low scores through, ask the middle ones for an extra check, and block only the worst.
+- **Look at better signals before better models.** The age of the account, a new device, many cards from one address, a delivery address used by ten "different" people.
+- **Count good customers you turned away.** Fraud losses show up in a report. Lost sales don't, unless you measure them.
+- **Keep it fresh.** Thieves adapt, so someone must own the rules and be able to change them the same day.
+
+Many false alarms also wear out the people who review them. After the fiftieth harmless case, the real one gets a quick click too. Chapter 11 has the same problem with network alerts.
+
+<Work>
+Take one alert your team gets. Last month, how many fired, and how many were real? If you can't answer, start recording the outcome of each one.
+</Work>

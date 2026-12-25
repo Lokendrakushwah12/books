@@ -1,0 +1,21 @@
+You keep customers' tax numbers in a database, and you'd like a stolen backup to be useless. A **cipher** is the tool: it mixes readable data, the **plaintext**, with a **key** and gives you **ciphertext** that looks like noise. In secret-key cryptography the same key locks and unlocks. AES is the common choice.
+
+The promise is narrow. Someone who has the ciphertext but not the key learns nothing about what's inside, except roughly how long it is. That should hold even if they know the algorithm, have seen many other messages, and can guess most of this one.
+
+### Only the key is secret
+
+This is **Kerckhoffs's principle**: design as if the attacker already has your source code. Code sits on laptops, in backups and with former staff, and you can't change it in an afternoon. A key is a short string that you can replace. So "nobody knows how our scrambling works" isn't a defence, and "nobody has our key" can be.
+
+A key must also be too long to guess. Each extra bit doubles the number of possible keys, so a random 128-bit key is far out of reach. A key made from a person's password isn't, because people pick from a much smaller set (chapter 4).
+
+### What it doesn't promise
+
+- **That the message is unchanged.** Hiding and protecting from edits are separate jobs. The fourth section of this chapter is about the second one.
+- **That nobody sees the pattern of use.** Size, time, sender and receiver stay visible.
+- **Anything against someone who has the key.** If your web server can decrypt the tax numbers, so can a person who takes over that server.
+
+The last point decides whether encryption is worth it. Encrypting the disk stops a thief with the disk. It does nothing about a stolen login, because the running system unlocks the data for whoever asks.
+
+<Note>
+Encryption doesn't remove a secret. It swaps a big secret, your data, for a small one, the key, that you now have to guard.
+</Note>

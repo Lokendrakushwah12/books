@@ -1,0 +1,30 @@
+<TenantScene at={0} />
+
+The system: an online HR product. Companies sign up, add their employees, and keep salaries, leave and sick notes in it. Each company is a **tenant**, meaning a customer that shares our software with others but must never see their data. The numbers are invented for this example.
+
+| What | Number |
+|---|---|
+| Customers (companies) | 3,000 |
+| People with a login | 120,000 |
+| Biggest customer | 8,000 people |
+| Customers whose contract demands separate storage | 5 |
+| Our engineers | 25 |
+| Our support staff | 12, handling 200 tickets a day |
+| Deletion after a customer leaves | Within 30 days, by contract |
+
+**Who attacks?**
+
+- **A signed-in user**, changing an id in the address bar to see what happens (chapter 10). They have a real account, so login doesn't stop them.
+- **Our own bug.** One query without a customer filter shows company A the salaries at company B. No attacker needed.
+- **An insider at the customer**, such as a manager curious about a colleague's pay.
+- **Our own staff**, or whoever has phished one of them.
+
+**The policy.** No customer ever sees another customer's data, or learns that it exists. Inside a customer, people see only what their job needs. Our staff see customer data only for a stated reason, and the customer can find out. When a customer leaves, their data goes.
+
+**What ranks first?** Mixing two customers' data is the worst outcome. A wrong role inside one company hurts that company. Crossing the wall hurts trust with all 3,000 at once. So the wall gets the most layers.
+
+**Added to the design:** customers A and B, and one app that serves them both.
+
+<Note>
+In a shared product, every user is signed in and most are honest. The question is never only "who are you?" but "is this record yours?"
+</Note>

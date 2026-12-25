@@ -1,0 +1,24 @@
+Your web server is running. What is it allowed to do to the machine it runs on?
+
+A running program is called a **process**. The **operating system** (Linux, Windows, macOS) starts it, gives it its own area of memory, and stands between it and everything else. To open a file or use the network, the process has to ask.
+
+Each process runs as some **user**. On servers that's often an account made for one program, such as `web`. The system tracks it by number, the **user id**. When the process asks to open a file, the system compares the user id with the file's **permissions**: who may read it, who may write it, who may run it.
+
+One user is special. On Linux it's called **root**, and the usual permission checks don't stop it.
+
+Now suppose an attacker finds a bug that lets them run their own commands inside your web server. Their commands run as your web server's user, so they get exactly what that user has.
+
+| The web server runs as | The attacker can |
+|---|---|
+| `root` | Read every file, change any program, hide their traces |
+| `web`, which owns only its own folder | Damage the website, and read whatever the site can read |
+
+The bug is the same in both rows. The damage isn't. Giving each program only the access its job needs is called **least privilege**. It doesn't prevent the break-in. It decides how bad the break-in is.
+
+The idea reaches past files. A reporting job needs to read the database, not delete from it.
+
+<Work>
+Find out which user your main service runs as, and what its database account may do. If either answer is "everything", note one permission it could lose without anyone noticing.
+</Work>
+
+**Why this matters for this book:** chapter 8 is about deciding who may do what, chapter 9 shows how a bug hands a process to an attacker, and chapter 19 applies least privilege to a build pipeline.

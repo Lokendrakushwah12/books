@@ -1,0 +1,26 @@
+Any guard can fail, so we stack them: a permission check in the code, a database account that can read only what it needs, an alert on large exports. This is **defence in depth**. If one layer misses, the next one catches it.
+
+The sums look wonderful. Suppose each of two layers misses 1 attack in 10 (an invented number). Together they miss 1 in 100, and three miss 1 in 1,000. That is only true if the layers fail for *different reasons*. When one cause takes out all three, you have one layer that you paid for three times.
+
+<Layers />
+
+It starts with a weakness that all the layers share. Add more layers and see whether they still help. Then set the shared weakness to never and try again.
+
+Shared causes are easy to miss, because the layers look different on a diagram.
+
+| These look like separate layers | What they share |
+|---|---|
+| Permission checks in the web app and in the mobile API | The same function, with the same bug |
+| Firewall, VPN and server login | One administrator's password |
+| Live data and its nightly backup | One cloud account that can delete both |
+| Password, then a code sent by email | An inbox that can also reset the password |
+
+For every pair, ask: what single event beats both? A stolen laptop, one person's mistake, one bad update. Then move one layer away from that event. Put backups in another account. Have the database check the customer id as well as the code (chapter 18).
+
+There is a second trap. When a strong layer covers for a broken one, nobody notices the broken one. So test each layer with the others out of the way, and raise an alert when an inner layer has to stop something. If the database refuses a query, the check in front of it has failed.
+
+<Note>
+Count the separate things that must go wrong before you are hurt. The number of products you bought is a different number.
+</Note>
+
+More layers also mean more to run and more false alarms. Two that fail for different reasons beat five that don't.

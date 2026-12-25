@@ -1,0 +1,28 @@
+<LoginScene at={3} />
+
+The user has proved who they are. We don't want to ask again on every click, so we hand the browser a **session**: a secret it sends back with each request. From now on, that secret is as good as the password.
+
+### Where does the session live?
+
+| Option | Good | Bad |
+|---|---|---|
+| Random id, looked up on our server | Ends the moment we delete it | A lookup on each request |
+| Signed token the app checks alone | No lookup | Works until it expires |
+
+**Pick:** the random id. **Why:** the policy says a stolen session must end within one minute. Our peak is 3,000 requests a second, and a lookup by key is a small job at that size. **Pick differently when** many separate services, far apart, must check users without calling home. Then use signed tokens that live a few minutes, with a server-side session behind them for renewal.
+
+Use at least 128 random bits and issue a new id after sign-in [owasp-session]. Store only a hash of the id, so a stolen session table opens nothing.
+
+```text
+Set-Cookie: __Host-session=<random id>; Path=/; Secure; HttpOnly; SameSite=Lax
+```
+
+`HttpOnly` keeps page scripts from reading it. `SameSite=Lax` helps against forged requests, but keep your framework's CSRF protection too (chapter 10).
+
+Set an idle limit and a hard limit, both checked on the server [owasp-session]. As a starting point for this product, try 14 days idle and 90 days in total. A bank would choose minutes.
+
+### Ask again before money moves
+
+A session can still be stolen. So changing the payout account needs a fresh passkey or code, and then **the new bank account waits 3 days** before it receives anything. A phished code can pass the first check. The wait gives the owner time to object. We could have asked for a code alone, or had staff call. The first can be phished and the second needs more than 6 people. **Pick differently when** payouts must be instant: cap the first few at a small amount.
+
+**Added to the design:** the session store, and a payout check in front of the money.
