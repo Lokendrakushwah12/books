@@ -77,6 +77,10 @@ The projects are under `~/Movies/explainer-lessons/<slug>`. Each `lesson.js` hea
 
 **Chapter numbers (2026-12-24):** adding Retrieval (7) and Running agents in production (17) moved later chapters, so `prefix-stable`, `trifecta` and `fanout-cost` were re-rendered with new end cards (9.3, 11.3, 14.3). If chapters move again, change `end.sub` in `lesson.js` and re-render; the voice stays the same.
 
+**Security (2026-12-29):** ten more are live: `guess-time`, `replay`, `block-modes`, `key-exchange`, `stack-smash`, `injection`, `amplification`, `small-counts`, `false-alarms`, `layers`. Same checks as above; none has been listened to with sound yet. Play `amplification` ("memcached") and `small-counts` ("earns") first: speech recognition misheard those words.
+
+**Fonts:** `index.html` loads fonts from Google, and a render made offline silently uses system fonts. The ten security projects load them from a local `fonts/` folder instead; copy that folder and the one-line `l.href` change into new projects.
+
 **Where the video follows the page or component instead of the card:**
 - **Context budget:** doubling the turns gives 3.5×, not 4×. Compaction starts at the 80% line.
 - **Cache:** a miss costs 1 + 25 ms, so the average is 6.0 → 1.25 ms.
@@ -85,6 +89,10 @@ The projects are under `~/Movies/explainer-lessons/<slug>`. Each `lesson.js` hea
 - **Virtual nodes:** the spread is 9% at 100 points, and 19.8% of keys move.
 - **Fan-out:** "1.36×".
 - **Quorum:** the video adds the sloppy-quorum and concurrent-write caveat.
+- **Guess-time:** about eleven thousand years, as the figure shows, not ten.
+- **Replay:** the fix is the page's counter and keyed code; the door's random question comes last.
+- **Amplification:** keeps its own example line of 10 Gbit/s; the figure starts at 1.
+- **Injection:** shows the trick in plain words, never as working text.
 
 ## The cards
 
