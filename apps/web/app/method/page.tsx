@@ -13,7 +13,7 @@ const rules = [
   },
   {
     what: "You recall with the page hidden",
-    how: "After reading, the page disappears and you write the answers from memory, then tick the key points you actually covered.",
+    how: "After reading, the page disappears and you answer from memory by choosing from options, then see why each one is right or wrong.",
     why: "Self-testing is one of the two best-supported study techniques; rereading and highlighting are among the weakest. Retrieval also beat elaborate study methods such as concept mapping on tests of understanding.",
     refs: [2, 3, 4],
   },
@@ -105,7 +105,7 @@ export default function Method() {
         ))}
       </ol>
 
-      <div className="mt-10"><LinkButton href="/" variant="primary" icon="arrow-left">Back to the library</LinkButton></div>
+      <div className="mt-10 flex flex-wrap gap-2"><LinkButton href="/" variant="primary" icon="arrow-left">Back to the library</LinkButton><LinkButton href="/learn" variant="secondary" icon="rocket">Use it on any subject</LinkButton></div>
     </main>
   )
 }

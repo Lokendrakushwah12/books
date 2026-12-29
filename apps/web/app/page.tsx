@@ -23,7 +23,7 @@ export default function Library() {
         <p className="mt-4 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-muted-foreground">
           <RibbonGlyph color="#ff4f9a" /> {cards} cards, spaced out over 180 days
         </p>
-        <div className="mt-6"><LinkButton href="/method" variant="secondary" icon="lightbulb">Why it works this way</LinkButton></div>
+        <div className="mt-6 flex flex-wrap gap-2"><LinkButton href="/method" variant="secondary" icon="lightbulb">Why it works this way</LinkButton><LinkButton href="/learn" variant="secondary" icon="rocket">Learn anything</LinkButton></div>
       </header>
 
       <p className="mt-16 mb-4 flex items-center gap-3 font-mono text-[12px] uppercase tracking-[0.08em] text-muted-foreground">
