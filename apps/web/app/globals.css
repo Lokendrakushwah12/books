@@ -1082,6 +1082,7 @@ body, .prose, input, button { font-variant-numeric: tabular-nums; }
 .scene-frame-fresh { border-color: var(--fluid-accent); }
 .scene-canvas .scene-edge .react-flow__edge-path { stroke: var(--muted-foreground); stroke-opacity: 0.55; stroke-width: 1.25; }
 .scene-canvas .scene-edge-fresh .react-flow__edge-path { stroke: var(--fluid-accent); stroke-width: 1.75; }
+.scene-canvas .react-flow__pane { touch-action: pan-x pan-y pinch-zoom; }
 @media (prefers-reduced-motion: no-preference) {
   .scene-canvas .react-flow__node { animation: scene-in 300ms cubic-bezier(0.2, 0, 0, 1) both; }
 }
